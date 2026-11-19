@@ -204,6 +204,7 @@ export const ELEMENT_HELP: ElementHelp[] = [
   { re: /enlarge|full screen/i, title: "Enlarge button", what: "When on, visitors can open a plan full screen. When off, the plan still shows but cannot be opened bigger." },
   { re: /shown on website|show .* website|show this plan/i, title: "Show on the website", what: "A switch for visitors only. Off hides it from the public site; the file stays saved and you can turn it back on." },
   { re: /backup/i, title: "Backup", what: "Downloads a copy of everything in the system to your computer. Do this before any big change." },
+  { re: /orphan/i, title: "Orphaned", what: "No record anywhere still points at this file — it isn't shown on the website, in the admin panel or in anyone's portal. Safe to consider removing." },
   { re: /restore/i, title: "Restore", what: "Replaces everything with a backup file.", careful: "Anything added since that backup is lost. Use only if something went badly wrong." },
   { re: /record a payment/i, title: "Record a payment", what: "Writes down money a client paid. It updates what they have paid and what is left, and shows in their app." },
   { re: /notice|receipt|statement/i, title: "Notices & receipts", what: "Makes a paper (notice, receipt, statement) on the company letterhead to send to a client." },
@@ -250,6 +251,7 @@ export const FAQ: FaqItem[] = [
   { q: "A client cannot see their flat in the app", a: ["The flat must have an owner (Project → Distribute).", "The client needs access: a personal link or a phone login.", "If they see an old version, ask them to reopen the app."], href: "/admin/client-page", hrefLabel: "Open Client page" },
   { q: "The numbers on the dashboard look wrong", a: ["Numbers are worked out live from records, so a wrong number means a record is missing or wrong.", "Check the sale price, installments and payments of that client.", "Pending or rejected items are not counted until they are verified."], href: "/admin/money-page", hrefLabel: "Open Money page" },
   { q: "How do I remove the practice data?", a: ["Download a backup first.", "Open Remove demo data and follow the steps."], href: "/admin/settings/demo-data", hrefLabel: "Open Remove demo data" },
+  { q: "Which uploaded files are safe to delete?", a: ["Open Storage — every file is listed with where it's used (or \"Not used anywhere\").", "Filter to \"Orphaned only\" to see just the files nothing points at any more."], href: "/admin/storage", hrefLabel: "Open Storage" },
   { q: "I added a flat but cannot find it", a: ["Flats live under a project's Units tab.", "A flat for the website is a separate record (Public page → A property's public page)."], href: "/admin/projects", hrefLabel: "Open Projects" },
   { q: "Another admin cannot manage things", a: ["Give them the role that fits their job (Staff & Users). Roles control what each person can see and change.", "Tell them to press the Simba button on any page — it explains the page and the next step."], href: "/admin/users", hrefLabel: "Open Staff & Users" },
   {

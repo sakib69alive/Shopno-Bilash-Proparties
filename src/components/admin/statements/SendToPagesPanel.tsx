@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, LoaderCircle, Send } from "lucide-react";
 import { CustomerPicker, type PickRecipient } from "@/components/admin/statements/CustomerPicker";
 import { sendDocumentToClients } from "@/features/clientsOverview/actions";
+import { triggerLocalBackup } from "@/lib/studio/exportDocument";
 
 /**
  * Sends the document on screen — the statement or notice made here, or a PDF / picture brought in (from an AI, a phone, anywhere) —
@@ -37,6 +38,13 @@ export function SendToPagesPanel({
     setResult(null);
     try {
       const file = await getFile();
+      // Once this leaves the browser it either lives in the client's portal or in cloud storage — never
+      // on this computer — so a raw copy goes to the admin's own PC first, independent of either of those.
+      try {
+        triggerLocalBackup(file);
+      } catch {
+        // A failed local download never blocks the send itself.
+      }
       const fd = new FormData();
       fd.set("file", file);
       fd.set("name", name.trim() || defaultName);

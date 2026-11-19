@@ -9,8 +9,8 @@ import { listAllStoredFiles, readFromStore, writeToStore } from "@/lib/uploadSto
 // deliberately left out of every backup.
 const EXCLUDED_MODELS = new Set(["rateLimitAttempt"]);
 
-/** Every generic `{id, data}` (or otherwise `findMany`-capable) Prisma model on the client, same technique `scripts/export-data.mjs` already uses — walking the client's own model list instead of hand-maintaining a name array that can drift out of sync with `schema.prisma`. */
-function listBackupModelNames(): string[] {
+/** Every generic `{id, data}` (or otherwise `findMany`-capable) Prisma model on the client, same technique `scripts/export-data.mjs` already uses — walking the client's own model list instead of hand-maintaining a name array that can drift out of sync with `schema.prisma`. Also reused by `src/lib/storageUsage.ts` for its reverse-lookup sweep. */
+export function listBackupModelNames(): string[] {
   return Object.keys(prisma).filter((key) => {
     if (key.startsWith("_") || key.startsWith("$") || EXCLUDED_MODELS.has(key)) return false;
     const delegate = (prisma as unknown as Record<string, unknown>)[key];

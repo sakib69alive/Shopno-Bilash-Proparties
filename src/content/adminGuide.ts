@@ -654,6 +654,17 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         ],
       },
       {
+        label: "Storage",
+        href: "/admin/storage",
+        permission: "settings.manage",
+        summary: "Every file ever uploaded through this app — a gallery photo, a sent document, a blueprint — with which record (if any) still uses it.",
+        details: [
+          "Each file shows every place that points at it: a gallery photo, a project or flat page photo, the founder's portrait, a team member's photo, the company logo, or a document sent to a client — and, for a sent document, exactly which client, shareholder or landowner it was sent to.",
+          "A file nothing points at any more is flagged \"Orphaned\" — safe to consider for cleanup, since nothing on the website, in the admin panel or in anyone's portal is still showing it.",
+          "This only lists files already uploaded; it doesn't delete anything itself. Use \"Orphaned only\" to see just the cleanup candidates.",
+        ],
+      },
+      {
         label: "Blueprint AI",
         href: "/admin/settings/blueprint-ai",
         permission: "settings.manage",

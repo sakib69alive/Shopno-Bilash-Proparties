@@ -18,6 +18,20 @@ function save(href: string, filename: string) {
   a.remove();
 }
 
+/**
+ * Auto-backup: a silent local download of a `File` already in memory, used
+ * right before it leaves the browser (sent to clients, uploaded) so a raw
+ * copy always lands on the admin's own computer too — independent of
+ * whatever happens to it in the cloud. Netlify has no persistent server
+ * disk, so this (a browser-triggered download) is the only way "save to my
+ * PC" can work for a serverless deploy.
+ */
+export function triggerLocalBackup(file: File): void {
+  const url = URL.createObjectURL(file);
+  save(url, file.name);
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 export function safeFileName(title: string): string {
   return (
     title

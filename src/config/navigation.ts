@@ -43,6 +43,7 @@ import {
   Smartphone,
   Eraser,
   Banknote,
+  HardDrive,
 } from "lucide-react";
 import type { Permission } from "./permissions";
 
@@ -259,6 +260,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Roles / Permissions", href: "/admin/roles", permission: "roles.manage", icon: ShieldCheck },
       { label: "Audit Log", href: "/admin/audit", permission: "audit.view", icon: History },
       { label: "Backup & Restore", href: "/admin/settings/backup", permission: "settings.manage", icon: DatabaseBackup },
+      { label: "Storage", href: "/admin/storage", permission: "settings.manage", icon: HardDrive },
       { label: "Remove demo data", href: "/admin/settings/demo-data", permission: "roles.manage", icon: Eraser },
       { label: "Blueprint AI", href: "/admin/settings/blueprint-ai", permission: "settings.manage", icon: Sparkles },
     ],

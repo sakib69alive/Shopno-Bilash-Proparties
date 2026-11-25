@@ -7,6 +7,7 @@ import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 import { saveUploadedFile, deleteUploadedFile } from "@/lib/fileStorage";
+import { isPortalPlanLook } from "@/lib/portalPlanLook";
 import type { CompanySettings } from "@/types/settings";
 
 export interface SettingsFormState {
@@ -56,7 +57,7 @@ export async function updateCompanySettings(_prevState: SettingsFormState, formD
   const requireOwnerPin = formData.get("requireOwnerPin") === "on";
   const showPublicSignInLink = formData.get("showPublicSignInLink") === "on";
   const lookRaw = formData.get("portalHomeLook");
-  const portalHomeLook: "cream" | "blue" | "grid" = lookRaw === "cream" || lookRaw === "blue" ? lookRaw : "grid";
+  const portalHomeLook = isPortalPlanLook(lookRaw) ? lookRaw : "grid";
 
   if (!legalName || legalName.length < 2) return { error: "Enter a legal name." };
   if (!displayName || displayName.length < 2) return { error: "Enter a display name." };

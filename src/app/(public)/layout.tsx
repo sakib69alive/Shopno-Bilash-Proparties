@@ -38,19 +38,21 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         <MobileChromeProvider
           contact={{ phone: settings?.phone, whatsapp: settings?.whatsapp, displayName: settings?.displayName }}
         >
-          <SmoothScroll />
-          <DesktopOnly>
-            <Header settings={settings} />
-          </DesktopOnly>
-          <MobileShell settings={settings} routeTitleData={{ projects, units, newsArticles }} />
-          <PageContent>{children}</PageContent>
-          <DesktopOnly>
-            <Footer settings={settings} />
-          </DesktopOnly>
-          <MobileFooter settings={settings} />
-          <SitePageLoader routeTitleData={{ projects, units, newsArticles }} />
-          <SearchOverlay searchData={{ projects, listings, newsArticles }} />
-          <CookieNotice />
+          <div className="public-site flex flex-1 flex-col">
+            <SmoothScroll />
+            <DesktopOnly>
+              <Header settings={settings} />
+            </DesktopOnly>
+            <MobileShell settings={settings} routeTitleData={{ projects, units, newsArticles }} />
+            <PageContent>{children}</PageContent>
+            <DesktopOnly>
+              <Footer settings={settings} />
+            </DesktopOnly>
+            <MobileFooter settings={settings} />
+            <SitePageLoader routeTitleData={{ projects, units, newsArticles }} />
+            <SearchOverlay searchData={{ projects, listings, newsArticles }} />
+            <CookieNotice />
+          </div>
         </MobileChromeProvider>
       </SearchProvider>
     </HeaderVariantProvider>

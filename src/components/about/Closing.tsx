@@ -8,10 +8,10 @@ import { closing } from "@/content/about";
 /** Final beat of the page — one statement, two ways to act on it. */
 export function Closing() {
   return (
-    <Section spacing="lg">
+    <Section spacing="md" className="bg-[#e9ede3]">
       <Container size="narrow" className="text-center">
         <Reveal>
-          <p className="text-display-m text-balance">{closing.statement}</p>
+          <p className="font-serif-display text-[clamp(2.8rem,4vw,4.75rem)] font-normal leading-[1.04] tracking-tight text-accent text-balance">{closing.statement}</p>
         </Reveal>
         <Reveal delay={120}>
           <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">

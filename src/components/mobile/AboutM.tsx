@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandBackdrop } from "@/components/about/BrandBackdrop";
 import { ArrowRight, Eye, Gem, Hourglass, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react";
 import { MilestoneEntry } from "@/components/about/MilestoneEntry";
 import { Reveal } from "@/components/ui/Reveal";
@@ -35,17 +36,18 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
   const impact = stats.filter((s): s is Statistic & { value: number } => s.value !== null);
 
   return (
-    <div className="flex flex-col gap-10 pt-6 pb-8 lg:hidden">
+    <div className="flex flex-col gap-10 pb-8 lg:hidden">
       {/* ---------- Opening ---------- */}
-      <section className="px-[var(--gutter)]">
-        <p className="hero-in text-label text-fg-subtle uppercase" style={{ animationDelay: "0ms" }}>
+      <section className="relative isolate flex min-h-[calc(100dvh-var(--m-topbar-h)-env(safe-area-inset-top))] flex-col justify-end bg-accent px-[var(--gutter)] pt-[max(4rem,38svh)] pb-24 text-[#faf6e9]">
+        <BrandBackdrop />
+        <p className="hero-in text-label text-[#ead8b8] uppercase" style={{ animationDelay: "0ms" }}>
           {intro.eyebrow}
         </p>
         <h1 className="font-serif-display hero-in mt-3 text-[2.75rem] leading-[1.02] text-balance" style={{ animationDelay: "100ms" }}>
           {intro.statement}
         </h1>
         <Rule className="hero-in mt-6" />
-        <p className="hero-in text-fg-muted mt-5 text-[1.0625rem] leading-relaxed" style={{ animationDelay: "220ms" }}>
+        <p className="hero-in text-[#f5efe3] mt-5 text-[1.0625rem] leading-relaxed" style={{ animationDelay: "220ms" }}>
           {intro.supporting}
         </p>
       </section>

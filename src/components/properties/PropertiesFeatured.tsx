@@ -2,7 +2,7 @@ import { compareByOrder } from "@/lib/sortOrder";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { Media } from "@/components/ui/Media";
+import { Cover } from "@/components/premium/Cover";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { UNIT_STATUS_TONE } from "@/content/units";
@@ -35,20 +35,20 @@ export function PropertiesFeatured({ listings }: { listings: PropertyListing[] }
             return (
               <Reveal key={listing.id} delay={i * 100}>
                 <Link href={href} className="group block">
-                  <Media
-                    ratio={featured.length === 1 ? "wide" : "standard"}
-                    radius="md"
-                    src={listing.coverImage.src}
-                    alt={listing.coverImage.alt}
-                    className="transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-105"
-                    sizes={featured.length === 1 ? "100vw" : "(min-width: 1024px) 50vw, 100vw"}
-                  />
+                  <div
+                    className={cn(
+                      "relative isolate overflow-hidden rounded-2xl",
+                      featured.length === 1 ? "aspect-[21/9]" : "aspect-[4/3]",
+                    )}
+                  >
+                    <Cover seed={listing.slug} src={listing.coverImage.src} alt={listing.coverImage.alt} sizes="50vw" />
+                  </div>
                   <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                       <p className="text-caption text-fg-subtle uppercase">
                         {listing.project.name} · {listing.project.city}
                       </p>
-                      <h3 className="text-display-m group-hover:text-accent mt-1 transition-colors duration-200">
+                      <h3 className="font-serif-display text-[clamp(2.2rem,3.4vw,3.8rem)] leading-tight tracking-[-0.04em] group-hover:text-accent mt-1 transition-colors duration-200">
                         {listing.name}
                       </h3>
                     </div>

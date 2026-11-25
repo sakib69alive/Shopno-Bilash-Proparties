@@ -13,7 +13,7 @@ import { PROJECT_STATUS_LABEL, type Project } from "@/content/projects";
  */
 export function UnitProjectContext({ project }: { project: Project }) {
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="sm" className="py-10!">
       <Container>
         <Reveal as="p" className="text-label text-fg-subtle mb-8 uppercase">
           Part Of
@@ -22,21 +22,21 @@ export function UnitProjectContext({ project }: { project: Project }) {
         <Reveal>
           <Link
             href={`/projects/${project.slug}`}
-            className="group grid gap-8 sm:grid-cols-[2fr_3fr] sm:items-center sm:gap-12"
+            className="group grid grid-cols-[2fr_3fr] items-center overflow-hidden rounded-2xl border border-border bg-surface"
           >
             <Media
-              ratio="standard"
-              radius="md"
+              ratio="auto"
+              containerClassName="aspect-[16/10]"
               src={project.coverImage.src}
               alt={project.coverImage.alt}
               sizes="(min-width: 640px) 40vw, 100vw"
               className="transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-105"
             />
-            <div>
+            <div className="p-[clamp(2rem,4vw,4rem)]">
               <p className="text-caption text-fg-subtle mb-2 uppercase">
                 {project.location} · {PROJECT_STATUS_LABEL[project.status]}
               </p>
-              <h3 className="text-h1 group-hover:text-accent transition-colors duration-200">
+              <h3 className="font-serif-display text-5xl text-accent">
                 {project.name}
               </h3>
               <p className="text-body text-fg-muted mt-3 max-w-md">{project.shortDescription}</p>

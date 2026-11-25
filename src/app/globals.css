@@ -84,6 +84,12 @@
   :root {
     --gutter: 40px;
   }
+
+  .public-site {
+    --color-bg: #faf7f0;
+    --color-surface: #f6f2ea;
+    background-color: var(--color-bg);
+  }
 }
 
 @media (min-width: 1024px) {

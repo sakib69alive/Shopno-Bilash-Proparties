@@ -54,8 +54,7 @@ export async function OwnerHomePage({ base }: { base: string }) {
       floorNumbers={floorNumbers}
       initialFlatId={initialFlatId}
       base={base}
-      blueBlueprint={(user.portalLook ?? settings?.portalHomeLook ?? "grid") !== "cream"}
-      gridBlueprint={(user.portalLook ?? settings?.portalHomeLook ?? "grid") === "grid"}
+      planLook={user.portalLook ?? settings?.portalHomeLook ?? "grid"}
       contactPhone={settings?.phone || undefined}
       firstName={user.name.split(" ")[0]}
       units={units}

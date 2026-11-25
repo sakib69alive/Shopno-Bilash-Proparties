@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, ChevronDown, ChevronRight, Compass, Maximize2, RotateCw, X } from "lucide-react";
 import { BottomSheet } from "@/components/mobile/BottomSheet";
 import { cn } from "@/lib/utils";
 import { useHomeFlat } from "@/components/portal/HomeFlatSelection";
 import { BLUEPRINT_GRID_STYLE, BLUEPRINT_LIGHT_LINE_STYLE, BLUEPRINT_LIGHT_STYLE } from "@/components/portal/BlueprintPaper";
 import { RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
+import { MONOCHROME_PLAN_FILTER, type PortalPlanLook } from "@/lib/portalPlanLook";
 import { doorsOf } from "@/lib/planRooms";
 import { ZoomPan } from "@/components/plan/ZoomPan";
 import type { PlanHighlight } from "@/lib/unitPlan";
@@ -50,6 +51,22 @@ const DOTS_TEXTURE = {
   backgroundSize: "28px 28px, 100% 100%",
 };
 
+const MONOCHROME_VIEWER_STYLE = {
+  backgroundColor: "#000",
+  "--color-bg": "#000",
+  "--color-surface": "#000",
+  "--color-surface-raised": "#111",
+  "--color-fg": "#fff",
+  "--color-fg-muted": "#c4c4c4",
+  "--color-fg-subtle": "#aaa",
+  "--color-border": "#414141",
+  "--color-border-strong": "#686868",
+  "--color-accent": "#fff",
+  "--color-accent-strong": "#ddd",
+  "--color-accent-soft": "#222",
+  "--color-accent-foreground": "#000",
+} as CSSProperties;
+
 const PAPER = "bg-[#f3efe5]";
 const TURN_KEY = "sb-plan-turn-v1";
 
@@ -77,8 +94,13 @@ function homeTurn(h: PlanHighlight): number | undefined {
   return (w * h.aspect) / hgt > 1.25 ? 90 : undefined;
 }
 
-export function HomeBlueprint({ units, firstName, className, blue = false, grid = false }: { units: HomeBlueprintUnit[]; firstName?: string; className?: string; blue?: boolean; grid?: boolean }) {
-  const sheetStyle = blue ? (grid ? BLUEPRINT_GRID_STYLE : BLUEPRINT_LIGHT_STYLE) : undefined;
+export function HomeBlueprint({ units, firstName, className, look = "cream" }: { units: HomeBlueprintUnit[]; firstName?: string; className?: string; look?: PortalPlanLook }) {
+  const dark = look !== "cream";
+  const monochrome = look === "monochrome";
+  const plainSheetStyle = monochrome ? { backgroundColor: "#000" } : dark ? BLUEPRINT_LIGHT_STYLE : undefined;
+  const sheetStyle = look === "grid" ? BLUEPRINT_GRID_STYLE : plainSheetStyle;
+  const lineStyle = monochrome ? { filter: MONOCHROME_PLAN_FILTER } : dark ? BLUEPRINT_LIGHT_LINE_STYLE : undefined;
+  const roomTone = monochrome ? "monochrome" : dark ? "blue" : "paper";
   const [open, setOpen] = useState(false);
   // The full-screen viewer (every flat's plan, drawn at full size) is only built while it is open — keeping all of them alive behind the Home screen made the phone laggy.
   const [viewerMounted, setViewerMounted] = useState(false);
@@ -156,6 +178,7 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
 
   if (units.length === 0) return null;
   const first = units[selectedIndex] ?? units[0];
+  const viewerUnit = units[page] ?? first;
 
   function onScroll() {
     const el = pagerRef.current;
@@ -210,6 +233,7 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
                 swiped.current = false;
                 return;
               }
+              setPage(selectedIndex);
               setViewerMounted(true);
               setOpen(true);
             }}
@@ -231,7 +255,7 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
             aria-label={`Open the blueprint of unit ${first.unitNumber} full screen`}
             className={cn(
               "relative isolate -mr-[var(--gutter)] min-h-[26rem] min-w-0 flex-1 overflow-hidden rounded-l-[2rem] transition-transform duration-150 active:scale-[0.99]",
-              blue ? "shadow-[0_8px_22px_-12px_#123f7b]" : PAPER,
+              monochrome ? "shadow-[0_8px_22px_-12px_#000]" : dark ? "shadow-[0_8px_22px_-12px_#123f7b]" : PAPER,
             )}
           >
             <div key={first.id} style={{ "--swap-from": `${dir * 36}px` } as React.CSSProperties} className="flat-swap absolute inset-0 will-change-transform">
@@ -250,16 +274,16 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
                   peek={0.75}
                   selectedIds={[]}
                   onSelect={() => {}}
-                  tone={blue ? "blue" : "paper"}
-                  veilColor={blue ? undefined : "#f3efe5"}
+                  tone={roomTone}
+                  veilColor={dark ? undefined : "#f3efe5"}
                   interactive={false}
                 />
               </div>
             ) : first.layoutImage ? (
               // eslint-disable-next-line @next/next/no-img-element -- plain img: it is deliberately wider than the panel, so only part of the plan shows
-              <img src={first.layoutImage} alt={`Floor plan of unit ${first.unitNumber}`} draggable={false} style={blue ? BLUEPRINT_LIGHT_LINE_STYLE : undefined} className={cn("absolute inset-y-0 left-0 h-full w-[170%] max-w-none object-contain p-4 select-none", blue && "mix-blend-screen")} />
+              <img src={first.layoutImage} alt={`Floor plan of unit ${first.unitNumber}`} draggable={false} style={lineStyle} className={cn("absolute inset-y-0 left-0 h-full w-[170%] max-w-none object-contain p-4 select-none", dark && "mix-blend-screen")} />
             ) : (
-              <span className={cn("flex h-full items-center justify-center px-8 text-center text-sm", blue ? "text-[#cfe0f5]/80" : "text-[#6b6660]")}>
+              <span className={cn("flex h-full items-center justify-center px-8 text-center text-sm", monochrome ? "text-white/80" : dark ? "text-[#cfe0f5]/80" : "text-[#6b6660]")}>
                 Your floor plan will appear here once it is uploaded.
               </span>
             )}
@@ -267,12 +291,12 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
             {units.length > 1 && (
               <span aria-hidden className="absolute top-4 left-5 flex items-center gap-1.5">
                 {units.map((u) => (
-                  <span key={u.id} className={cn("h-1 rounded-full transition-all duration-300", u.id === first.id ? "w-5" : "w-1.5", blue ? (u.id === first.id ? "bg-white" : "bg-white/40") : u.id === first.id ? "bg-fg" : "bg-fg/25")} />
+                  <span key={u.id} className={cn("h-1 rounded-full transition-all duration-300", u.id === first.id ? "w-5" : "w-1.5", dark ? (u.id === first.id ? "bg-white" : "bg-white/40") : u.id === first.id ? "bg-fg" : "bg-fg/25")} />
                 ))}
               </span>
             )}
-            <span aria-hidden className={cn("pointer-events-none absolute inset-0 rounded-l-[inherit] border border-r-0", blue ? "border-white/15" : "border-border")} />
-            <span className={cn("absolute bottom-4 left-4 flex items-center gap-2 rounded-full border py-2.5 pr-3.5 pl-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm", blue ? "border-white/30 bg-[#102d52]/85" : "border-white/15 bg-[#1f3d33]")}>
+            <span aria-hidden className={cn("pointer-events-none absolute inset-0 rounded-l-[inherit] border border-r-0", dark ? "border-white/15" : "border-border")} />
+            <span className={cn("absolute bottom-4 left-4 flex items-center gap-2 rounded-full border py-2.5 pr-3.5 pl-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm", monochrome ? "border-white/40 bg-black/90" : dark ? "border-white/30 bg-[#102d52]/85" : "border-white/15 bg-[#1f3d33]")}>
               <Maximize2 aria-hidden className="size-3.5" />
               View full plan
             </span>
@@ -329,22 +353,27 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
         aria-hidden={!open}
         data-no-swipe
         inert={!open || undefined}
-        style={DOTS_TEXTURE}
+        style={monochrome ? MONOCHROME_VIEWER_STYLE : DOTS_TEXTURE}
         className={cn(
           "bg-surface fixed inset-0 z-[70] flex flex-col pt-[env(safe-area-inset-top)] pb-[calc(1rem+env(safe-area-inset-bottom))] transition-opacity duration-300 ease-[var(--ease-standard)] lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
-        <div className="flex items-center justify-between px-[var(--gutter)] pt-4">
+        <div className={cn("flex items-center justify-between gap-3 px-[var(--gutter)] pt-4", monochrome && "border-b border-border pb-4")}>
           <div>
-            <p className="text-label text-fg-subtle uppercase">Blueprint</p>
-            <p className="font-serif-display text-fg text-[1.75rem] leading-none">Unit {units[Math.min(page, units.length - 1)].unitNumber}</p>
+            <p className="text-label text-fg-subtle uppercase">{monochrome ? viewerUnit.projectName : "Blueprint"}</p>
+            <p className={cn("text-fg text-[1.75rem] leading-none", monochrome ? "mt-1 font-semibold tracking-tight" : "font-serif-display")}>Unit {viewerUnit.unitNumber}</p>
           </div>
+          {monochrome && viewerUnit.sizeSqft > 0 && (
+            <p className="ml-auto shrink-0 whitespace-nowrap font-semibold text-white tabular-nums">
+              {viewerUnit.sizeSqft.toLocaleString("en-US")} <span className="text-xs font-medium text-fg-muted">sq ft</span>
+            </p>
+          )}
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close"
-            className="bg-bg border-border text-fg flex size-11 items-center justify-center rounded-full border transition-transform active:scale-90"
+            className="bg-bg border-border text-fg flex size-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-90"
           >
             <X aria-hidden className="size-5" />
           </button>
@@ -354,7 +383,7 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
           {(viewerMounted || open) && units.map((unit) => (
             <div key={unit.id} className="flex w-full shrink-0 snap-center flex-col px-[var(--gutter)]">
               {/* Full screen: the whole plan, fitted to the screen. Pinch to zoom in on a room. */}
-              {/* Full screen is always plain blue — the drafting grid is only for the small card on Home, where it would only add noise to a plan being studied up close. */}
+              {/* Keep the drafting grid on the Home card. */}
               <ZoomPan
                 label={`Floor plan of unit ${unit.unitNumber}`}
                 className="my-1 min-h-0 min-w-0 flex-1 rounded-3xl"
@@ -371,10 +400,9 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
                   ) : null
                 }
               >
-              <div style={blue ? BLUEPRINT_LIGHT_STYLE : undefined} className={cn("relative isolate size-full overflow-hidden", !blue && PAPER)}>
+              <div style={plainSheetStyle} className={cn("relative isolate size-full overflow-hidden", !dark && PAPER)}>
                 {unit.layoutImage && unit.highlight ? (
-                  /* Full screen keeps a wider margin: 3.5 grid squares all round. */
-                  <div className="absolute inset-0 flex items-center justify-center p-[42px] [container-type:size]">
+                  <div className={cn("absolute inset-0 flex items-center justify-center [container-type:size]", monochrome ? "p-3 pb-12" : "p-[42px]")}>
                     <RoomStage
                       src={unit.layoutImage}
                       alt={`Floor plan of unit ${unit.unitNumber}`}
@@ -386,8 +414,8 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
                       fit
                       selectedIds={roomSel[unit.id] ?? []}
                       onSelect={(ids) => setRoomSel((prev) => ({ ...prev, [unit.id]: ids }))}
-                      tone={blue ? "blue" : "paper"}
-                      veilColor={blue ? undefined : "#f3efe5"}
+                      tone={roomTone}
+                      veilColor={dark ? undefined : "#f3efe5"}
                     />
                   </div>
                 ) : unit.layoutImage ? (
@@ -402,11 +430,11 @@ export function HomeBlueprint({ units, firstName, className, blue = false, grid 
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- plain img, fitted to the sheet */}
-                      <img src={unit.layoutImage} alt={`Floor plan of unit ${unit.unitNumber}`} draggable={false} style={blue ? BLUEPRINT_LIGHT_LINE_STYLE : undefined} className={cn("size-full object-contain p-5 select-none", blue && "mix-blend-screen")} />
+                      <img src={unit.layoutImage} alt={`Floor plan of unit ${unit.unitNumber}`} draggable={false} style={lineStyle} className={cn("size-full object-contain select-none", monochrome ? "p-3 pb-12" : "p-5", dark && "mix-blend-screen")} />
                     </div>
                   </div>
                 ) : (
-                  <p className={cn("flex h-full items-center justify-center px-8 text-center text-sm", blue ? "text-[#cfe0f5]/80" : "text-[#6b6660]")}>
+                  <p className={cn("flex h-full items-center justify-center px-8 text-center text-sm", monochrome ? "text-white/80" : dark ? "text-[#cfe0f5]/80" : "text-[#6b6660]")}>
                     Your floor plan has not been uploaded yet. Please contact us if you need a copy.
                   </p>
                 )}

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
+import { MONOCHROME_PLAN_OPTION } from "@/lib/portalPlanLook";
 import type { CompanySettings } from "@/types/settings";
 import type { SettingsFormState } from "@/features/settings/actions";
 
@@ -158,7 +159,7 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
           What your clients see by default. Each client can switch it for themselves in the app under Profile → Appearance, and their own pick wins. This only changes the
           client app&rsquo;s Home screen — the My Property pages always show the blue sheet, and nothing on the public website or in Admin changes.
         </p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {(
             [
               { value: "cream", title: "Cream paper", note: "The plan on a clean, plain cream background.", swatch: "bg-[#efe7d6]" },
@@ -169,6 +170,7 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
                 note: "The same blue with a fine drafting grid, like a real blueprint.",
                 swatch: "bg-[#1d5aa6] [background-image:linear-gradient(rgb(255_255_255/0.28)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.28)_1px,transparent_1px)] [background-size:10px_10px]",
               },
+              MONOCHROME_PLAN_OPTION,
             ] as const
           ).map((option) => (
             <label key={option.value} className="border-border-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors">

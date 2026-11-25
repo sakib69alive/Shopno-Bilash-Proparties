@@ -3,18 +3,21 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { blueprintPreviewSrc } from "@/lib/blueprintPreview";
 
-export function BlueprintImage({ src, alt, detail = false, vectorKey, vectorDelay = 0, ...props }: Omit<ComponentProps<"img">, "src" | "srcSet" | "onError" | "alt"> & {
+export function BlueprintImage({ src, alt, detail = false, preferOriginal = false, vectorKey, vectorDelay = 0, ...props }: Omit<ComponentProps<"img">, "src" | "srcSet" | "onError" | "alt"> & {
   src: string;
   alt: string;
   detail?: boolean;
+  preferOriginal?: boolean;
   /** Restore the original vector for a settled zoom. A new key starts a new glide. */
   vectorKey?: string;
   vectorDelay?: number;
 }) {
   const preview = blueprintPreviewSrc(src, detail);
-  const requestedVector = vectorKey && preview !== src ? `${src}:${vectorKey}` : undefined;
+  const requestedVector = !preferOriginal && vectorKey && preview !== src ? `${src}:${vectorKey}` : undefined;
   const [decodedVector, setDecodedVector] = useState<string>();
   const useVector = requestedVector !== undefined && decodedVector === requestedVector;
+  const primary = preferOriginal || useVector ? src : preview;
+  const fallback = primary === src ? preview : src;
 
   useEffect(() => {
     if (!requestedVector) return;
@@ -38,12 +41,12 @@ export function BlueprintImage({ src, alt, detail = false, vectorKey, vectorDela
     <img
       key={preview}
       {...props}
-      src={useVector ? src : preview}
+      src={primary}
       alt={alt}
       draggable={false}
       decoding="async"
       onError={(event) => {
-        if (event.currentTarget.getAttribute("src") === preview && preview !== src) event.currentTarget.src = src;
+        if (primary !== fallback && event.currentTarget.getAttribute("src") === primary) event.currentTarget.src = fallback;
       }}
     />
   );

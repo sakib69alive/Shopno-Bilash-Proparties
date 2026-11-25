@@ -1,13 +1,5 @@
 import type { Metadata } from "next";
-import { Achievements } from "@/components/home/Achievements";
-import { CompanyStatement } from "@/components/home/CompanyStatement";
-import { FeaturedDevelopment } from "@/components/home/FeaturedDevelopment";
-import { Hero } from "@/components/home/Hero";
-import { NextExploration } from "@/components/home/NextExploration";
-import { OurApproach } from "@/components/home/OurApproach";
-import { PortfolioStrip } from "@/components/home/PortfolioStrip";
-import { Trust } from "@/components/home/Trust";
-import { WhatWeDo } from "@/components/home/WhatWeDo";
+import { HomeLanding } from "@/components/home/HomeLanding";
 import { DesktopOnly } from "@/components/mobile/DesktopOnly";
 import { HomeM } from "@/components/mobile/HomeM";
 import { projectContentRepository } from "@/features/projectContent/repository";
@@ -26,27 +18,16 @@ export default async function Home() {
     getPropertyListingsAsync(),
     companySettingsRepository.findById(COMPANY_SETTINGS_ID),
   ]);
-  const featured =
-    projects.find((p) => p.featured) ?? projects.find((p) => p.status === "ongoing") ?? projects[0];
+  const featuredProjects = getHomeFeaturedProjects(projects, settings?.homeFeaturedProjectIds);
+  const companyName = settings?.displayName || "Shopno Bilash Properties";
 
   return (
     <>
-      <HomeM
-        projects={projects}
-        featuredProjects={getHomeFeaturedProjects(projects, settings?.homeFeaturedProjectIds)}
-        listings={listings}
-        companyName={settings?.displayName || "Shopno Bilash Properties"}
-      />
+      {/* Phone: the home page exactly as it was designed. */}
+      <HomeM projects={projects} featuredProjects={featuredProjects} listings={listings} companyName={companyName} />
+      {/* Desktop: the same content and options, in the new layout. */}
       <DesktopOnly>
-      <Hero />
-      <CompanyStatement />
-      <OurApproach />
-      <WhatWeDo />
-      <PortfolioStrip />
-      <FeaturedDevelopment project={featured} />
-      <Achievements />
-      <Trust />
-      <NextExploration />
+        <HomeLanding featuredProjects={featuredProjects} />
       </DesktopOnly>
     </>
   );

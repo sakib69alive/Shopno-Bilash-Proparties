@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, Menu, Search } from "lucide-react";
 import { Logo } from "@/components/navigation/Logo";
 import { useMobileChrome } from "./MobileChrome";
 import { useSearch } from "@/components/search/SearchContext";
@@ -58,7 +58,7 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
   const pathname = usePathname();
   const router = useRouter();
   const { openSearch } = useSearch();
-  const { barOverlay } = useMobileChrome();
+  const { barOverlay, openMenu } = useMobileChrome();
   // Counts route changes since the shell mounted: a first visit to a page
   // has nothing in-app to go "back" to, so it goes to the parent instead of
   // leaving the site.
@@ -93,27 +93,8 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
   // Over a full-bleed hero, until the page scrolls: no bar background, light logo, white-on-glass buttons.
   const over = barOverlay && progress < 0.5;
 
-  if (pathname === "/") {
-    return (
-      <header className={BAR}>
-        <BarGlass progress={progress} clear={barOverlay} />
-        <div className="relative flex w-full items-center gap-4">
-          <Logo
-            src={settings?.logo}
-            mode={settings?.logoMode}
-            displayName={settings?.displayName}
-            className="h-12 sm:h-12"
-          />
-          <span aria-hidden className="bg-border-strong h-7 w-px shrink-0" />
-          <p className="font-serif-display text-fg min-w-0 flex-1 text-[1.1875rem] leading-[1.15]">
-            Let&rsquo;s find your next home
-          </p>
-        </div>
-      </header>
-    );
-  }
-
-  const title = getMobileTitle(pathname, routeTitleData);
+  const home = pathname === "/";
+  const title = home ? (settings?.displayName || "Shopno Bilash Properties") : getMobileTitle(pathname, routeTitleData);
 
   function goBack() {
     if (visits.current > 1) router.back();
@@ -124,8 +105,8 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
     <header ref={headerRef} className={BAR}>
       <BarGlass progress={progress} clear={barOverlay} />
       <div className="relative flex w-full items-center gap-3">
-        <button type="button" onClick={goBack} aria-label="Go back" className={cn(ROUND_BUTTON, OVER_BUTTON(over), "shrink-0")}>
-          <ChevronLeft aria-hidden className="size-5" />
+        <button type="button" onClick={home ? openMenu : goBack} aria-label={home ? "Open menu" : "Go back"} className={cn(ROUND_BUTTON, OVER_BUTTON(over), "shrink-0")}>
+          {home ? <Menu aria-hidden className="size-5" /> : <ChevronLeft aria-hidden className="size-5" />}
         </button>
         {/* The logo keeps its own colours everywhere; over a photo it sits in a page-coloured pill so it stays readable (the pill blends into the solid bar, so nothing shifts). */}
         <span className="bg-bg -mx-1 shrink-0 rounded-full px-3 py-0.5">

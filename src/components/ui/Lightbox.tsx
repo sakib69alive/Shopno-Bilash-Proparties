@@ -24,6 +24,7 @@ export interface LightboxProps {
   /** "light" seats the image on an ivory panel — for drawings (floor plans, blueprints) whose dark lines vanish on the black backdrop. */
   surface?: "dark" | "light";
   blueprintPreview?: boolean;
+  preferOriginal?: boolean;
 }
 
 /**
@@ -33,7 +34,7 @@ export interface LightboxProps {
  * single-image viewers (e.g. a floor plan) that don't want the grid, and
  * by the Gallery page for its richer per-image caption/project link.
  */
-export function Lightbox({ images, index, onClose, onNavigate, label = "Image viewer", surface = "dark", blueprintPreview = false }: LightboxProps) {
+export function Lightbox({ images, index, onClose, onNavigate, label = "Image viewer", surface = "dark", blueprintPreview = false, preferOriginal = false }: LightboxProps) {
   const open = index !== null;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -86,6 +87,7 @@ export function Lightbox({ images, index, onClose, onNavigate, label = "Image vi
       onTouchEnd={onTouchEnd}
       className={cn(
         "fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 px-4 transition-opacity duration-300 ease-[var(--ease-standard)]",
+        surface === "light" && blueprintPreview && "lg:bg-[#faf7f0] lg:[&>button]:z-10 lg:[&>button]:rounded-full lg:[&>button]:border lg:[&>button]:border-border lg:[&>button]:bg-white lg:[&>button]:text-accent lg:[&_p]:text-accent",
         open ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
@@ -128,7 +130,7 @@ export function Lightbox({ images, index, onClose, onNavigate, label = "Image vi
           lowCost={blueprintPreview}
           className={cn("h-[75svh] w-[90vw]", surface === "light" && "bg-bg h-[72svh] w-[92vw] rounded-lg")}
           renderContent={blueprintPreview ? (scale) => (
-            <BlueprintImage src={current.src} alt={current.alt} detail vectorKey={scale > 1.01 ? "fullscreen" : undefined} className="size-full object-contain p-3 select-none sm:p-5" />
+            <BlueprintImage src={current.src} alt={current.alt} detail preferOriginal={preferOriginal} vectorKey={scale > 1.01 ? "fullscreen" : undefined} className="size-full object-contain p-3 select-none sm:p-5" />
           ) : undefined}
         >
           {!blueprintPreview && (

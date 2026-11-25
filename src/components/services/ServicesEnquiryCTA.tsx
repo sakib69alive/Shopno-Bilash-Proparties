@@ -2,26 +2,24 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { SkylineBars } from "@/components/ui/SkylineBars";
 import { cn } from "@/lib/utils";
 
 /** Same dark closing-beat family as every other Enquiry CTA on the site — the generic "talk to us" case, for whichever service didn't already have a specific one. */
 export function ServicesEnquiryCTA() {
   return (
-    <section data-header-tone="dark" className="bg-fg relative overflow-hidden py-24 text-center sm:py-32 lg:py-40">
-      <SkylineBars className="pointer-events-none absolute inset-0 hidden h-full w-full text-white/10 sm:block" />
+    <section data-header-tone="dark" className="bg-[#203e32] relative overflow-hidden py-20 text-center">
       <Container className="relative">
         <Reveal as="p" className="text-label mb-6 text-white/60 uppercase">
           Still Not Sure?
         </Reveal>
         <Reveal delay={80}>
-          <p className="text-display-l mx-auto max-w-3xl text-balance text-white">
+          <p className="font-serif-display text-[clamp(3rem,5vw,6rem)] leading-none mx-auto max-w-3xl text-balance text-white">
             Tell us what you&rsquo;re trying to do.
           </p>
         </Reveal>
         <Reveal delay={200}>
           <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/contact?type=general" className={buttonVariants({ size: "lg" })}>
+            <Link href="/contact?type=general" className={cn(buttonVariants({ size: "lg" }), "bg-[#faf6e9] text-accent hover:bg-white")}>
               Talk to Our Team
             </Link>
             <Link

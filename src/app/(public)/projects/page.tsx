@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DesktopOnly } from "@/components/mobile/DesktopOnly";
 import { ProjectsM } from "@/components/mobile/ProjectsM";
-import { ProjectResults } from "@/components/project/ProjectResults";
-import { ProjectsBridge } from "@/components/project/ProjectsBridge";
+import { ProjectsPremium } from "@/components/premium/ProjectsPremium";
 import { ProjectsEmptyState } from "@/components/project/ProjectsEmptyState";
-import { ProjectsIntro } from "@/components/project/ProjectsIntro";
 import { projectContentRepository } from "@/features/projectContent/repository";
 import { unitContentRepository } from "@/features/unitContent/repository";
 
@@ -35,16 +33,13 @@ export default async function ProjectsPage() {
     <>
       <ProjectsM projects={projects} units={units} />
       <DesktopOnly>
-      <ProjectsIntro />
-      <ProjectsBridge stats={bridgeStats} />
-
-      {projects.length === 0 ? (
-        <ProjectsEmptyState />
-      ) : (
-        <Suspense fallback={null}>
-          <ProjectResults projects={projects} />
-        </Suspense>
-      )}
+        {projects.length === 0 ? (
+          <ProjectsEmptyState />
+        ) : (
+          <Suspense fallback={null}>
+            <ProjectsPremium projects={projects} stats={bridgeStats} />
+          </Suspense>
+        )}
       </DesktopOnly>
     </>
   );

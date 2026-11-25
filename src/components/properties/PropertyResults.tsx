@@ -38,6 +38,7 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
   const city = searchParams.get("city") ?? "";
   const beds = searchParams.get("beds") ?? "";
 
+  const sort = searchParams.get("sort");
   const filtered = useMemo(
     () =>
       listings.filter(
@@ -55,6 +56,8 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
   const sorted = useMemo(
     () =>
       [...filtered].sort((a, b) => {
+        if (sort === "name") return a.name.localeCompare(b.name, undefined, { numeric: true });
+        if (sort === "availability" && a.status !== b.status) return STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
         // The admin's own order wins (projects first, then that project's properties); unordered items fall through to the rules below.
         const byAdmin = compareByOrder(a.project, b.project) || compareByOrder(a, b);
         if (byAdmin !== 0) return byAdmin;
@@ -64,7 +67,7 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
         if (byFeatured !== 0) return byFeatured;
         return a.name.localeCompare(b.name);
       }),
-    [filtered],
+    [filtered, sort],
   );
 
   // Fade the result set on change, without a layout jump or a flash of
@@ -82,8 +85,9 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
 
   return (
     <>
-      <Section spacing="sm">
+      <Section id="property-collection" tabIndex={-1} spacing="sm" className="scroll-mt-16 lg:py-8!">
         <Container>
+          <h2 className="mb-5 hidden font-serif-display text-5xl tracking-tight text-accent lg:block">Explore properties</h2>
           <PropertyFilters listings={listings} resultCount={sorted.length} />
         </Container>
       </Section>
@@ -110,7 +114,7 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
             </Container>
           </Section>
         ) : (
-          <Section spacing="lg" background="surface">
+          <Section spacing="lg" background="surface" className="lg:bg-transparent lg:pt-0! lg:pb-14!">
             <Container>
               <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
                 {sorted.map((listing, i) => (

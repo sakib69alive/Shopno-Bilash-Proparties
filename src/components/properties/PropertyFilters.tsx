@@ -18,7 +18,7 @@ export interface PropertyFiltersProps {
   resultCount: number;
 }
 
-type FilterKey = "q" | "project" | "type" | "status" | "city" | "beds";
+type FilterKey = "q" | "project" | "type" | "status" | "city" | "beds" | "sort";
 
 function FilterSelect({
   label,
@@ -37,7 +37,7 @@ function FilterSelect({
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="text-body-sm h-11 w-full appearance-none rounded-md border border-border-strong bg-surface-raised py-0 pr-9 pl-3.5 text-fg outline-none transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent-soft"
+        className="lg:[color-scheme:light] lg:cursor-pointer lg:rounded-xl text-body-sm h-11 w-full appearance-none rounded-md border border-border-strong bg-surface-raised py-0 pr-9 pl-3.5 text-fg outline-none transition-colors duration-150 focus:border-accent focus:ring-2 focus:ring-accent-soft"
       >
         <option value="">{label}</option>
         {options.map((opt) => (
@@ -73,7 +73,8 @@ export function PropertyFilters({ listings, resultCount }: PropertyFiltersProps)
   const status = searchParams.get("status") ?? "";
   const city = searchParams.get("city") ?? "";
   const beds = searchParams.get("beds") ?? "";
-  const activeCount = [q, project, type, status, city, beds].filter(Boolean).length;
+  const sort = searchParams.get("sort") ?? "";
+  const activeCount = [q, project, type, status, city, beds, sort].filter(Boolean).length;
 
   const options = useMemo(() => {
     const projectOptions = getProjectsWithListings(listings)
@@ -144,7 +145,20 @@ export function PropertyFilters({ listings, resultCount }: PropertyFiltersProps)
       {/* Desktop / tablet inline bar */}
       <div className="hidden flex-wrap items-center gap-4 py-5 md:flex">
         {searchField}
-        <div className="flex shrink-0 flex-wrap gap-3">{selectFields}</div>
+        <div className="flex max-w-full flex-wrap gap-3">
+          {selectFields}
+          <div className="hidden lg:block">
+            <FilterSelect
+              label="Sort by"
+              value={sort}
+              onChange={(value) => updateParam("sort", value)}
+              options={[
+                { value: "name", label: "Name A–Z" },
+                { value: "availability", label: "Available first" },
+              ]}
+            />
+          </div>
+        </div>
         {activeCount > 0 && (
           <button
             type="button"

@@ -20,17 +20,17 @@ export function FounderPrinciples({ profile }: FounderPrinciplesProps) {
   if (!hasPrinciples && !hasHighlights) return null;
 
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="sm" className="bg-bg lg:py-14!">
       <Container>
-        <div className={hasPrinciples && hasHighlights ? "grid gap-12 lg:grid-cols-2 lg:gap-16" : ""}>
+        <div className={hasPrinciples && hasHighlights ? "grid gap-6 lg:grid-cols-2" : ""}>
           {hasPrinciples && (
-            <div>
-              <Reveal as="p" className="text-label text-premium mb-8 uppercase">
+            <div className="rounded-2xl border border-border bg-[#f1f0e6] p-[clamp(2rem,3vw,4rem)]">
+              <Reveal as="p" className="font-serif-display text-4xl text-accent mb-6">
                 Leadership Principles
               </Reveal>
-              <ul className="flex flex-col gap-5">
+              <ul className="divide-y divide-border">
                 {profile.principles.map((principle, i) => (
-                  <Reveal key={principle} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3">
+                  <Reveal key={principle} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3 py-4">
                     <BadgeCheck aria-hidden className="text-premium mt-0.5 size-5 shrink-0" />
                     {principle}
                   </Reveal>
@@ -40,13 +40,13 @@ export function FounderPrinciples({ profile }: FounderPrinciplesProps) {
           )}
 
           {hasHighlights && (
-            <div>
-              <Reveal as="p" className="text-label text-premium mb-8 uppercase">
+            <div className="rounded-2xl border border-border bg-[#f1f0e6] p-[clamp(2rem,3vw,4rem)]">
+              <Reveal as="p" className="font-serif-display text-4xl text-accent mb-6">
                 Milestones
               </Reveal>
-              <ul className="flex flex-col gap-5">
+              <ul className="divide-y divide-border">
                 {profile.highlights.map((highlight, i) => (
-                  <Reveal key={highlight} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3">
+                  <Reveal key={highlight} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3 py-4">
                     <Milestone aria-hidden className="text-fg-muted mt-0.5 size-5 shrink-0" />
                     {highlight}
                   </Reveal>

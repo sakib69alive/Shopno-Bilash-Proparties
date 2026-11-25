@@ -1,7 +1,5 @@
 import { Activity, Building, CalendarCheck, House, Landmark, Layers, MapPin, Ruler, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { Divider } from "@/components/ui/Divider";
-import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { PROJECT_STATUS_LABEL, type Project } from "@/content/projects";
 
@@ -41,22 +39,19 @@ export function ProjectFacts({ project }: { project: Project }) {
         </dl>
       </section>
 
-    <Section spacing="md" background="surface" className="hidden lg:block">
-      <Container>
-        <Divider />
-        <div className="flex flex-wrap">
-          {facts.map((fact, i) => (
-            <Reveal
-              key={fact.label}
-              delay={i * 40}
-              className="border-border w-1/2 border-r py-8 pr-6 sm:w-1/3 lg:w-auto lg:flex-1 lg:border-r lg:last:border-r-0"
-            >
-              <p className="text-label text-fg-subtle mb-2 uppercase">{fact.label}</p>
-              <p className="text-h3">{fact.value}</p>
-            </Reveal>
+    <Section spacing="md" className="hidden lg:block lg:pt-0! lg:pb-8!">
+      <Container className="lg:max-w-[110rem] lg:px-[clamp(2rem,4vw,5rem)]!">
+        <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border">
+          {facts.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 bg-[#fffdf7] px-5 py-4 xl:px-7">
+              <span className="row-span-2 grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
+                <Icon aria-hidden size={17} strokeWidth={1.65} />
+              </span>
+              <dt className="self-end text-xs text-fg-muted">{label}</dt>
+              <dd className="self-start font-serif-display text-[clamp(1.4rem,1.9vw,2rem)] leading-tight text-accent">{value}</dd>
+            </div>
           ))}
-        </div>
-        <Divider />
+        </dl>
       </Container>
     </Section>
     </>

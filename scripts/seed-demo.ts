@@ -382,8 +382,7 @@ async function main() {
           highlights: ["First development delivered", "Joint-venture partnerships with landowners", "In-house construction management"],
           photo: "/uploads/founder/founder-portrait.jpg",
           gallery: [
-            { src: portrait("1486325212027-8081e485255e"), caption: "On site" },
-            { src: portrait("1545324418-cc1a3fa10c00"), caption: "At the project" },
+            { src: "/founder/paper-journey.webp", caption: "An architectural study in paper" },
           ],
         },
       },

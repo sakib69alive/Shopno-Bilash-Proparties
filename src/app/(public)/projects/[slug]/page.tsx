@@ -6,6 +6,7 @@ import { ProjectBlueprints } from "@/components/project/ProjectBlueprints";
 import { ProjectDesignStory } from "@/components/project/ProjectDesignStory";
 import { ProjectEnquiryCTA } from "@/components/project/ProjectEnquiryCTA";
 import { ProjectFacts } from "@/components/project/ProjectFacts";
+import { ProjectShowcase } from "@/components/project/ProjectShowcase";
 import { ProjectHero } from "@/components/project/ProjectHero";
 import { ProjectIntroduction } from "@/components/project/ProjectIntroduction";
 import { ProjectLocation } from "@/components/project/ProjectLocation";
@@ -52,14 +53,26 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
 
   return (
     <>
-      <ProjectHero project={project} />
-      <ProjectIntroduction project={project} />
-      <ProjectFacts project={project} />
-      <MediaExperience videoUrl={project.videoUrl} tour360Url={project.tour360Url} title={project.name} />
-      <ProjectBlueprints blueprints={project.blueprints} hidden={project.blueprintsHidden} hideZoom={project.blueprintZoomHidden} />
-      <ProjectDesignStory project={project} />
+      <div className="lg:hidden"><ProjectHero project={project} /></div>
+      <ProjectShowcase key={project.id} project={project} units={projectUnits} />
+      <div className="lg:flex lg:flex-col">
+        <div>
+          <ProjectIntroduction project={project} />
+          <ProjectFacts project={project} />
+          <MediaExperience videoUrl={project.videoUrl} tour360Url={project.tour360Url} title={project.name} />
+        </div>
+        <div id="building-plans" className="scroll-mt-20 lg:order-first lg:scroll-mt-32">
+          <ProjectBlueprints
+            blueprints={project.blueprints}
+            hidden={project.blueprintsHidden}
+            hideZoom={project.blueprintZoomHidden}
+            duplex={/\bduplex\b/i.test([project.buildingType, project.projectType].join(" "))}
+          />
+        </div>
+      </div>
+      <div className="lg:hidden"><ProjectDesignStory project={project} /></div>
       <ProjectLocation project={project} />
-      <Gallery images={project.gallery} label="Gallery" />
+      <Gallery images={project.gallery} label="Gallery" projectLayout />
       <ProjectStatusAndAvailability
         project={project}
         units={projectUnits}

@@ -10,9 +10,9 @@ import { expertise } from "@/content/about";
  */
 export function Expertise() {
   return (
-    <Section spacing="lg">
+    <Section spacing="md">
       <Container>
-        <Reveal as="p" className="text-label text-fg-subtle mb-12 uppercase">
+        <Reveal as="p" className="font-serif-display text-[clamp(2.8rem,4vw,4.75rem)] font-normal leading-[1.04] tracking-tight text-accent mb-10">
           Our Expertise
         </Reveal>
 
@@ -20,7 +20,7 @@ export function Expertise() {
           {expertise.map((item, i) => (
             <Reveal key={item.title} delay={i * 50}>
               <div className="border-border border-t pt-5">
-                <h3 className="text-h4 mb-2">{item.title}</h3>
+                <h3 className="font-serif-display text-3xl leading-tight text-accent mb-2">{item.title}</h3>
                 <p className="text-body-sm text-fg-muted">{item.description}</p>
               </div>
             </Reveal>

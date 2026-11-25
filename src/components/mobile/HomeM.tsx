@@ -86,7 +86,7 @@ export function HomeM({
   ].filter((n) => n.value > 0);
 
   return (
-    <div className="flex flex-col gap-10 pt-3 pb-8 lg:hidden">
+    <div className="flex flex-col gap-10 pb-8 lg:hidden">
       <HomeHeroM companyName={companyName} />
 
       {featuredProjects.length > 0 && (

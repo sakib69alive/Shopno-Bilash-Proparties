@@ -20,6 +20,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // Don't advertise the framework in every response.
   poweredByHeader: false,
   // Lets a second build/server run beside the dev server (e.g. NEXT_DIST_DIR=.next-check) without clobbering `.next`.

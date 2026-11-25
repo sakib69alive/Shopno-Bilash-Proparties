@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { SaveButton } from "@/components/saved/SaveButton";
 import { PROJECT_STATUS_LABEL, type Project } from "@/content/projects";
 import { UNIT_STATUS_LABEL, UNIT_STATUS_TONE, type Unit } from "@/content/units";
+import { parseMapInput } from "@/lib/mapLinks";
 import { mapsSearchHref } from "@/lib/contactLinks";
 import { cn } from "@/lib/utils";
 import { ActionBar } from "./ActionBar";
@@ -19,7 +20,7 @@ import { MediaExperience } from "@/components/media/MediaExperience";
  * units, with Call / WhatsApp / Enquire pinned at the bottom. Desktop keeps
  * its own sections.
  */
-export function UnitDetailM({ unit, project, otherUnits }: { unit: Unit; project: Project; otherUnits: Unit[] }) {
+export function UnitDetailM({ unit, project, otherUnits, children }: { unit: Unit; project: Project; otherUnits: Unit[]; children?: React.ReactNode }) {
   const photos = [unit.coverImage, ...unit.gallery.filter((g) => g.src !== unit.coverImage.src)];
 
   // The floor-plan card already shows beds, baths, size and price.
@@ -68,7 +69,7 @@ export function UnitDetailM({ unit, project, otherUnits }: { unit: Unit; project
         )}
         <p className="text-fg-muted mt-3 text-base leading-relaxed">{unit.shortDescription}</p>
         <a
-          href={mapsSearchHref(project.location)}
+          href={parseMapInput(project.mapUrl)?.openUrl ?? mapsSearchHref(project.location)}
           target="_blank"
           rel="noopener noreferrer"
           className="text-fg-muted mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm"
@@ -129,6 +130,8 @@ export function UnitDetailM({ unit, project, otherUnits }: { unit: Unit; project
         </Link>
       </section>
 
+      {children}
+
       {related.length > 0 && (
         <section className="flex flex-col gap-3">
           <SectionHeading title="More in this project" href={`/projects/${project.slug}`} />
@@ -147,3 +150,4 @@ export function UnitDetailM({ unit, project, otherUnits }: { unit: Unit; project
     </div>
   );
 }
+

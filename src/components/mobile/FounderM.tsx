@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Quote } from "lucide-react";
+import { FounderStatement } from "@/components/founder/FounderStatement";
+import { Check, ChevronDown } from "lucide-react";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { Media } from "@/components/ui/Media";
 import { useHorizontalSwipe } from "@/hooks/useHorizontalSwipe";
@@ -96,7 +97,7 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
                 alt={profile.name}
                 sizes="(min-width: 768px) 90vw, 100vw"
                 containerClassName="absolute inset-0"
-                className="object-top"
+                className="object-contain object-top pt-3"
               />
               {/* Warm vignette: a deep fade at the foot for the name, a soft shade at the top for the badge,
                   and a faint champagne cast so the grey studio backdrop reads rich rather than flat. */}
@@ -216,40 +217,7 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
             </section>
           )}
 
-          {profile.statement && (
-            <section className="px-[var(--gutter)]">
-              <div className="bg-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
-                <div aria-hidden className="absolute -right-10 -bottom-10 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_28%,transparent),transparent)]" />
-                <Quote aria-hidden className="text-premium relative size-9" />
-                <p className="font-serif-display relative mt-4 text-[1.875rem] leading-[1.15] text-balance">{profile.statement}</p>
-                <p className="relative mt-5 text-xs font-semibold tracking-[0.2em] text-white/60 uppercase">— {profile.name}</p>
-              </div>
-            </section>
-          )}
-
-          {(profile.vision || profile.mission) && (
-            <section className="flex flex-col gap-3 px-[var(--gutter)]">
-              {profile.vision && (
-                <div className="bg-accent text-accent-foreground rounded-[var(--m-radius-card)] p-5">
-                  <p className="text-[11px] font-semibold tracking-[0.3em] text-white/60 uppercase">Vision</p>
-                  <p className="font-serif-display mt-2 text-[1.5rem] leading-[1.2] text-balance">{profile.vision}</p>
-                </div>
-              )}
-              {profile.mission && (
-                <div className="bg-surface-raised border-border rounded-[var(--m-radius-card)] border p-5">
-                  <p className="text-label text-fg-subtle uppercase">Mission</p>
-                  <p className="font-serif-display mt-2 text-[1.5rem] leading-[1.2] text-balance">{profile.mission}</p>
-                </div>
-              )}
-            </section>
-          )}
-
-          {profile.philosophy && (
-            <section className="px-[var(--gutter)]">
-              <p className="text-label text-premium uppercase">Philosophy</p>
-              <p className="text-fg-muted mt-3 text-[1.0625rem] leading-[1.7] whitespace-pre-line">{profile.philosophy}</p>
-            </section>
-          )}
+          <FounderStatement profile={profile} />
 
           {profile.principles.length > 0 && (
             <section className="flex flex-col gap-4">

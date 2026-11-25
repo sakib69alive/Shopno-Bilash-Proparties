@@ -9,7 +9,6 @@ import { DesktopNav } from "./DesktopNav";
 import { Logo } from "./Logo";
 import { MenuButton } from "./MenuButton";
 import { MobileNav } from "./MobileNav";
-import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { SavedTrigger } from "@/components/saved/SavedTrigger";
 import { cn } from "@/lib/utils";
 import type { CompanySettings } from "@/types/settings";
@@ -72,7 +71,6 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
   // `compact` = past COMPACT_THRESHOLD (small logo, eligible to hide/reveal);
   // `hidden` only ever applies once compact — the large top-of-page state is
   // never hidden, so there's always a way back to a visible header.
-  const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   // MobileNav is its own solid light sheet drawn above everything once
@@ -115,6 +113,8 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       setSampledTone(dark ? "inverted" : "default");
 
       const scrollY = window.scrollY;
+      const progress = Math.min(1, Math.max(0, scrollY / COMPACT_ENTER));
+      header.style.setProperty("--brand-height", (112 - 52 * progress) + "px");
       const delta = scrollY - lastScrollY;
 
       if (isCompact && scrollY <= COMPACT_EXIT) {
@@ -124,10 +124,8 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       }
 
       if (!isCompact) {
-        setCompact(false);
         setHidden(false);
       } else {
-        setCompact(true);
         if (Math.abs(delta) > MIN_SCROLL_DELTA) {
           setHidden(delta > 0);
         }
@@ -195,21 +193,17 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       >
         <Container>
           <div
-            className={cn(
-              "flex items-center justify-between",
-              compact ? "h-16" : "h-24 sm:h-32 lg:h-36",
-            )}
+            className="flex h-[calc(var(--brand-height,112px)+12px)] items-start justify-between pt-1.5"
           >
             <Logo
               src={settings?.logo}
               mode={settings?.logoMode}
               displayName={settings?.displayName}
               tone={tone}
-              className={compact ? undefined : "h-20 sm:h-28 lg:h-32"}
+              className="sm:h-[var(--brand-height,112px)] motion-safe:transition-[height,opacity] motion-safe:duration-150"
             />
-            <div className="flex items-center gap-4 lg:gap-6">
+            <div className="flex h-[52px] items-center gap-4 lg:mt-[calc((var(--brand-height,112px)-60px)/2.5+3px)] lg:gap-6">
               <DesktopNav tone={tone} />
-              <SearchTrigger tone={tone} variant="full" />
               <SavedTrigger tone={tone} />
               {settings?.showPublicSignInLink && (
                 <Link

@@ -19,6 +19,20 @@ export interface PageExtra {
 
 export const PAGE_EXTRAS: PageExtra[] = [
   {
+    test: /^\/admin\/(khoroch-page|materials-page)$/,
+    title: "Khoroch page / Materials page — quick buttons for spending",
+    about: "Same idea as the Money page: one button for every spending or material job. The strip on top shows today's and this month's figures and what is still unpaid (baki). The first buttons open the Daily khata entry screen.",
+    steps: ["Press the first button to write an entry in a few taps.", "Or press any other button, choose the project if it asks, then Go.", "Use the search box to find a button."],
+    check: ["Material bought on credit stays under \"Not paid yet\" until you mark it paid on the purchase."],
+  },
+  {
+    test: /^\/admin\/daily$/,
+    title: "Daily khata — write down the day's money fast",
+    about: "One screen for the daily routine: a cost (khoroch), a material you bought, or money paid to a mistri/contractor. It saves the same records as the long forms, so every report and total agrees.",
+    steps: ["Pick Khoroch, Material or Labour / Contractor.", "Choose the project (it remembers the last one) and type the amount. For material type quantity and rate — the total is worked out.", "Tap Cash or Bank, then Save. Made a mistake? Press Undo right after saving.", "Use the arrows to look at other days. The top shows what was spent and received, split into cash and bank."],
+    check: ["A material or shop that is not in the list can be typed in on the spot — it is created for you.", "Choose \"Not paid yet\" for material bought on credit; it shows as baki and is not counted as spent until paid."],
+  },
+  {
     test: /^\/admin\/public-page$/,
     title: "Public page — quick buttons for the website",
     about: "One button for every part of the public website. Press a button, choose the project or property if it asks, then Go — you land on the exact screen (and the exact box) that changes it.",

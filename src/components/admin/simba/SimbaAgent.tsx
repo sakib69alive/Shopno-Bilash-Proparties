@@ -18,6 +18,7 @@ import {
   ListChecks,
   Play,
   Sun,
+  Wallet,
   MousePointerClick,
   Search,
   Sparkles,
@@ -33,10 +34,11 @@ import type { RoleName } from "@/config/roles";
 import type { SimbaStatus } from "@/features/simba/status";
 import { askSimba, buildAiPrompt, buildFullTour, explain, extraFor, guideFor, pickTarget, problemFor, projectIdFrom, type AskResult, type Explained } from "./simbaHelp";
 import { SimbaTour } from "./SimbaTour";
+import { SimbaBriefingView } from "./SimbaBriefing";
 import { FINANCE_PROJECT_EVENT, FINANCE_SELECT_EVENT, FinanceMode } from "../finance/FinanceAssistant";
 import { financePage, type FinanceSelection } from "@/lib/financeAssistant";
 
-type Tab = "today" | "next" | "learn" | "page" | "project" | "ask" | "finance";
+type Tab = "brief" | "today" | "next" | "learn" | "page" | "project" | "ask" | "finance";
 
 interface Notice {
   message: string;
@@ -267,7 +269,7 @@ export function SimbaAgent({ role }: { role: RoleName }) {
     (finance.tab !== "report" || hasPermission(role, "reports.view")) &&
     (finance.tab !== "installment" || hasPermission(role, "sales.view"));
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>("next");
+  const [tab, setTab] = useState<Tab>("brief");
   const [financeSelection, setFinanceSelection] = useState<{ path: string; selection: FinanceSelection }>();
   const [financeFilter, setFinanceFilter] = useState<{ path: string; project: string }>();
   const [status, setStatus] = useState<SimbaStatus | null>(null);
@@ -589,11 +591,14 @@ export function SimbaAgent({ role }: { role: RoleName }) {
   const attentionCount = (attention?.today.length ?? 0) + (attention?.warnings.length ?? 0);
 
   function openPanel() {
-    if (!open && financeAvailable) {
+    if (!open && financeAvailable && !(projectId && status?.briefing)) {
       setPicked(null);
       setExplainOn(false);
       setFinanceSelection(undefined);
       setTab("finance");
+    } else if (!open) {
+      // Opening Simba always starts with the money briefing (who owes what, cash, bank, spending, who to remind).
+      setTab("brief");
     }
     setOpen(!open);
     try {
@@ -652,7 +657,10 @@ export function SimbaAgent({ role }: { role: RoleName }) {
     window.dispatchEvent(new CustomEvent("simba:state", { detail: { open, attention: hasAttention } }));
   }, [open, hasAttention]);
 
+  const briefingAvailable = !status || !!status.briefing;
   const tabs: { key: Tab; label: string; icon: typeof ListChecks }[] = [
+    ...(briefingAvailable ? [{ key: "brief" as const, label: "Briefing", icon: Wallet }] : []),
+    ...(financeAvailable ? [{ key: "finance" as const, label: "This page", icon: ListChecks }] : []),
     { key: "today", label: "Today", icon: Sun },
     { key: "next", label: "Steps", icon: ListChecks },
     { key: "learn", label: "Learn", icon: GraduationCap },
@@ -660,13 +668,13 @@ export function SimbaAgent({ role }: { role: RoleName }) {
     ...(showProject ? [{ key: "project" as const, label: "Project", icon: ListChecks }] : []),
     { key: "ask", label: "Ask", icon: LifeBuoy },
   ];
-  const activeTab = (tab === "project" && !showProject) || (tab === "finance" && !financeAvailable) ? "next" : tab;
+  const activeTab = (tab === "project" && !showProject) || (tab === "finance" && !financeAvailable) || (tab === "brief" && !briefingAvailable) ? "next" : tab;
   const financeMode = activeTab === "finance" && !picked;
   // No pop-up nudges: the guide waits quietly until it is opened.
   const showWelcomeOffer = false && !greeted && !open && !tour;
 
   return (
-    <div data-simba className={cn("print:hidden", !financeAvailable && "hidden lg:block")}>
+    <div data-simba className={cn("print:hidden", !financeAvailable && !status?.briefing && "hidden lg:block")}>
       {/* hover outline while explain mode is on */}
       <div ref={highlight} aria-hidden className="pointer-events-none fixed z-[80] hidden rounded-md border-2 transition-[left,top,width,height] duration-75" />
 
@@ -782,6 +790,7 @@ export function SimbaAgent({ role }: { role: RoleName }) {
                       onClear={() => setFinanceSelection(undefined)} onClose={() => setOpen(false)} />
                   </Suspense>
                 )}
+                {activeTab === "brief" && <SimbaBriefingView briefing={status?.briefing} loading={!status} />}
                 {activeTab === "today" && (
                   <div className="flex flex-col gap-5">
                     <AttentionList title="Needs you today" items={attention?.today} empty="Nothing urgent right now." loading={!status} />

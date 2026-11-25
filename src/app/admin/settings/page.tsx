@@ -147,6 +147,15 @@ export default async function AdminSettingsPage() {
           <span className="text-body-sm text-fg"><AdminText>{"Blueprint AI — master prompts to draw or edit floor plans with an AI, and a plan checker"}</AdminText></span>
         </Link>
 
+        {user.role === "super_admin" && (
+          <Link
+            href="/admin/settings/demo-data"
+            className="border-error/40 hover:border-error group flex items-center justify-between rounded-lg border border-dashed p-4 transition-colors lg:col-span-2"
+          >
+            <span className="text-body-sm text-error"><AdminText>{"Remove demo data — clear the practice data so you can start with your real business. Super Admin only."}</AdminText></span>
+          </Link>
+        )}
+
         <section>
           <h2 className="text-label text-fg-subtle mb-2 uppercase"><AdminText>{"Record"}</AdminText></h2>
           <div className="grid grid-cols-2 gap-4">

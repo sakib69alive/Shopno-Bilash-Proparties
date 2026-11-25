@@ -3,6 +3,18 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+let activeScroll: Lenis | undefined;
+
+export function scrollToCollection(target: HTMLElement, onComplete: () => void) {
+  if (!activeScroll || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  activeScroll.scrollTo(target, {
+    duration: 1.45,
+    easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
+    onComplete,
+  });
+  return true;
+}
+
 /**
  * Public site only — momentum/inertia scrolling (a short wheel flick keeps
  * gliding and settles with easing, instead of the browser's default
@@ -35,7 +47,9 @@ export function SmoothScroll() {
       autoRaf: true,
     });
 
+    activeScroll = lenis;
     return () => {
+      activeScroll = undefined;
       lenis.destroy();
     };
   }, []);

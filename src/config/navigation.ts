@@ -41,7 +41,6 @@ import {
   UserPlus,
   Globe,
   Smartphone,
-  Eraser,
   Banknote,
   HardDrive,
 } from "lucide-react";
@@ -165,11 +164,14 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Public page", href: "/admin/public-page", icon: Globe },
       { label: "Client page", href: "/admin/client-page", icon: Smartphone },
       { label: "Money page", href: "/admin/money-page", icon: Banknote, permission: "finance.view" },
+      { label: "Khoroch page", href: "/admin/khoroch-page", icon: PiggyBank, permission: "finance.view" },
+      { label: "Materials page", href: "/admin/materials-page", icon: Boxes, permission: "procurement.view" },
     ],
   },
   {
     label: "Do it now",
     items: [
+      { label: "Daily khata", href: "/admin/daily", permission: "finance.manage", icon: Banknote },
       { label: "Record a payment", href: "/admin/sales/payments/new", permission: "finance.manage", icon: Wallet },
       { label: "Send a notice / receipt", href: "/admin/statements", permission: "reports.view", icon: Megaphone },
       { label: "New budget split", href: "/admin/finance/cost-allocations/new", permission: "finance.manage", icon: SplitSquareVertical },
@@ -261,7 +263,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Audit Log", href: "/admin/audit", permission: "audit.view", icon: History },
       { label: "Backup & Restore", href: "/admin/settings/backup", permission: "settings.manage", icon: DatabaseBackup },
       { label: "Storage", href: "/admin/storage", permission: "settings.manage", icon: HardDrive },
-      { label: "Remove demo data", href: "/admin/settings/demo-data", permission: "roles.manage", icon: Eraser },
       { label: "Blueprint AI", href: "/admin/settings/blueprint-ai", permission: "settings.manage", icon: Sparkles },
     ],
   },

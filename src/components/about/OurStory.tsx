@@ -1,6 +1,4 @@
 import { MoreHorizontal } from "lucide-react";
-import { ArchitecturalMotif } from "@/components/ui/ArchitecturalMotif";
-import { GrowthPathMotif } from "@/components/ui/GrowthPathMotif";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -16,21 +14,7 @@ import type { CompanyMilestone } from "@/types/companyMilestone";
  */
 export function OurStory({ milestones }: { milestones: CompanyMilestone[] }) {
   return (
-    <Section
-      spacing="lg"
-      background="surface"
-      // A faint blueprint-grid wash — the same technical-drawing language
-      // `<BlueprintDiagram>`/`<ArchitecturalMotif>` already speak elsewhere
-      // in this app, here as a barely-there texture instead of a line
-      // illustration, so the section reads as considered rather than a
-      // flat, empty block. Radial fade keeps it from tiling edge-to-edge
-      // like a repeating pattern would.
-      style={{
-        backgroundImage:
-          "radial-gradient(circle, var(--color-border-strong) 1px, transparent 1px), radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%)",
-        backgroundSize: "28px 28px, 100% 100%",
-      }}
-    >
+    <Section spacing="md">
       <Container>
         <Reveal as="p" className="text-label text-fg-subtle mb-8 uppercase">
           Our Story
@@ -65,7 +49,7 @@ export function OurStory({ milestones }: { milestones: CompanyMilestone[] }) {
             </div>
             <Reveal delay={120} className="hidden lg:block">
               <div className="sticky top-32">
-                <GrowthPathMotif className="text-border-strong h-auto w-full" />
+                <div aria-hidden className="aspect-[4/3] rounded-2xl bg-[url(/projects/design-study.webp)] bg-cover bg-center" />
 
                 {/* Grounds the motif in the real data next to it instead of leaving
                     it as unlabelled decoration — also what actually fills the
@@ -93,10 +77,10 @@ export function OurStory({ milestones }: { milestones: CompanyMilestone[] }) {
         ) : (
           <div className="grid items-center gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
             <Reveal>
-              <p className="text-display-m text-balance">{storyFallback}</p>
+              <p className="font-serif-display text-[clamp(2rem,3vw,3.5rem)] leading-[1.15] tracking-tight text-accent">{storyFallback}</p>
             </Reveal>
             <Reveal delay={120} className="hidden lg:block">
-              <ArchitecturalMotif className="text-border-strong h-auto w-full" />
+              <div aria-hidden className="aspect-[4/3] rounded-2xl bg-[url(/projects/design-study.webp)] bg-cover bg-center" />
             </Reveal>
           </div>
         )}

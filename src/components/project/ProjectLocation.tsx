@@ -11,24 +11,23 @@ import type { Project } from "@/content/projects";
  */
 export function ProjectLocation({ project }: { project: Project }) {
   return (
-    <Section spacing="lg" background="surface">
-      <Container>
-        <div className="grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div>
-            <Reveal as="p" className="text-label text-fg-subtle mb-6 uppercase">
+    <Section spacing="lg" background="surface" className="lg:bg-bg lg:py-10!">
+      <Container className="lg:max-w-[110rem] lg:px-[clamp(2rem,4vw,5rem)]!">
+        <div className="grid gap-12 lg:grid-cols-[2fr_3fr] lg:items-stretch lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-[#faf7ee]">
+          <div className="lg:flex lg:flex-col lg:justify-center lg:bg-[#eef0e6] lg:px-[clamp(2rem,4vw,4.25rem)] lg:py-10">
+            <Reveal as="p" className="text-label text-fg-subtle mb-6 uppercase lg:mb-4 lg:text-[#705a3a]">
               Location
             </Reveal>
             <Reveal delay={80}>
-              <h2 className="text-h1">{project.location}</h2>
+              <h2 className="text-h1 lg:font-serif-display! lg:text-[clamp(2.8rem,4.1vw,5rem)]! lg:leading-none! lg:font-normal! lg:tracking-tight lg:text-accent">{project.location}</h2>
             </Reveal>
             {project.locationDescription && (
               <Reveal delay={140}>
-                <p className="text-body text-fg-muted mt-5 max-w-md">
+                <p className={`text-body text-fg-muted mt-5 max-w-md ${project.locationDescription.trim() === project.location.trim() ? "lg:hidden" : ""}`}>
                   {project.locationDescription}
                 </p>
               </Reveal>
             )}
-
             {project.nearbyPlaces && project.nearbyPlaces.length > 0 && (
               <Reveal delay={200} className="mt-8 flex flex-col gap-3">
                 {project.nearbyPlaces.map((place) => (
@@ -45,7 +44,7 @@ export function ProjectLocation({ project }: { project: Project }) {
           </div>
 
           {/* Real map when the project has a map link (Admin → Website → Projects), else the placeholder. */}
-          <Reveal delay={120}>
+          <Reveal delay={120} className="lg:self-center lg:p-5 xl:p-7">
             <LocationMap mapUrl={project.mapUrl} label={project.location} />
           </Reveal>
         </div>

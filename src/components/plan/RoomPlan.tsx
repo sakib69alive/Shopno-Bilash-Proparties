@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Layers, Maximize2 } from "lucide-react";
+import { MONOCHROME_PLAN_FILTER } from "@/lib/portalPlanLook";
 import { cn } from "@/lib/utils";
 import { doorBelongsTo, doorsOf, planViewTransform, polygonCentroid, pressableRooms, roomSummary, ROOM_TYPE_LABEL, ROOM_TYPES, type PlanRoom, type PlanRooms, type PlanView, type RoomType } from "@/lib/planRooms";
 import type { FlatArea } from "@/types/project";
@@ -37,17 +38,17 @@ function useRoomZoom(): [boolean, (value: boolean) => void] {
 }
 
 /** The tick itself — shown by every RoomPicker. */
-function ZoomTick({ className }: { className?: string }) {
+function ZoomTick({ className, label = "Zoom in on what I press" }: { className?: string; label?: string }) {
   const [zoom, setZoom] = useRoomZoom();
   return (
     <label className={cn("text-body-sm text-fg-muted flex w-fit cursor-pointer items-center justify-start gap-2 self-start text-left select-none", className)}>
       <input type="checkbox" checked={zoom} onChange={(e) => setZoom(e.target.checked)} className="accent-accent size-4" />
-      Zoom in on what I press
+      {label}
     </label>
   );
 }
 
-export type RoomTone = "paper" | "blue" | "midnight";
+export type RoomTone = keyof typeof TONES;
 
 const TONES = {
   paper: {
@@ -69,6 +70,15 @@ const TONES = {
     tagBg: "#ffd678",
     tagText: "#10325b",
   },
+  monochrome: {
+    veil: "#000",
+    liftBg: "#000",
+    stroke: "#fff",
+    imgFilter: MONOCHROME_PLAN_FILTER,
+    shadow: "drop-shadow(0 10px 12px rgb(0 0 0 / 0.5))",
+    tagBg: "#fff",
+    tagText: "#000",
+  },
   // The deep midnight sheet of the My Property pages (see BlueprintPaper).
   midnight: {
     veil: "rgb(13 37 64)",
@@ -85,6 +95,7 @@ const TONES = {
 const DOOR_COLORS: Record<RoomTone, { main: string; room: string }> = {
   paper: { main: "#16a34a", room: "#e11d48" },
   blue: { main: "#3df09a", room: "#ff5c8a" },
+  monochrome: { main: "#fff", room: "#bfbfbf" },
   midnight: { main: "#3df09a", room: "#ff5c8a" },
 };
 
@@ -128,9 +139,11 @@ export function RoomStage({
   fit,
   peek,
   lowCost = false,
+  preferOriginal = false,
   className,
 }: {
   src: string;
+  preferOriginal?: boolean;
   alt: string;
   plan: PlanRooms;
   selectedIds: string[];
@@ -258,6 +271,7 @@ export function RoomStage({
           {lowCost ? (
             <BlueprintImage
               src={src}
+              preferOriginal={preferOriginal}
               alt={alt}
               loading="lazy"
               vectorKey={zoom > 1 ? selectedIds.join(",") : undefined}
@@ -268,7 +282,7 @@ export function RoomStage({
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded drawing, laid exactly under the room shapes
-            <img src={src} alt={alt} draggable={false} style={baseImgStyle} className={cn("absolute inset-0 size-full object-contain", tone === "blue" && "mix-blend-screen")} />
+            <img src={src} alt={alt} draggable={false} style={baseImgStyle} className={cn("absolute inset-0 size-full object-contain", (tone === "blue" || tone === "monochrome") && "mix-blend-screen")} />
           )}
 
           {/* A whole-floor plan with one flat lit: the others are veiled, this one glows. */}
@@ -401,7 +415,7 @@ function groupLabel(type: RoomType, count: number): string {
  * The room buttons. Phone: a row of group buttons ("All rooms", "All bedrooms 4", "All balconies 2"…) above a sideways-scrolling row
  * of single rooms. Computer: a tidy column grouped by kind, each group with its own "Show all". Selecting is shared with the plan.
  */
-export function RoomPicker({ plan: fullPlan, selectedIds, onSelect, className, onEnlarge, lowCost = false }: { plan: PlanRooms; selectedIds: string[]; onSelect: (ids: string[]) => void; className?: string; onEnlarge?: () => void; lowCost?: boolean }) {
+export function RoomPicker({ plan: fullPlan, selectedIds, onSelect, className, onEnlarge, lowCost = false, compact = false }: { compact?: boolean; plan: PlanRooms; selectedIds: string[]; onSelect: (ids: string[]) => void; className?: string; onEnlarge?: () => void; lowCost?: boolean }) {
   const rowRef = useRef<HTMLDivElement>(null);
   // Doors are drawn on the plan but are not buttons.
   const plan = { ...fullPlan, rooms: pressableRooms(fullPlan.rooms) };
@@ -432,6 +446,31 @@ export function RoomPicker({ plan: fullPlan, selectedIds, onSelect, className, o
   const allLabel = plan.rooms.some((r) => ["bedroom", "living", "dining", "kitchen", "bathroom", "balcony", "servant", "store"].includes(r.type)) ? "All rooms" : "Show all";
 
   if (plan.rooms.length === 0) return null; // only doors marked: nothing to press
+
+  if (compact) {
+    return (
+      <aside className="flex h-full flex-col gap-4 px-6 py-5 text-accent [color-scheme:light]" aria-label="Plan controls">
+        <div className="flex items-baseline justify-between border-b border-border pb-3">
+          <h3 className="font-serif-display text-3xl">Spaces</h3>
+          {all.length > 1 && <button type="button" aria-pressed={is(all)} className="cursor-pointer text-xs font-semibold underline underline-offset-4" onClick={() => onSelect(toggleGroup(selectedIds, all))}>{is(all) ? "Clear selection" : "Select all"}</button>}
+        </div>
+        <p className="text-sm leading-relaxed text-fg-muted">Select a space to highlight it on the drawing.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {plan.rooms.map((room) => (
+            <button key={room.id} type="button" aria-pressed={selectedIds.includes(room.id)}
+              onClick={() => onSelect(toggleRoom(selectedIds, room.id))}
+              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border-strong bg-[#fffdf8] px-3 py-2 text-left text-sm font-medium hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />{room.label}
+            </button>
+          ))}
+        </div>
+        {summary.filter((group) => group.count > 1 && group.count < all.length).map((group) => (
+          <button key={group.type} type="button" aria-pressed={is(idsOf(group.type))} className="w-fit cursor-pointer text-xs underline underline-offset-4" onClick={() => onSelect(toggleGroup(selectedIds, idsOf(group.type)))}>{groupLabel(group.type, group.count)}</button>
+        ))}
+        <ZoomTick label="Zoom to selection" className="mt-auto border-t border-border pt-3" />
+      </aside>
+    );
+  }
 
   return (
     <div className={className}>

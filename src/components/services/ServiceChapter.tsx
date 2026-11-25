@@ -22,16 +22,18 @@ export interface ServiceChapterProps {
  */
 export function ServiceChapter({ service, imagePosition = "left", background = "bg" }: ServiceChapterProps) {
   return (
-    <Section id={service.id} spacing="lg" background={background}>
+    <Section id={service.id} spacing="md" background={background} className="scroll-mt-24 lg:py-14!">
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-center gap-12 rounded-2xl border border-border bg-[#fffdf7] p-6 lg:grid-cols-12 lg:gap-12 lg:p-8">
           <div className={imagePosition === "left" ? "lg:col-span-7" : "lg:order-2 lg:col-span-7"}>
             <Reveal>
               <Media
                 ratio="standard"
                 radius="md"
-                src="/placeholder-image.png"
-                alt={`${service.title} — architectural placeholder image`}
+                src={service.id === "property-development"
+                  ? "/services/material-study.webp"
+                  : "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=85"}
+                alt={service.id === "property-development" ? "Terracotta lattice, stone and wood samples on a drafting table" : ""}
                 sizes="(min-width: 1024px) 58vw, 100vw"
               />
             </Reveal>
@@ -42,7 +44,7 @@ export function ServiceChapter({ service, imagePosition = "left", background = "
               {service.number}
             </Reveal>
             <Reveal delay={60}>
-              <h2 className="text-display-m mt-3">{service.title}</h2>
+              <h2 className="font-serif-display text-5xl leading-tight text-accent mt-3">{service.title}</h2>
             </Reveal>
             <Reveal delay={120}>
               <p className="text-body-lg text-fg-muted mt-4">{service.description}</p>

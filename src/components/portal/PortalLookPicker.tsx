@@ -6,9 +6,9 @@ import { Check } from "lucide-react";
 import { setPortalLookAction } from "@/features/ownerPortal/lookActions";
 import { cn } from "@/lib/utils";
 
-type Look = "cream" | "blue" | "grid";
+import { MONOCHROME_PLAN_OPTION, type PortalPlanLook } from "@/lib/portalPlanLook";
 
-const OPTIONS: { value: Look; title: string; note: string; swatch: string }[] = [
+const OPTIONS: { value: PortalPlanLook; title: string; note: string; swatch: string }[] = [
   { value: "cream", title: "Cream", note: "Plain cream background", swatch: "bg-[#efe7d6]" },
   { value: "blue", title: "Blue", note: "Plain blue background", swatch: "bg-[#1d5aa6]" },
   {
@@ -17,16 +17,17 @@ const OPTIONS: { value: Look; title: string; note: string; swatch: string }[] = 
     note: "Blue with a drafting grid",
     swatch: "bg-[#1d5aa6] [background-image:linear-gradient(rgb(255_255_255/0.28)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.28)_1px,transparent_1px)] [background-size:10px_10px]",
   },
+  MONOCHROME_PLAN_OPTION,
 ];
 
-/** Three buttons — Cream, Blue or Blue grid — for how the floor plan looks on the Home screen. Saves straight away. */
-export function PortalLookPicker({ initial }: { initial: Look }) {
+/** Saves the plan appearance to the owner account. */
+export function PortalLookPicker({ initial }: { initial: PortalPlanLook }) {
   const router = useRouter();
-  const [look, setLook] = useState<Look>(initial);
+  const [look, setLook] = useState<PortalPlanLook>(initial);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  function choose(next: Look) {
+  function choose(next: PortalPlanLook) {
     if (next === look) return;
     const previous = look;
     setLook(next); // instant — the save follows
@@ -44,7 +45,7 @@ export function PortalLookPicker({ initial }: { initial: Look }) {
 
   return (
     <div>
-      <div role="radiogroup" aria-label="Floor plan look" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+      <div role="radiogroup" aria-label="Floor plan look" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         {OPTIONS.map((option) => {
           const active = look === option.value;
           return (

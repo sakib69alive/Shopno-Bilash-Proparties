@@ -1,5 +1,6 @@
 import type { AuditFields, ID } from "./common";
 import type { RoleName } from "@/config/roles";
+import type { PortalPlanLook } from "@/lib/portalPlanLook";
 
 export type UserStatus = "active" | "invited" | "suspended" | "disabled";
 
@@ -30,7 +31,7 @@ export interface User extends AuditFields {
   portalLinkLastUsedAt?: string;
   portalLinkUseCount?: number;
   /** The client's own pick for how floor plans look on their Home screen (Profile → Appearance). Unset = follow the company default in Settings. */
-  portalLook?: "cream" | "blue" | "grid";
+  portalLook?: PortalPlanLook;
   /**
    * Projects this staff member can see — ignored for `super_admin`/
    * `managing_director`, who always see everything (see

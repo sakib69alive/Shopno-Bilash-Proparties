@@ -15,9 +15,9 @@ import { values } from "@/content/about";
  */
 export function Values() {
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="md" background="surface">
       <Container size="narrow">
-        <Reveal as="p" className="text-label text-fg-subtle mb-8 uppercase">
+        <Reveal as="p" className="font-serif-display text-[clamp(2.8rem,4vw,4.75rem)] font-normal leading-[1.04] tracking-tight text-accent mb-10">
           Our Values
         </Reveal>
 
@@ -35,7 +35,7 @@ export function Values() {
             <Reveal key={value.title} delay={i * 50}>
               <details className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 [&::-webkit-details-marker]:hidden">
-                  <span className="text-h3">{value.title}</span>
+                  <span className="font-serif-display text-3xl leading-tight text-accent">{value.title}</span>
                   <ChevronDown
                     aria-hidden
                     className="text-fg-subtle size-5 shrink-0 transition-transform duration-200 ease-[var(--ease-standard)] group-open:rotate-180"

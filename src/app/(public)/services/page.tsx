@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { DesktopOnly } from "@/components/mobile/DesktopOnly";
 import { ServicesM } from "@/components/mobile/ServicesM";
 import { ServiceChapter } from "@/components/services/ServiceChapter";
-import { ServiceIndex } from "@/components/services/ServiceIndex";
 import { ServicesEnquiryCTA } from "@/components/services/ServicesEnquiryCTA";
 import { ServicesHero } from "@/components/services/ServicesHero";
 import { ServicesPathways } from "@/components/services/ServicesPathways";
@@ -26,7 +25,7 @@ export default function ServicesPage() {
       <ServicesHero />
       <ServicesM />
       <DesktopOnly>
-      <ServiceIndex />
+
 
       {propertyDevelopment && (
         <ServiceChapter service={propertyDevelopment} imagePosition="left" background="surface" />

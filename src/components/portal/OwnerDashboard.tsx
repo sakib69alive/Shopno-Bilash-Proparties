@@ -20,6 +20,7 @@ import {
 } from "@/components/portal/PreviewCard";
 import { formatBDT, formatDate } from "@/lib/format";
 import { resolveUnitPlan } from "@/lib/unitPlan";
+import type { PortalPlanLook } from "@/lib/portalPlanLook";
 import type { Unit } from "@/types/unit";
 import type { Project } from "@/types/project";
 import type {
@@ -33,9 +34,7 @@ import type { Document } from "@/types/document";
 
 export interface OwnerDashboardProps {
   base: string;
-  /** Floor plans on the blue blueprint sheet (admin setting) instead of the classic cream paper. */
-  blueBlueprint?: boolean;
-  gridBlueprint?: boolean;
+  planLook?: PortalPlanLook;
   contactPhone?: string;
   firstName: string;
   units: Unit[];
@@ -112,8 +111,7 @@ function StatPanel({
  */
 export function OwnerDashboard({
   base,
-  blueBlueprint = false,
-  gridBlueprint = false,
+  planLook,
   contactPhone,
   firstName,
   units,
@@ -149,8 +147,7 @@ export function OwnerDashboard({
     <>
       <OwnerHomeM
         base={base}
-        blueBlueprint={blueBlueprint}
-        gridBlueprint={gridBlueprint}
+        planLook={planLook}
         contactPhone={contactPhone}
         firstName={firstName}
         initialFlatId={initialFlatId}

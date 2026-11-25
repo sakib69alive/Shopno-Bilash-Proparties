@@ -8,11 +8,11 @@ import { OWNER_PAYMENT_METHOD_LABEL } from "@/lib/ownerFriendlyLabels";
 import { INSTALLMENT_STATUS_LABEL, type LiveInstallmentStatus } from "@/lib/installmentStatus";
 import type { OwnerNextInstallment } from "@/features/ownerPortal/queries";
 
+import type { PortalPlanLook } from "@/lib/portalPlanLook";
+
 export interface OwnerHomeMProps {
   base: string;
-  blueBlueprint?: boolean;
-  /** With `blueBlueprint`: draw the drafting grid on the blue (the "Blue with grid" look). */
-  gridBlueprint?: boolean;
+  planLook?: PortalPlanLook;
   /** The office phone number, for the "call us" link under the payments note. */
   contactPhone?: string;
   firstName: string;
@@ -81,7 +81,7 @@ export function OwnerHomeM(p: OwnerHomeMProps) {
       {/* First screen: sized to what is left between the top bar and the tab bar. */}
       <div className="flex min-h-[calc(100svh-4.25rem-6.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-5 pt-4">
         {p.units.length > 0 ? (
-          <HomeBlueprint units={p.units} firstName={p.firstName} blue={p.blueBlueprint} grid={p.gridBlueprint} className="flex-1" />
+          <HomeBlueprint units={p.units} firstName={p.firstName} look={p.planLook} className="flex-1" />
         ) : (
           <p className="text-fg-muted border-border flex-1 rounded-3xl border border-dashed p-6 text-sm">
             No residence is linked to your account yet. Please contact Shopno Bilash Properties Ltd.

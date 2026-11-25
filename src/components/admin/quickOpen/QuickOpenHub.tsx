@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { hasPermission } from "@/lib/permissions";
 import { CLIENT_PAGE_SECTIONS, NEED_LABELS, PUBLIC_PAGE_SECTIONS, type QuickItem } from "@/config/quickOpen";
 import { MONEY_PAGE_SECTIONS } from "@/config/quickOpenMoney";
+import { KHOROCH_PAGE_SECTIONS, MATERIALS_PAGE_SECTIONS } from "@/config/quickOpenSpend";
 import { QUICK_GUIDES } from "@/config/quickOpenGuides";
 import type { RoleName } from "@/config/roles";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ export interface QuickOpenOptions {
 }
 
 export interface QuickOpenHubProps {
-  board: "public" | "client" | "money";
+  board: "public" | "client" | "money" | "khoroch" | "materials";
   role: RoleName;
   options: QuickOpenOptions;
   /** Client board: per project id, the flats and customers it can jump straight to (values `unit:ID` / `customer:ID`). */
@@ -74,7 +75,8 @@ function jumpHref(value: string): string {
  */
 export function QuickOpenHub({ board, role, options, jump }: QuickOpenHubProps) {
   const { t } = useAdminLanguage();
-  const sections = board === "public" ? PUBLIC_PAGE_SECTIONS : board === "money" ? MONEY_PAGE_SECTIONS : CLIENT_PAGE_SECTIONS;
+  const sections =
+    board === "public" ? PUBLIC_PAGE_SECTIONS : board === "money" ? MONEY_PAGE_SECTIONS : board === "khoroch" ? KHOROCH_PAGE_SECTIONS : board === "materials" ? MATERIALS_PAGE_SECTIONS : CLIENT_PAGE_SECTIONS;
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);

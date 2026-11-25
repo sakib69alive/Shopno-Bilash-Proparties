@@ -44,6 +44,8 @@ export interface SimbaStatus {
   /** Today's work and things that look wrong — see `attention.ts`. */
   attention?: import("./attention").SimbaAttention;
   ids?: import("./attention").SimbaSampleIds;
+  /** Money snapshot (due, cash, bank, spent, who to remind) — only for roles that can see finance, otherwise null. */
+  briefing?: import("./briefing").SimbaBriefing | null;
 }
 
 const n = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);

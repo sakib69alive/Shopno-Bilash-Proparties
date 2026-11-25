@@ -1,4 +1,5 @@
 import type { AuditFields, ID } from "./common";
+import type { PortalPlanLook } from "@/lib/portalPlanLook";
 
 /**
  * Company profile — a singleton, not a list (one company, one record,
@@ -86,5 +87,5 @@ export interface CompanySettings extends AuditFields {
    * default when unset) or plain blue (`"blue"`) or classic cream (`"cream"`). A client can override it for themselves in
    * Profile → Appearance (`User.portalLook`). Only affects the client Home screen.
    */
-  portalHomeLook?: "cream" | "blue" | "grid";
+  portalHomeLook?: PortalPlanLook;
 }

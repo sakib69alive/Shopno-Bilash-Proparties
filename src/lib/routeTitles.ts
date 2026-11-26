@@ -74,7 +74,6 @@ const MOBILE_STATIC_TITLES: Record<string, string> = {
   "/contact": "Enquire",
   "/saved": "Saved",
   "/founder": "Founder",
-  "/construction": "Construction",
   "/privacy": "Privacy Policy",
   "/terms": "Terms & Conditions",
   "/cookies": "Cookie Policy",

@@ -86,8 +86,8 @@ export async function createUser(_prevState: UserFormState, formData: FormData):
     return { error: "You don't have permission to grant that role." };
   }
 
-  if (!fields.password || fields.password.length < 8) {
-    return { error: "Set a password of at least 8 characters." };
+  if (!fields.password || fields.password.length < 10) {
+    return { error: "Set a password of at least 10 characters." };
   }
 
   const id = randomUUID();
@@ -150,7 +150,7 @@ export async function updateUser(id: string, _prevState: UserFormState, formData
   }
 
   if (fields.password) {
-    if (fields.password.length < 8) return { error: "The new password must be at least 8 characters." };
+    if (fields.password.length < 10) return { error: "The new password must be at least 10 characters." };
     const passwordHash = await hashPassword(fields.password);
     await prisma.credential.update({ where: { userId: id }, data: { passwordHash, email: fields.email } });
   } else if (fields.email !== existing.email) {

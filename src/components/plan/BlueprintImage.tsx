@@ -2,8 +2,9 @@
 
 import { useEffect, useState, type ComponentProps } from "react";
 import { blueprintPreviewSrc } from "@/lib/blueprintPreview";
+import { MONOCHROME_PLAN_FILTER } from "@/lib/portalPlanLook";
 
-export function BlueprintImage({ src, alt, detail = false, preferOriginal = false, vectorKey, vectorDelay = 0, ...props }: Omit<ComponentProps<"img">, "src" | "srcSet" | "onError" | "alt"> & {
+export function BlueprintImage({ src, alt, detail = false, preferOriginal = false, vectorKey, vectorDelay = 0, mono = false, style, ...props }: Omit<ComponentProps<"img">, "src" | "srcSet" | "onError" | "alt"> & {
   src: string;
   alt: string;
   detail?: boolean;
@@ -11,8 +12,10 @@ export function BlueprintImage({ src, alt, detail = false, preferOriginal = fals
   /** Restore the original vector for a settled zoom. A new key starts a new glide. */
   vectorKey?: string;
   vectorDelay?: number;
+  /** White lines on black: the preview bitmap is already drawn that way on the server; the original vector gets the matching CSS filter. */
+  mono?: boolean;
 }) {
-  const preview = blueprintPreviewSrc(src, detail);
+  const preview = blueprintPreviewSrc(src, detail, mono);
   const requestedVector = !preferOriginal && vectorKey && preview !== src ? `${src}:${vectorKey}` : undefined;
   const [decodedVector, setDecodedVector] = useState<string>();
   const useVector = requestedVector !== undefined && decodedVector === requestedVector;
@@ -42,11 +45,15 @@ export function BlueprintImage({ src, alt, detail = false, preferOriginal = fals
       key={preview}
       {...props}
       src={primary}
+      style={mono ? { ...style, filter: primary === preview && preview !== src ? "brightness(1.35)" : MONOCHROME_PLAN_FILTER } : style}
       alt={alt}
       draggable={false}
       decoding="async"
       onError={(event) => {
-        if (primary !== fallback && event.currentTarget.getAttribute("src") === primary) event.currentTarget.src = fallback;
+        if (primary !== fallback && event.currentTarget.getAttribute("src") === primary) {
+          if (mono && fallback === src) event.currentTarget.style.filter = MONOCHROME_PLAN_FILTER;
+          event.currentTarget.src = fallback;
+        }
       }}
     />
   );

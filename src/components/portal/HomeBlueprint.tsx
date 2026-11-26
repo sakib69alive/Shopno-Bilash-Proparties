@@ -304,12 +304,38 @@ export function HomeBlueprint({ units, firstName, className, look = "cream" }: {
         </div>
       </section>
 
-      <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Your residences" className="lg:hidden">
-        <ul className="space-y-2.5 pt-1">
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title="Your residences"
+        className="lg:hidden"
+        panelClassName="mx-auto max-w-xl"
+        header={(titleId) => (
+          <div className="flex items-start justify-between pt-3 pb-4">
+            <div>
+              <h2 id={titleId} className="font-serif-display text-fg text-[2.25rem] leading-none">
+                Your residences
+              </h2>
+              <p className="text-fg-muted mt-2 text-[0.9375rem]">
+                {units.length} {units.length === 1 ? "residence" : "residences"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(false)}
+              aria-label="Close"
+              className="border-border-strong text-fg active:bg-surface flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
+          </div>
+        )}
+      >
+        <ul className="pt-1">
           {units.map((u, i) => {
             const active = u.id === first.id;
             return (
-              <li key={u.id}>
+              <li key={u.id} className={cn(!active && "border-border border-b last:border-b-0")}>
                 <button
                   type="button"
                   onClick={() => {
@@ -319,25 +345,27 @@ export function HomeBlueprint({ units, firstName, className, look = "cream" }: {
                   }}
                   aria-current={active}
                   className={cn(
-                    "flex min-h-[4.75rem] w-full items-center gap-3 rounded-[1.125rem] border px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                    active ? "border-accent/35 bg-accent/8" : "border-border bg-surface-raised active:bg-surface",
+                    "focus-visible:outline-accent flex min-h-[5.25rem] w-full items-center gap-4 px-5 py-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    active ? "bg-accent text-accent-foreground rounded-[1.75rem]" : "active:bg-surface rounded-[1.75rem]",
                   )}
                 >
-                  <span className={cn(
-                    "font-serif-display grid min-h-11 w-[4.25rem] shrink-0 place-items-center break-all rounded-xl px-1.5 py-1 text-center text-[1.25rem] leading-none",
-                    active ? "bg-accent text-accent-foreground" : "bg-surface text-accent",
-                  )}>
+                  <span className={cn("font-serif-display w-[4.5rem] shrink-0 break-all text-[1.875rem] leading-none", active ? "text-accent-foreground" : "text-accent")}>
                     {u.unitNumber}
                   </span>
+                  <span aria-hidden className={cn("h-11 w-px shrink-0", active ? "bg-white/30" : "bg-border-strong")} />
                   <span className="min-w-0 flex-1">
-                    <span className="text-fg block break-words text-sm leading-snug font-semibold">{u.projectName}</span>
-                    <span className="text-fg-muted mt-1 block text-xs leading-snug tabular-nums">
+                    <span className={cn("font-serif-display block break-words text-[1.25rem] leading-tight", !active && "text-fg")}>{u.projectName}</span>
+                    <span className={cn("mt-1 block text-[0.9375rem] leading-snug tabular-nums", active ? "text-white/80" : "text-fg-muted")}>
                       {u.bedrooms} {u.bedrooms === 1 ? "bed" : "beds"} · {u.sizeSqft.toLocaleString("en-US")} sq ft
                     </span>
                   </span>
-                  {active
-                    ? <Check aria-hidden className="text-accent size-[1.125rem] shrink-0" />
-                    : <ChevronRight aria-hidden className="text-fg-subtle size-[1.125rem] shrink-0" />}
+                  {active ? (
+                    <span aria-hidden className="bg-bg text-accent flex size-11 shrink-0 items-center justify-center rounded-full">
+                      <Check className="size-5" />
+                    </span>
+                  ) : (
+                    <ChevronRight aria-hidden className="text-fg-muted size-5 shrink-0" />
+                  )}
                 </button>
               </li>
             );
@@ -361,11 +389,11 @@ export function HomeBlueprint({ units, firstName, className, look = "cream" }: {
       >
         <div className={cn("flex items-center justify-between gap-3 px-[var(--gutter)] pt-4", monochrome && "border-b border-border pb-4")}>
           <div>
-            <p className="text-label text-fg-subtle uppercase">{monochrome ? viewerUnit.projectName : "Blueprint"}</p>
+            <p className="text-label text-fg-subtle uppercase">{viewerUnit.projectName}</p>
             <p className={cn("text-fg text-[1.75rem] leading-none", monochrome ? "mt-1 font-semibold tracking-tight" : "font-serif-display")}>Unit {viewerUnit.unitNumber}</p>
           </div>
-          {monochrome && viewerUnit.sizeSqft > 0 && (
-            <p className="ml-auto shrink-0 whitespace-nowrap font-semibold text-white tabular-nums">
+          {viewerUnit.sizeSqft > 0 && (
+            <p className={cn("ml-auto shrink-0 whitespace-nowrap tabular-nums", monochrome ? "font-semibold text-white" : "text-fg font-serif-display text-[1.375rem]")}>
               {viewerUnit.sizeSqft.toLocaleString("en-US")} <span className="text-xs font-medium text-fg-muted">sq ft</span>
             </p>
           )}

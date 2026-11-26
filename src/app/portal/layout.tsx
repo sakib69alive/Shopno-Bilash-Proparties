@@ -52,12 +52,13 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   const settings = await companySettingsRepository.findById(COMPANY_SETTINGS_ID);
 
   // "Last seen" for the Clients page — written at most every two minutes, and never allowed to break the page.
-  after(() => recordPortalLastSeen(user.id, user.lastSeenAt));
+  // Not while a staff member is looking at the app as this client (read-only: it must not look like the client opened the app).
+  if (!user.viewAs) after(() => recordPortalLastSeen(user.id, user.lastSeenAt));
 
   return (
     <PortalShell navItems={navItems} ownerName={user.name} unreadNotifications={unreadCount} settings={settings}>
-      <PortalInstallPrompt accountId={user.id} />
-      <PortalNotificationPrompt publicKey={process.env.VAPID_PUBLIC_KEY ?? null} />
+      {!user.viewAs && <PortalInstallPrompt accountId={user.id} />}
+      {!user.viewAs && <PortalNotificationPrompt publicKey={process.env.VAPID_PUBLIC_KEY ?? null} />}
       {children}
     </PortalShell>
   );

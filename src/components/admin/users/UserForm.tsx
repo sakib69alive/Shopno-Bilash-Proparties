@@ -83,7 +83,7 @@ export function UserForm({ action, user, projects, submitLabel }: UserFormProps)
         name="password"
         type="password"
         required={!user}
-        placeholder={user ? "Leave blank to keep the current password" : "At least 8 characters"}
+        placeholder={user ? "Leave blank to keep the current password" : "At least 10 characters"}
       />
 
       {showProjectAssignment && (

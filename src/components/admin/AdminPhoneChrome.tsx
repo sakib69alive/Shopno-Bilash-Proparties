@@ -8,6 +8,7 @@ import { Bell, Building2, ChevronRight, LayoutDashboard, LayoutGrid, LogOut, Sea
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/navigation/Logo";
 import { SimbaLauncher } from "./SimbaLauncher";
+import { AdminThemeToggle, useAdminTheme } from "./AdminTheme";
 import { financePage } from "@/lib/financeAssistant";
 import { BottomSheet } from "@/components/mobile/BottomSheet";
 import { QUICK_ACTIONS } from "@/components/admin/search/GlobalSearch";
@@ -88,6 +89,7 @@ function titleFor(pathname: string): string {
  * The desktop sidebar + header are untouched and only render from `lg` up.
  */
 export function AdminPhoneChrome({ user, incompleteHrefs, settings }: AdminPhoneChromeProps) {
+  const { theme } = useAdminTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -133,7 +135,7 @@ export function AdminPhoneChrome({ user, incompleteHrefs, settings }: AdminPhone
           scrolled && "shadow-[0_10px_24px_-10px_rgb(var(--shadow-color)/0.16)]",
         )}
       >
-        <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} className="h-10 sm:h-10" />
+        <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} tone={theme === "dark" ? "inverted" : "default"} className="h-10 sm:h-10" />
         <span aria-hidden className="bg-border-strong h-7 w-px shrink-0" />
         <p className="font-serif-display text-fg min-w-0 flex-1 truncate text-[1.375rem] leading-[1.05]">{titleFor(pathname)}</p>
         <button
@@ -289,7 +291,8 @@ function MenuSheet({
         {groups.length === 0 && <p className="text-body-sm text-fg-muted py-6 text-center">Nothing matches “{filter}”.</p>}
       </div>
 
-      <div className="border-border mt-6 flex items-center gap-3 border-t pt-4">
+      <AdminThemeToggle withLabel className="mt-6 w-full" />
+      <div className="border-border mt-4 flex items-center gap-3 border-t pt-4">
         <span className="bg-accent text-accent-foreground text-label flex size-11 shrink-0 items-center justify-center rounded-full">
           {initials(user.name)}
         </span>

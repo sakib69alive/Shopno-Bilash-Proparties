@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Maximize2, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Lightbox } from "@/components/ui/Lightbox";
@@ -12,6 +12,22 @@ import { buildingLevel, pressableRooms } from "@/lib/planRooms";
 import { Section } from "@/components/ui/Section";
 import { BLUEPRINT_KIND_ORDER, type ProjectBlueprint } from "@/content/projects";
 import { cn } from "@/lib/utils";
+
+// The public plans are shown as a black sheet with white lines (no dots, no cream) — same look as the client app's Black & White plan.
+const BLACK_SHEET = {
+  "--color-bg": "#000",
+  "--color-surface": "#0b0b0b",
+  "--color-surface-raised": "#111",
+  "--color-fg": "#fff",
+  "--color-fg-muted": "#c4c4c4",
+  "--color-fg-subtle": "#9a9a9a",
+  "--color-border": "#2e2e2e",
+  "--color-border-strong": "#5a5a5a",
+  "--color-accent": "#fff",
+  "--color-accent-strong": "#e6e6e6",
+  "--color-accent-soft": "#1c1c1c",
+  "--color-accent-foreground": "#000",
+} as CSSProperties;
 
 function ExpandedBlueprint({
   plans, index, selectedIds, onSelect, onNavigate, onClose,
@@ -44,32 +60,33 @@ function ExpandedBlueprint({
       aria-label="Expanded building blueprints"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       data-lenis-prevent
-      className="fixed inset-0 m-auto h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-[110rem] overflow-hidden rounded-2xl border border-border bg-[#f8f5ec] text-accent shadow-float backdrop:bg-[#17261e]/40 open:flex open:flex-col"
+      className="fixed inset-0 m-auto h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-[110rem] overflow-hidden rounded-2xl border border-border bg-black text-white shadow-float backdrop:bg-black/70 open:flex open:flex-col"
+      style={BLACK_SHEET}
     >
       <header className="flex items-center justify-between gap-5 border-b border-border px-6 py-3">
         <h2 className="shrink-0 font-serif-display text-3xl">Building blueprints</h2>
         <div role="group" aria-label="Choose a blueprint" className="flex min-w-0 flex-wrap justify-center gap-1.5">
           {plans.map((item, i) => (
             <button key={item.kind} type="button" aria-pressed={index === i} onClick={() => onNavigate(i)}
-              className="cursor-pointer rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-accent aria-pressed:bg-accent aria-pressed:text-white">
+              className="cursor-pointer rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-accent aria-pressed:bg-accent aria-pressed:text-black">
               {item.label}
             </button>
           ))}
         </div>
         <button type="button" aria-label="Close blueprint viewer" onClick={onClose} autoFocus
-          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-white hover:bg-surface">
+          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-border bg-black hover:bg-surface">
           <X aria-hidden size={20} />
         </button>
       </header>
       <div className={cn("grid min-h-0 flex-1", plan.rooms && "grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]")}>
-        <ZoomPan key={plan.kind} label={plan.label} lowCost className="min-h-0 min-w-0 bg-[#fffdf7]">
+        <ZoomPan key={plan.kind} label={plan.label} lowCost className="min-h-0 min-w-0 bg-black">
           {plan.rooms ? (
             <div className="grid size-full place-items-center p-4 pb-12 [container-type:size]">
-              <RoomStage src={plan.image.src} alt={plan.image.alt} plan={plan.rooms} fit preferOriginal lowCost
+              <RoomStage tone="monochrome" src={plan.image.src} alt={plan.image.alt} plan={plan.rooms} fit preferOriginal lowCost
                 selectedIds={selectedIds} onSelect={onSelect} />
             </div>
           ) : (
-            <BlueprintImage src={plan.image.src} alt={plan.image.alt} preferOriginal detail className="size-full object-contain p-4 pb-12" />
+            <BlueprintImage mono src={plan.image.src} alt={plan.image.alt} preferOriginal detail className={cn("size-full object-contain p-4 pb-12")} />
           )}
         </ZoomPan>
         {plan.rooms && (
@@ -174,10 +191,10 @@ export function ProjectBlueprints({ blueprints: all, hidden = false, hideZoom = 
         )}
 
         </div>
-        <div className={cn("lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-surface", anyRooms && activeRooms && "lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]")}>
+        <div style={desktop ? BLACK_SHEET : undefined} className={cn("lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-black lg:text-white", anyRooms && activeRooms && "lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]")}>
         <div className="min-w-0 lg:flex">
         {/* `isolate` + `contain: paint` keep the sideways-scrolling slider's layer from ever painting outside this card (over the fixed tab bar). */}
-        <div className="border-border bg-surface-raised relative isolate overflow-hidden rounded-[var(--m-radius-hero)] border shadow-sm [contain:paint] lg:flex lg:w-full lg:flex-col lg:rounded-none lg:border-0 lg:bg-[#fffdf7] lg:shadow-none">
+        <div style={BLACK_SHEET} className="text-white border-border relative isolate overflow-hidden rounded-[var(--m-radius-hero)] border bg-black shadow-sm [contain:paint] lg:flex lg:w-full lg:flex-col lg:rounded-none lg:border-0 lg:shadow-none">
           <div
             ref={scrollerRef}
             onScroll={desktop ? undefined : onScroll}
@@ -189,8 +206,9 @@ export function ProjectBlueprints({ blueprints: all, hidden = false, hideZoom = 
             {ordered.map((b, i) =>
               desktop && i !== index ? null : b.rooms ? (
                 // A plan with rooms: pressing a room lifts it; "Enlarge" below still opens the full-screen view.
-                <div key={b.kind} className="relative w-full shrink-0 snap-center bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] p-3 [background-size:20px_20px] sm:p-5 lg:grid lg:h-[var(--blueprint-height)] lg:self-center lg:place-items-center lg:bg-none lg:p-3 lg:[container-type:size]">
+                <div key={b.kind} className="relative w-full shrink-0 snap-center p-3 sm:p-5 lg:grid lg:h-[var(--blueprint-height)] lg:self-center lg:place-items-center lg:p-3 lg:[container-type:size]">
                   <RoomStage
+                    tone="monochrome"
                     src={b.image.src}
                     alt={b.image.alt}
                     plan={b.rooms}
@@ -210,11 +228,12 @@ export function ProjectBlueprints({ blueprints: all, hidden = false, hideZoom = 
                 onClick={() => setLightboxIndex(i)}
                 aria-label={hideZoom ? `${b.label} blueprint` : `Open ${b.label} blueprint full screen`}
                 className={cn(
-                  "relative block aspect-[5/4] w-full shrink-0 snap-center bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:20px_20px] lg:aspect-auto lg:h-[var(--blueprint-height)] lg:self-center lg:bg-none",
+                  "relative block aspect-[5/4] w-full shrink-0 snap-center lg:aspect-auto lg:h-[var(--blueprint-height)] lg:self-center",
                   hideZoom && "cursor-default",
                 )}
               >
                 <BlueprintImage
+                  mono
                   src={b.image.src}
                   preferOriginal={desktop}
                   alt={b.image.alt}
@@ -276,8 +295,8 @@ export function ProjectBlueprints({ blueprints: all, hidden = false, hideZoom = 
         onClose={closeLightbox}
         onNavigate={setLightboxIndex}
         label="Building blueprints"
-        surface="light"
         blueprintPreview
+        invertPlan
       />}
     </Section>
   );

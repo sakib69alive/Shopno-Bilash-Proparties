@@ -16,6 +16,8 @@ export interface BottomSheetProps {
   panelClassName?: string;
   /** Paints the sheet with the site's blueprint dot-grid on the stone surface colour (the same texture as About's story section). */
   textured?: boolean;
+  /** Replaces the default title + close row; receives the id the dialog's `aria-labelledby` points at. */
+  header?: (titleId: string) => ReactNode;
 }
 
 const FOCUSABLE =
@@ -30,7 +32,7 @@ const DISMISS_DISTANCE = 90;
  * transform (Header.tsx documents the compositor bug that causes) — only
  * the inner, absolutely-positioned panel slides.
  */
-export function BottomSheet({ open, onClose, title, children, className, panelClassName, textured = false }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, children, className, panelClassName, textured = false, header }: BottomSheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -109,7 +111,7 @@ export function BottomSheet({ open, onClose, title, children, className, panelCl
       <div
         onClick={onClose}
         className={cn(
-          "bg-overlay absolute inset-0 transition-opacity duration-300 ease-[var(--ease-standard)]",
+          "absolute inset-0 bg-[#0d1b14]/55 backdrop-blur-[5px] transition-opacity duration-300 ease-[var(--ease-standard)]",
           open ? "opacity-100" : "opacity-0",
         )}
       />
@@ -123,13 +125,15 @@ export function BottomSheet({ open, onClose, title, children, className, panelCl
           ...(textured
             ? {
                 backgroundImage:
-                  "radial-gradient(circle, var(--color-border-strong) 1px, transparent 1px), radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%)",
-                backgroundSize: "28px 28px, 100% 100%",
+                  "radial-gradient(ellipse 100% 55% at 50% 0%, color-mix(in srgb, var(--color-premium) 26%, transparent), transparent 72%), radial-gradient(ellipse 70% 40% at 100% 100%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--color-surface-raised) 94%, transparent), color-mix(in srgb, var(--color-surface) 97%, transparent))",
+                backgroundSize: "100% 100%, 100% 100%, 100% 100%",
               }
             : null),
         }}
         className={cn(
-          textured ? "bg-surface" : "bg-bg",
+          textured
+            ? "bg-surface border-premium/50 border-t shadow-[0_-24px_70px_-10px_rgba(15,30,22,0.45),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl"
+            : "bg-bg",
           "absolute inset-x-0 bottom-0 flex max-h-[88svh] flex-col rounded-t-[var(--m-radius-hero)]",
           // `invisible` when closed (flips only after the slide-out finishes): translate-y-full alone parks the panel just
           // below the fixed layer, and when Android's URL bar collapses mid-scroll the layer's bottom edge lifts and the
@@ -145,20 +149,24 @@ export function BottomSheet({ open, onClose, title, children, className, panelCl
           onTouchEnd={onTouchEnd}
           className="touch-none shrink-0 px-[var(--gutter)] pt-2.5"
         >
-          <div aria-hidden className="bg-border-strong mx-auto h-1 w-10 rounded-full" />
-          <div className="flex min-h-12 items-center justify-between">
-            <h2 id={titleId} className="text-h4">
-              {title}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="text-fg-muted hover:bg-surface -mr-2 flex size-11 items-center justify-center rounded-full transition-colors"
-            >
-              <X aria-hidden className="size-5" />
-            </button>
-          </div>
+          <div aria-hidden className={cn("mx-auto h-1 w-10 rounded-full", textured ? "bg-premium" : "bg-border-strong")} />
+          {header ? (
+            header(titleId)
+          ) : (
+            <div className="flex min-h-12 items-center justify-between">
+              <h2 id={titleId} className="text-h4">
+                {title}
+              </h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="text-fg-muted hover:bg-surface -mr-2 flex size-11 items-center justify-center rounded-full transition-colors"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
+          )}
         </div>
         <div className="no-scrollbar overflow-y-auto overscroll-contain px-[var(--gutter)] pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
           {children}

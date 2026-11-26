@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { FounderStatement } from "@/components/founder/FounderStatement";
 import { Check, ChevronDown } from "lucide-react";
-import { Lightbox } from "@/components/ui/Lightbox";
 import { Media } from "@/components/ui/Media";
 import { useHorizontalSwipe } from "@/hooks/useHorizontalSwipe";
 import { cn } from "@/lib/utils";
 import { TEAM_GROUPS, TEAM_GROUP_LABEL, teamGroupOf, type TeamGroup, type TeamMember } from "@/types/teamMember";
 import type { FounderProfile } from "@/types/founderProfile";
 import { BottomSheet } from "./BottomSheet";
-import { Rail } from "./Rail";
 import { SectionHeading } from "./SectionHeading";
 
 type Tab = "founder" | TeamGroup;
@@ -56,7 +54,6 @@ function Monogram({ name, className }: { name: string; className?: string }) {
 export function FounderM({ profile, members }: { profile: FounderProfile; members: TeamMember[] }) {
   const [tab, setTab] = useState<Tab>("founder");
   const [open, setOpen] = useState<TeamMember | null>(null);
-  const [lightbox, setLightbox] = useState<number | null>(null);
   const [bioOpen, setBioOpen] = useState(false);
 
   const grouped = TEAM_GROUPS.map((g) => ({ group: g, people: members.filter((m) => teamGroupOf(m) === g) })).filter(
@@ -88,52 +85,34 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
     <div className="flex flex-col gap-8 pt-3 pb-8 lg:hidden">
       {/* ---------- Portrait hero ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="bg-fg relative flex min-h-[34rem] flex-col justify-end overflow-hidden rounded-[var(--m-radius-hero)] p-7 pb-8 text-white shadow-[0_24px_48px_-16px_rgb(var(--shadow-color)/0.45)]">
+        <div className="relative mx-auto max-w-[34rem] overflow-hidden rounded-[var(--m-radius-hero)] bg-[#202923] text-white shadow-[0_18px_40px_-18px_rgb(var(--shadow-color)/0.45)]">
           {profile.photo ? (
-            <>
+            <div className="relative aspect-square">
               <Media
                 ratio="auto"
                 src={profile.photo}
                 alt={profile.name}
-                sizes="(min-width: 768px) 90vw, 100vw"
-                containerClassName="absolute inset-0"
-                className="object-contain object-top pt-3"
+                sizes="(min-width: 580px) 544px, 100vw"
+                unoptimized={profile.photo === "/founder/anisur-portrait-detail.webp"}
+                containerClassName="absolute inset-0 bg-[#202923]"
+                className="object-top"
               />
-              {/* Warm vignette: a deep fade at the foot for the name, a soft shade at the top for the badge,
-                  and a faint champagne cast so the grey studio backdrop reads rich rather than flat. */}
               <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 via-28% to-transparent to-55%"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#202923] to-transparent"
               />
-              <div aria-hidden className="bg-premium/10 absolute inset-0 mix-blend-soft-light" />
-            </>
+            </div>
           ) : (
-            <>
-              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,var(--color-accent),transparent_75%)]" />
-              <div aria-hidden className="absolute -top-16 left-1/2 size-64 -translate-x-1/2 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_35%,transparent),transparent)]" />
-              <span
-                aria-hidden
-                className="font-serif-display absolute top-16 left-1/2 -translate-x-1/2 text-[7rem] leading-none text-white/20"
-              >
-                {initials(profile.name)}
-              </span>
-            </>
+            <Monogram name={profile.name} className="h-44 bg-[#2c3a31] text-6xl text-[#e9d7b6]" />
           )}
-          {/* Fine inner frame, like a mounted print. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-2.5 rounded-[calc(var(--m-radius-hero)-10px)] border border-white/20"
-          />
-          <span className="border-premium/50 absolute top-6 left-6 inline-flex items-center gap-2 rounded-full border bg-black/40 px-3.5 py-1.5 text-[10.5px] font-semibold tracking-[0.2em] uppercase">
-            <span aria-hidden className="bg-premium size-1.5 rounded-full" />
-            The person behind the vision
-          </span>
-          <div className="relative">
-            <span aria-hidden className="bg-premium mb-5 block h-px w-14" />
-            <h1 className="font-serif-display text-[2.6rem] [text-shadow:0_2px_14px_rgb(0_0_0/0.45)] leading-[1.04] tracking-[-0.01em] text-balance">{profile.name}</h1>
-            <p className="text-premium mt-3.5 text-[11px] font-semibold tracking-[0.26em] uppercase">{profile.title}</p>
+          <div className={cn("relative px-6 pt-5 pb-7 sm:px-8", profile.photo && "-mt-7")}>
+            <p className="text-xs font-semibold tracking-[0.13em] text-[#e9d7b6] uppercase">
+              The person behind the vision
+            </p>
+            <h1 className="font-serif-display mt-2 text-[clamp(2.35rem,8vw,3.25rem)] leading-[1.04] tracking-tight text-balance">{profile.name}</h1>
+            <p className="mt-2 text-xs leading-relaxed font-semibold tracking-[0.12em] text-[#e9d7b6] uppercase">{profile.title}</p>
             {profile.intro && (
-              <p className="mt-5 border-t border-white/15 pt-5 text-[0.9375rem] leading-relaxed text-white/75">{profile.intro}</p>
+              <p className="mt-4 border-t border-white/15 pt-4 text-[0.9375rem] leading-relaxed text-white/85">{profile.intro}</p>
             )}
           </div>
         </div>
@@ -234,32 +213,6 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
               </ol>
             </section>
           )}
-
-          {profile.gallery.length > 0 && (
-            <section className="flex flex-col gap-4">
-              <SectionHeading title="In the field" />
-              <Rail>
-                {profile.gallery.map((img, i) => (
-                  <button
-                    key={img.src}
-                    type="button"
-                    onClick={() => setLightbox(i)}
-                    aria-label={`Open photo ${i + 1}${img.caption ? `: ${img.caption}` : ""}`}
-                    className="w-[74vw] max-w-[300px] text-left"
-                  >
-                    <Media
-                      ratio="portrait"
-                      src={img.src}
-                      alt={img.caption ?? profile.name}
-                      sizes="(min-width: 640px) 300px, 74vw"
-                      containerClassName="rounded-[var(--m-radius-card)]"
-                    />
-                    {img.caption && <p className="text-body-sm text-fg-muted mt-2 line-clamp-2">{img.caption}</p>}
-                  </button>
-                ))}
-              </Rail>
-            </section>
-          )}
         </div>
       )}
 
@@ -352,14 +305,6 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
           </div>
         )}
       </BottomSheet>
-
-      <Lightbox
-        images={profile.gallery.map((g) => ({ src: g.src, alt: g.caption ?? profile.name, caption: g.caption }))}
-        index={lightbox}
-        onClose={() => setLightbox(null)}
-        onNavigate={setLightbox}
-        label="Founder photos"
-      />
     </div>
   );
 }

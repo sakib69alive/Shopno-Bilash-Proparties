@@ -14,7 +14,8 @@ export function OwnerNotificationRow({ notification }: { notification: Notificat
   function handleClick() {
     if (!unread) return;
     startTransition(() => {
-      markNotificationRead(notification.id);
+      // A staff member viewing the app as this client is read-only: the request is refused, which is fine and must not surface as an error.
+      Promise.resolve(markNotificationRead(notification.id)).catch(() => {});
     });
   }
 

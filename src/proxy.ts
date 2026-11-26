@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 import { STAFF_ROLES } from "@/config/roles";
+import { VIEW_AS_COOKIE, VIEW_AS_HEADER, verifyViewAsToken } from "@/lib/auth/viewAs";
 
 /**
  * First line of defense for `/admin/*` and `/portal/*` (Admin Step 3
@@ -37,6 +38,22 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // "View as a client" (Admin → Visual editor): only for /portal, only while the real session is the staff member who started it,
+  // and strictly read-only — no POST (so no Server Action) gets through.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete(VIEW_AS_HEADER);
+  const viewAsToken = request.cookies.get(VIEW_AS_COOKIE)?.value;
+  if (isPortalRoute && viewAsToken) {
+    const viewAs = await verifyViewAsToken(viewAsToken);
+    if (viewAs && viewAs.act === session.sub && STAFF_ROLES.includes(session.role)) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return NextResponse.json({ error: "Read-only: you are viewing this as a client." }, { status: 403 });
+      }
+      requestHeaders.set(VIEW_AS_HEADER, viewAsToken);
+      return NextResponse.next({ request: { headers: requestHeaders } });
+    }
+  }
+
   if (isAdminRoute && !STAFF_ROLES.includes(session.role)) {
     // Signed in, just not staff — send them to their own area rather than
     // back to /login (they don't need to re-authenticate, they simply
@@ -45,7 +62,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/portal", request.url));
   }
 
-  return NextResponse.next();
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {

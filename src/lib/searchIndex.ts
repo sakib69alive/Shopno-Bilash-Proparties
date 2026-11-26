@@ -79,12 +79,6 @@ const PAGES: { title: string; subtitle: string; href: string; keywords: string[]
     keywords: ["founder", "owner", "leadership", "ceo", "managing director", "about the founder"],
   },
   {
-    title: "Construction",
-    subtitle: "Real progress across every active development.",
-    href: "/construction",
-    keywords: ["construction", "progress", "build", "site"],
-  },
-  {
     title: "Landowners & JV",
     subtitle: "Land partnerships and joint ventures.",
     href: "/landowners",
@@ -300,7 +294,6 @@ export const DISCOVERY_SHORTCUTS: { label: string; href: string }[] = [
   { label: "Properties", href: "/properties" },
   { label: "Services", href: "/services" },
   { label: "Founder", href: "/founder" },
-  { label: "Construction", href: "/construction" },
   { label: "Landowners & JV", href: "/landowners" },
   { label: "Investment", href: "/landowners#investment" },
   { label: "Gallery", href: "/gallery" },

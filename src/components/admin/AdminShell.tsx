@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { User } from "@/types/user";
 import type { Locale } from "@/lib/i18n";
 import { AdminLanguageProvider, useAdminLanguage } from "./AdminLanguage";
+import { AdminThemeProvider } from "./AdminTheme";
 import type { CompanySettings } from "@/types/settings";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
@@ -39,7 +40,7 @@ export interface AdminShellProps {
  * plus bottom padding on phones so the tab capsule never covers content.
  */
 export function AdminShell({ initialLocale, ...props }: AdminShellProps) {
-  return <AdminLanguageProvider initialLocale={initialLocale}><AdminFrame {...props} /></AdminLanguageProvider>;
+  return <AdminLanguageProvider initialLocale={initialLocale}><AdminThemeProvider><AdminFrame {...props} /></AdminThemeProvider></AdminLanguageProvider>;
 }
 
 function AdminFrame({ user, children, incompleteHrefs, settings }: Omit<AdminShellProps, "initialLocale">) {

@@ -10,6 +10,7 @@ import { Section } from "@/components/ui/Section";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { enquiry } from "@/content/partnership";
+import { submitEnquiry } from "@/components/contact/EnquiryForm";
 
 const PARTNERSHIP_TYPES = [
   { value: "landowner", label: "Landowner / Property Owner" },
@@ -20,17 +21,13 @@ const PARTNERSHIP_TYPES = [
 
 type Errors = Partial<Record<"name" | "email" | "partnershipType" | "message", string>>;
 
-/**
- * A real, working form (client-side validation + a local confirmation
- * state) — but nothing is actually transmitted anywhere yet, since no
- * CRM/backend exists. A future Admin/CRM integration replaces the submit
- * handler; the UI and interaction structure are ready for it.
- */
 export function PartnershipEnquiry() {
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const name = String(form.get("name") ?? "").trim();
@@ -45,7 +42,18 @@ export function PartnershipEnquiry() {
     if (!message) nextErrors.message = "Please add a short message.";
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) setSubmitted(true);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setSending(true);
+    setSendError(false);
+    try {
+      await submitEnquiry(form);
+      setSubmitted(true);
+    } catch {
+      setSendError(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -98,7 +106,8 @@ export function PartnershipEnquiry() {
                 rows={3}
               />
               <Textarea name="message" label="Message" error={errors.message} rows={4} />
-              <Button type="submit" size="lg" className="self-start">
+              {sendError && <p className="text-body-sm text-error">Something went wrong sending this. Please try again.</p>}
+              <Button type="submit" size="lg" loading={sending} className="self-start">
                 Send Enquiry
               </Button>
             </form>

@@ -8,7 +8,7 @@ import styles from "./Courtyard.module.css";
 export function HomeHeroDesktop() {
   usePageHeaderVariant("overlay");
   return (
-    <section className={styles.hero} aria-labelledby="courtyard-title">
+    <section data-overlay-hero className={styles.hero} aria-labelledby="courtyard-title">
       <div aria-hidden className={styles.photo} />
       <div aria-hidden data-header-tone="dark" className="absolute inset-x-0 top-0 h-40" />
       <div className={styles.copy}>

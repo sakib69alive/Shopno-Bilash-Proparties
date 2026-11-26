@@ -8,6 +8,7 @@ import { ROLE_LABELS } from "@/config/roles";
 import { logoutAction } from "@/lib/auth/actions";
 import type { User } from "@/types/user";
 import { AdminLanguageToggle, useAdminLanguage } from "./AdminLanguage";
+import { AdminThemeToggle } from "./AdminTheme";
 
 export interface AdminHeaderProps {
   user: User;
@@ -43,6 +44,7 @@ export function AdminHeader({ user }: AdminHeaderProps) {
       <GlobalSearch user={user} />
 
       <div className="ml-auto flex items-center gap-2">
+        <AdminThemeToggle />
         <AdminLanguageToggle />
         <SimbaLauncher />
         <IconButton icon={Bell} label={t("Notifications")} />

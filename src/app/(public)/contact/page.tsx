@@ -3,6 +3,7 @@ import { ContactM } from "@/components/mobile/ContactM";
 import { DesktopOnly } from "@/components/mobile/DesktopOnly";
 import { ContactClosing } from "@/components/contact/ContactClosing";
 import { ContactExperience } from "@/components/contact/ContactExperience";
+import styles from "@/components/contact/ContactDesktop.module.css";
 import { ContactHero } from "@/components/contact/ContactHero";
 import { ContactInfoSection } from "@/components/contact/ContactInfoSection";
 import { projectContentRepository } from "@/features/projectContent/repository";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
     description:
       "Start a conversation with Shopno Bilash Properties — about a property, a project, construction, a landowner partnership, or an investment opportunity.",
     type: "website",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Shopno Bilash Properties" }],
   },
 };
 
@@ -34,17 +36,12 @@ export default async function ContactPage({ searchParams }: PageProps) {
     <>
       <ContactM context={context} projects={projectOptions} />
       <DesktopOnly>
-      <ContactHero />
-      <ContactExperience
-        context={{
-          projectName: params.project,
-          unitName: params.unit,
-          enquiryType: params.type,
-        }}
-        projects={projects.map((p) => ({ name: p.name, projectType: p.projectType }))}
-      />
-      <ContactInfoSection />
-      <ContactClosing />
+        <div className={styles.layout}>
+          <ContactHero />
+          <ContactExperience context={context} projects={projectOptions} />
+        </div>
+        <ContactInfoSection />
+        <ContactClosing />
       </DesktopOnly>
     </>
   );

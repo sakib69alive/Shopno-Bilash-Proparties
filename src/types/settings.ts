@@ -1,5 +1,6 @@
 import type { AuditFields, ID } from "./common";
 import type { PortalPlanLook } from "@/lib/portalPlanLook";
+import type { SiteEdits } from "@/lib/siteEdits";
 
 /**
  * Company profile — a singleton, not a list (one company, one record,
@@ -88,4 +89,6 @@ export interface CompanySettings extends AuditFields {
    * Profile → Appearance (`User.portalLook`). Only affects the client Home screen.
    */
   portalHomeLook?: PortalPlanLook;
+  /** Changes made in Admin → Visual editor: replaced text, replaced photos and theme colours for the public website. */
+  siteEdits?: SiteEdits;
 }

@@ -61,7 +61,7 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
           <ProjectFacts project={project} />
           <MediaExperience videoUrl={project.videoUrl} tour360Url={project.tour360Url} title={project.name} />
         </div>
-        <div id="building-plans" className="scroll-mt-20 lg:order-first lg:scroll-mt-32">
+        <div id="building-plans" data-blueprint-project={project.id} className="scroll-mt-20 lg:order-first lg:scroll-mt-32">
           <ProjectBlueprints
             blueprints={project.blueprints}
             hidden={project.blueprintsHidden}

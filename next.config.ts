@@ -6,16 +6,16 @@ import type { NextConfig } from "next";
  * Content-Security-Policy is deliberately NOT included (the site embeds
  * YouTube/Vimeo/Facebook/Google Maps/360 tours and loads Google Fonts, and
  * getting that wrong silently breaks pages) — but the CSP directives below
- * restrict only what can't break any of that: who may frame the site, which
+ * restrict only what can't break any of that: who may frame the site (only the site itself, for the Admin visual editor preview), which
  * <base>/form targets are allowed, and no plugins.
  */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 

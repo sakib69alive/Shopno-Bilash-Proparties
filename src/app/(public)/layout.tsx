@@ -13,6 +13,8 @@ import { MobileChromeProvider } from "@/components/mobile/MobileChrome";
 import { MobileFooter } from "@/components/mobile/MobileFooter";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { getSiteNavDataAsync } from "@/lib/siteNavDataAsync";
+import { SiteEdits } from "@/components/navigation/SiteEdits";
+import { themeCss } from "@/lib/siteEdits";
 import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 
 /**
@@ -32,6 +34,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     companySettingsRepository.findById(COMPANY_SETTINGS_ID),
   ]);
 
+  const theme = themeCss(settings?.siteEdits);
+
   return (
     <HeaderVariantProvider>
       <SearchProvider>
@@ -39,6 +43,8 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           contact={{ phone: settings?.phone, whatsapp: settings?.whatsapp, displayName: settings?.displayName }}
         >
           <div className="public-site flex flex-1 flex-col">
+            {theme && <style dangerouslySetInnerHTML={{ __html: theme }} />}
+            <SiteEdits edits={settings?.siteEdits} />
             <SmoothScroll />
             <DesktopOnly>
               <Header settings={settings} />

@@ -24,6 +24,8 @@ export interface LightboxProps {
   /** "light" seats the image on an ivory panel — for drawings (floor plans, blueprints) whose dark lines vanish on the black backdrop. */
   surface?: "dark" | "light";
   blueprintPreview?: boolean;
+  /** Show a plan as white lines on black (the Black & White plan look). */
+  invertPlan?: boolean;
   preferOriginal?: boolean;
 }
 
@@ -34,7 +36,7 @@ export interface LightboxProps {
  * single-image viewers (e.g. a floor plan) that don't want the grid, and
  * by the Gallery page for its richer per-image caption/project link.
  */
-export function Lightbox({ images, index, onClose, onNavigate, label = "Image viewer", surface = "dark", blueprintPreview = false, preferOriginal = false }: LightboxProps) {
+export function Lightbox({ images, index, onClose, onNavigate, label = "Image viewer", surface = "dark", blueprintPreview = false, invertPlan = false, preferOriginal = false }: LightboxProps) {
   const open = index !== null;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -130,7 +132,7 @@ export function Lightbox({ images, index, onClose, onNavigate, label = "Image vi
           lowCost={blueprintPreview}
           className={cn("h-[75svh] w-[90vw]", surface === "light" && "bg-bg h-[72svh] w-[92vw] rounded-lg")}
           renderContent={blueprintPreview ? (scale) => (
-            <BlueprintImage src={current.src} alt={current.alt} detail preferOriginal={preferOriginal} vectorKey={scale > 1.01 ? "fullscreen" : undefined} className="size-full object-contain p-3 select-none sm:p-5" />
+            <BlueprintImage mono={invertPlan} src={current.src} alt={current.alt} detail preferOriginal={preferOriginal} vectorKey={scale > 1.01 ? "fullscreen" : undefined} className="size-full object-contain p-3 select-none sm:p-5" />
           ) : undefined}
         >
           {!blueprintPreview && (

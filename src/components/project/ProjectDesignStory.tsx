@@ -42,7 +42,7 @@ export function ProjectDesignStory({ project }: { project: Project }) {
         {features.length > 0 && (
           <div className="grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
             {features.map((feature, i) => (
-              <Reveal key={feature} delay={i * 40} className="border-border border-t pt-4 lg:rounded-xl lg:border lg:bg-[#fffdf7] lg:px-5 lg:py-3.5">
+              <Reveal key={feature} delay={i * 40} className="border-border border-t pt-4 lg:rounded-xl lg:border lg:bg-[#fbf6e8] lg:px-5 lg:py-3.5">
                 <p className="text-body">{feature}</p>
               </Reveal>
             ))}

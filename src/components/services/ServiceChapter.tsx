@@ -24,7 +24,7 @@ export function ServiceChapter({ service, imagePosition = "left", background = "
   return (
     <Section id={service.id} spacing="md" background={background} className="scroll-mt-24 lg:py-14!">
       <Container>
-        <div className="grid items-center gap-12 rounded-2xl border border-border bg-[#fffdf7] p-6 lg:grid-cols-12 lg:gap-12 lg:p-8">
+        <div className="grid items-center gap-12 rounded-2xl border border-border bg-[#fbf6e8] p-6 lg:grid-cols-12 lg:gap-12 lg:p-8">
           <div className={imagePosition === "left" ? "lg:col-span-7" : "lg:order-2 lg:col-span-7"}>
             <Reveal>
               <Media

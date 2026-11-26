@@ -88,7 +88,6 @@ export const PUBLIC_NAV_PRIMARY: NavItem[] = [
  * nothing here goes dead, it just isn't a top-level desktop item anymore.
  */
 export const PUBLIC_NAV_MORE: NavItem[] = [
-  { label: "Construction", href: "/construction" },
   { label: "Landowners & JV", href: "/landowners" },
   // Same page as "Landowners & JV" — Step 12 built one unified partnership
   // page with two audiences, deep-linked to its investment section.
@@ -162,6 +161,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
       { label: "Public page", href: "/admin/public-page", icon: Globe },
+      { label: "Visual editor", href: "/admin/visual", icon: Globe, permission: "content.view" },
       { label: "Client page", href: "/admin/client-page", icon: Smartphone },
       { label: "Money page", href: "/admin/money-page", icon: Banknote, permission: "finance.view" },
       { label: "Khoroch page", href: "/admin/khoroch-page", icon: PiggyBank, permission: "finance.view" },

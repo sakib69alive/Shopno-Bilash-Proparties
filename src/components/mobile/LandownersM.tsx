@@ -139,7 +139,7 @@ export function LandownersM({ projects }: { projects: Project[] }) {
 
     setStatus("loading");
     try {
-      await submitEnquiry();
+      await submitEnquiry(form);
       setStatus("success");
     } catch {
       setStatus("error");

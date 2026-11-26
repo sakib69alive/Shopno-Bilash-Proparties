@@ -17,7 +17,9 @@ export function Intro() {
 
   return (
     <section
+      data-overlay-hero
       data-header-tone="dark"
+
       className="relative isolate flex min-h-dvh flex-col bg-accent text-[#faf6e9]"
     >
       <BrandBackdrop />

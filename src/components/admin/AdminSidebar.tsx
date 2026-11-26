@@ -1,4 +1,5 @@
 import { AdminText } from "@/components/admin/AdminLanguage";
+import { useAdminTheme } from "@/components/admin/AdminTheme";
 import { ADMIN_NAV_GROUPS } from "@/config/navigation";
 import type { RoleName } from "@/config/roles";
 import type { CompanySettings } from "@/types/settings";
@@ -36,6 +37,7 @@ export interface AdminSidebarProps {
  * staying reachable like a footer should.
  */
 export function AdminSidebar({ role, incompleteHrefs, settings }: AdminSidebarProps) {
+  const { theme } = useAdminTheme();
   const scrollableGroups = ADMIN_NAV_GROUPS.filter((group) => group.label !== "Help");
   const helpGroup = ADMIN_NAV_GROUPS.filter((group) => group.label === "Help");
 
@@ -44,6 +46,7 @@ export function AdminSidebar({ role, incompleteHrefs, settings }: AdminSidebarPr
       <div className="border-border flex h-16 shrink-0 items-center gap-2 border-b px-4">
         <Logo
           href="/admin"
+          tone={theme === "dark" ? "inverted" : "default"}
           src={settings?.logo}
           mode={settings?.logoMode}
           displayName={settings?.displayName}

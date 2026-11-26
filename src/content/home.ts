@@ -46,13 +46,13 @@ export const capabilities = [
     title: "Property Development",
     description:
       "We plan and develop residential projects on our own land, engineered for long-term value.",
-    links: [{ label: "Explore our projects", href: "/projects" }, { label: "See construction progress", href: "/construction" }, { label: "Our story", href: "/about" }],
+    links: [{ label: "Explore our projects", href: "/projects" }, { label: "Our story", href: "/about" }],
   },
   {
     title: "Construction & Delivery",
     description:
       "In-house project management sees every development through, from ground-breaking to handover.",
-    links: [{ label: "See construction in progress", href: "/construction" }, { label: "Explore our projects", href: "/projects" }, { label: "Talk to our team", href: "/contact?type=construction" }],
+    links: [{ label: "Explore our projects", href: "/projects" }, { label: "Talk to our team", href: "/contact?type=construction" }],
   },
   {
     title: "Property Sales",

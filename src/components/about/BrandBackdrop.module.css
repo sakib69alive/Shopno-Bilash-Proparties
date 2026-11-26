@@ -61,7 +61,7 @@
 @media (max-width: 63.99rem) {
   .stack {
     left: 50%;
-    top: 4svh;
+    top: calc(4svh + var(--m-topbar-h, 4.25rem) + env(safe-area-inset-top));
     width: min(72vw, 41svh);
     transform: translateX(-50%) rotate(-8deg);
   }
@@ -69,7 +69,7 @@
 
 @media (max-width: 63.99rem) and (max-height: 40rem) {
   .stack {
-    top: 1svh;
+    top: calc(1svh + var(--m-topbar-h, 4.25rem) + env(safe-area-inset-top));
     left: 74%;
     width: 28svh;
   }

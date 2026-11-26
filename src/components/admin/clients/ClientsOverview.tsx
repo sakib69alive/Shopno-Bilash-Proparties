@@ -372,8 +372,10 @@ function FlatViewControls({ clientId, flat, canEdit }: { clientId: string; flat:
     });
   }
 
-  const Switch = ({ label, shown, onChange }: { label: string; shown: boolean; onChange: (shown: boolean) => void }) => (
+  // A plain function, not a component: a component declared here is a new type on every render, so each toggle remounted its buttons.
+  const renderSwitch = ({ label, shown, onChange }: { label: string; shown: boolean; onChange: (shown: boolean) => void }) => (
     <button
+      key={label}
       type="button"
       role="switch"
       aria-checked={shown}
@@ -418,23 +420,23 @@ function FlatViewControls({ clientId, flat, canEdit }: { clientId: string; flat:
         )}
       </div>
       <div className="flex flex-col gap-2">
-        {flat.saleId && <Switch label="Payments" shown={!hideMoney} onChange={(shown) => toggleMoney(!shown)} />}
-        <Switch
-          label="Floor plan"
-          shown={!hidePlan}
-          onChange={(shown) => {
+        {flat.saleId && renderSwitch({ label: "Payments", shown: !hideMoney, onChange: (shown) => toggleMoney(!shown) })}
+        {renderSwitch({
+          label: "Floor plan",
+          shown: !hidePlan,
+          onChange: (shown) => {
             setHidePlan(!shown);
             save({ plan: !shown });
-          }}
-        />
-        <Switch
-          label="Construction"
-          shown={!hideConstruction}
-          onChange={(shown) => {
+          },
+        })}
+        {renderSwitch({
+          label: "Construction",
+          shown: !hideConstruction,
+          onChange: (shown) => {
             setHideConstruction(!shown);
             save({ construction: !shown });
-          }}
-        />
+          },
+        })}
       </div>
       {note && <span className={cn("text-xs font-medium", note.ok ? "text-success" : "text-error")}>{note.text}</span>}
     </li>

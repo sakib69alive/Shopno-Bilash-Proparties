@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { EnquirySuccessState } from "./EnquirySuccessState";
-import { EnquiryTips } from "./EnquiryTips";
+import { submitPublicEnquiry } from "@/features/crm/publicEnquiry";
 import type { EnquiryContext, EnquiryProjectOption } from "./ContactExperience";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -38,14 +38,10 @@ export const INVESTMENT_INTEREST_OPTIONS = [
   { value: "not-sure", label: "Not Sure Yet" },
 ];
 
-/**
- * Placeholder for the real submission call once an Admin/CRM backend
- * exists — currently always succeeds after a short delay. The try/catch
- * around it below is real and wired to the error UI, even though nothing
- * can actually fail yet.
- */
-export async function submitEnquiry(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 700));
+/** Sends the enquiry to the admin as a Lead (see features/crm/publicEnquiry.ts); throws when it is rejected. */
+export async function submitEnquiry(form: FormData): Promise<void> {
+  const result = await submitPublicEnquiry(form);
+  if (!result.ok) throw new Error(result.error ?? "Could not send");
 }
 
 /**
@@ -89,7 +85,7 @@ export function EnquiryForm({
 
     setStatus("loading");
     try {
-      await submitEnquiry();
+      await submitEnquiry(form);
       setStatus("success");
     } catch {
       setStatus("error");
@@ -231,7 +227,6 @@ export function EnquiryForm({
           {status === "loading" ? "Sending" : "Send Enquiry"}
         </Button>
       </form>
-      <EnquiryTips />
     </>
   );
 }

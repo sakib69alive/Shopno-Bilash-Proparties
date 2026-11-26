@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -18,8 +19,14 @@ export function Vision() {
             </Reveal>
           </div>
 
-          <Reveal delay={120} className="hidden lg:block">
-            <div aria-hidden className="h-full min-h-[25rem] bg-[url(/home/courtyard-light.webp)] bg-cover bg-center" />
+          <Reveal delay={120} className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[25rem]">
+            <Image
+              src="/about/vision-courtyard.webp"
+              alt="Concept image of a shared residential courtyard with shaded paths and seating around a mature tree"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </Reveal>
         </div>
       </Container>

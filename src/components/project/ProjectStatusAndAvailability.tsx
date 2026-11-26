@@ -135,7 +135,7 @@ export function ProjectStatusAndAvailability({
                     <Link
                       key={unit.id}
                       href={`/projects/${project.slug}/units/${unit.slug}`}
-                      className="text-body-sm text-fg-muted hover:text-accent group flex items-center justify-between gap-3 border-b border-border pb-3 transition-colors lg:rounded-lg lg:border lg:bg-[#fffdf7] lg:px-3 lg:py-2.5 lg:hover:border-accent"
+                      className="text-body-sm text-fg-muted hover:text-accent group flex items-center justify-between gap-3 border-b border-border pb-3 transition-colors lg:rounded-lg lg:border lg:bg-[#fbf6e8] lg:px-3 lg:py-2.5 lg:hover:border-accent"
                     >
                       <span className="lg:font-semibold lg:text-accent">{unit.name}</span>
                       <span className="flex shrink-0 items-center gap-3">

@@ -88,3 +88,21 @@ export function clearAttempts(email: string): Promise<void> {
     await prisma.rateLimitAttempt.delete({ where: { id: key } }).catch(() => {});
   });
 }
+
+/**
+ * A plain "at most `max` per `windowMs`" counter under one shared key — used as a site-wide ceiling for public forms,
+ * where the per-contact limit alone can be dodged by typing a new email each time. Same table and same one-at-a-time
+ * ordering as `takeAttempt`.
+ */
+export function takeBurst(key: string, max: number, windowMs: number): Promise<boolean> {
+  return serialized(key, async () => {
+    const now = Date.now();
+    const entry = await readAttempt(key);
+    const expired = !entry || now - entry.windowStart > windowMs;
+    const count = expired ? 0 : entry.count;
+    if (count >= max) return false;
+    const next: Attempt = { count: count + 1, windowStart: expired ? now : entry.windowStart };
+    await prisma.rateLimitAttempt.upsert({ where: { id: key }, create: { id: key, data: next as object }, update: { data: next as object } });
+    return true;
+  });
+}

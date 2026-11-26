@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Shopno Bilash Properties — Domain ও Database কেনার সময়ের গাইড</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Nirmala UI", "Noto Sans Bengali", "Segoe UI", sans-serif; color: #1c1b19; font-size: 11.2pt; line-height: 1.62; margin: 0; }
+  h1 { font-size: 22pt; line-height: 1.25; margin: 0 0 4px; color: #1f3d33; }
+  h2 { font-size: 15pt; color: #fff; background: #1f3d33; padding: 7px 12px; border-radius: 6px; margin: 26px 0 10px; break-after: avoid; }
+  h3 { font-size: 12.2pt; color: #1f3d33; margin: 16px 0 4px; border-bottom: 1.5px solid #b9a278; padding-bottom: 2px; break-after: avoid; }
+  p { margin: 5px 0; }
+  .sub { color: #6b6660; font-size: 10.5pt; margin-bottom: 14px; }
+  .box { border: 1px solid #d9cfb8; background: #faf6e9; border-radius: 8px; padding: 9px 13px; margin: 10px 0; break-inside: avoid; }
+  .warn { border-color: #c98a7f; background: #fbeeea; }
+  .ok { border-color: #8fb7a2; background: #eaf4ee; }
+  .box b.t { display: block; margin-bottom: 2px; }
+  ol, ul { margin: 5px 0 5px 22px; padding: 0; }
+  li { margin: 3px 0; }
+  .chk { list-style: none; margin-left: 0; }
+  .chk li { padding-left: 24px; position: relative; }
+  .chk li::before { content: ""; position: absolute; left: 0; top: 5px; width: 13px; height: 13px; border: 1.6px solid #1f3d33; border-radius: 3px; }
+  code, .cmd { font-family: Consolas, "Courier New", monospace; font-size: 9.8pt; }
+  .cmd { display: block; background: #1c1b19; color: #f5eedd; padding: 8px 12px; border-radius: 6px; margin: 6px 0; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+  code { background: #efe8d6; padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 10.4pt; break-inside: avoid; }
+  th, td { border: 1px solid #d9cfb8; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #efe8d6; }
+  .tag { display: inline-block; font-size: 9pt; font-weight: 700; padding: 0 7px; border-radius: 9px; background: #b9a278; color: #fff; margin-right: 4px; }
+  .tag.red { background: #a83c2e; }
+  .tag.grn { background: #2f6b4f; }
+  .foot { margin-top: 24px; font-size: 9.5pt; color: #6b6660; border-top: 1px solid #d9cfb8; padding-top: 8px; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Domain ও Database কেনার সময় আপনাকে কী কী করতে হবে</h1>
+<p class="sub">Shopno Bilash Properties · Go-Live গাইড · তৈরি: ২৭ নভেম্বর ২০২৬ · এই গাইডে কোনো password বা secret লেখা নেই — সেগুলো আপনার নিজের কাছে (password manager বা নিরাপদ জায়গায়) রাখুন।</p>
+
+<div class="box ok"><b class="t">এই গাইড কীভাবে পড়বেন</b>
+উপরের ধাপ থেকে নিচের ধাপে, ক্রমানুসারে করুন। প্রতিটি লাইনের সামনের ফাঁকা বাক্সে টিক দিন। <b>ধাপ ০</b> (এখনই) আর <b>ধাপ ১–২</b> (কেনার দিন) আলাদা — ধাপ ০ কেনার আগেই শেষ করুন।</div>
+
+<div class="box warn"><b class="t">সবচেয়ে জরুরি ৩টি কথা (সংক্ষেপে)</b>
+<ol>
+<li><b>Admin password এখনই বদলান।</b> পুরনো টেস্ট password একসময় GitHub-এ লেখা ছিল (এখন ফাইল থেকে সরানো হয়েছে, কিন্তু GitHub-এর history-তে থেকে যায়)। তাই ওই password আর ব্যবহার করবেন না।</li>
+<li><b>Database-এ ৩টি migration বাকি আছে।</b> নতুন code live করার <u>আগে</u> সেগুলো চালাতে হবে, নইলে Client App-এর install-tracking, Finance Calculations ও Push Notification কাজ করবে না (ধাপ ০.২)।</li>
+<li><b>Test data মুছে তারপর আসল data ঢোকান।</b> আজকের Neon database-ই ভবিষ্যতের আসল database — ওতে টেস্টের জঞ্জাল থাকলে আসল হিসাবের সাথে মিশে যাবে।</li>
+</ol></div>
+
+<h2>ধাপ ০ — কেনার আগেই করুন (আজ থেকে)</h2>
+
+<h3>০.১ নতুন code GitHub-এ পাঠান ও Netlify-তে live করুন</h3>
+<ul class="chk">
+<li>GitHub Desktop খুলুন। বাম দিকে অনেক changed file দেখাবে (আমার এই audit-এর fix সহ)। সব ফাইলে টিক আছে কিনা দেখে নিচে summary লিখে <b>Commit</b> করুন, তারপর <b>Push origin</b>।</li>
+<li>আপনার বর্তমান branch হলো <code>mobile-first</code>। Netlify কোন branch থেকে deploy করে তা দেখুন: Netlify → Site configuration → Build &amp; deploy → Branches। হয় ওই setting <code>mobile-first</code>-এ দিন, নয়তো GitHub-এ <code>mobile-first</code> → <code>master</code> Pull Request করে merge করুন।</li>
+<li>Deploy শেষ হলে Netlify → Deploys-এ সবুজ “Published” দেখুন, তারপর সাইট খুলে একবার ঘুরে দেখুন।</li>
+</ul>
+<div class="box"><b class="t">কেন জরুরি</b>অনেক নতুন ফাইল (Visual Editor, Client “view as”, contact-form-এর code ইত্যাদি) এখনো commit হয়নি। এগুলো push না হলে live সাইটে নতুন কাজ উঠবে না।</div>
+
+<h3>০.২ Database-এ বাকি ৩টি migration চালান</h3>
+<p>আমি Neon database-এর অবস্থা শুধু <b>পড়ে</b> দেখেছি (কিছু বদলাইনি)। এই ৩টি migration এখনো apply হয়নি: <code>add_portal_install_events</code>, <code>add_finance_calculation</code>, <code>add_push_subscriptions</code>। এগুলো শুধু নতুন table যোগ করে — কোনো আগের data মোছে না।</p>
+<p>প্রজেক্ট ফোল্ডারে PowerShell খুলে চালান (প্রথমে দেখা, তারপর প্রয়োগ):</p>
+<span class="cmd">cd "E:\website\Shopno Bilash Proparties"
+npx prisma migrate status
+npx prisma migrate deploy</span>
+<ul class="chk">
+<li><code>migrate status</code>-এ “Following migrations have not yet been applied” দেখাবে।</li>
+<li><code>migrate deploy</code> চালান। শেষে “All migrations have been successfully applied” দেখলে ঠিক আছে।</li>
+<li>আবার <code>migrate status</code> চালান — এবার “Database schema is up to date” আসা উচিত।</li>
+</ul>
+<p>(ভবিষ্যতে code-এ নতুন migration যোগ হলে প্রতিবার <b>deploy-এর আগে</b> এই <code>migrate deploy</code> চালাতে হবে।)</p>
+
+<h3>০.৩ Admin password ও email ঠিক করুন</h3>
+<ul class="chk">
+<li>Admin → Users → <b>নতুন একটি Super Admin</b> বানান <u>আপনার আসল email</u> দিয়ে (বর্তমান <code>admin@shopnobilash.test</code> একটি নকল “.test” ঠিকানা)। password কমপক্ষে <b>১০ অক্ষর</b> — বড়/ছোট হাতের অক্ষর, সংখ্যা ও চিহ্ন মিশিয়ে, আর অন্য কোথাও ব্যবহার করা নয়।</li>
+<li>নতুন account দিয়ে login করে দেখুন সব কাজ করছে, তারপর পুরনো <code>.test</code> account <b>Disabled</b> করুন (মুছে ফেলার দরকার নেই)।</li>
+<li>Password manager (Google Password Manager / Bitwarden) ব্যবহার করুন; কাগজে বা WhatsApp-এ password রাখবেন না।</li>
+</ul>
+
+<h3>০.৪ সব account-এ ২-ধাপ যাচাই (2-Step Verification) চালু করুন</h3>
+<ul class="chk">
+<li>GitHub, Netlify, Neon, আর (কেনার পরে) domain registrar — সবগুলোতে। এই ৪টির যেকোনো একটি দখল হলে পুরো সাইট দখল হতে পারে।</li>
+<li>যে Gmail দিয়ে এগুলোতে ঢুকেন, সেটিতেও ২-ধাপ যাচাই চালু করুন।</li>
+<li>GitHub repository <b>Private</b> কিনা দেখুন: repo → Settings → একদম নিচে “Change visibility”।</li>
+</ul>
+
+<h3>০.৫ টেস্ট data পরিষ্কার</h3>
+<ul class="chk">
+<li>আগে একটি <b>Full Backup</b> নামান: Admin → Settings → Backup → Full backup (ছবিসহ)। zip ফাইলটি Google Drive + পেনড্রাইভ — দুই জায়গায় রাখুন।</li>
+<li>তারপর Admin → Settings → <b>Remove demo data</b> (শুধু Super Admin পারে)। screen-এ লেখা phrase টাইপ করতে হয়। সতর্কতা: এটা স্থায়ীভাবে মোছে; ফেরত পাবেন শুধু backup থেকে। নিচে “Also clear the public website content” টিক থাকলে সাইটের লেখা/ছবিও মুছবে — সেটা চান কিনা ভেবে টিক দিন।</li>
+<li>পরে আসল project, flat, client ও company তথ্য ঢোকান।</li>
+</ul>
+
+<h3>০.৬ আইনি ও বিষয়বস্তু</h3>
+<ul class="chk">
+<li>Privacy Policy, Terms, Disclaimer, Cookies পাতা একজন আইনজীবীকে দেখান — এগুলো খসড়া, আইনি অনুমোদিত নয়।</li>
+<li>Admin → Settings-এ কোম্পানির নাম, ঠিকানা, ফোন, WhatsApp, email, ঘণ্টা ও social link আসল তথ্যে ভরুন (footer ও Contact পাতা এগুলো থেকেই আসে)।</li>
+<li>Contact ফর্মে নিজে একটি সত্যিকারের enquiry পাঠিয়ে Admin → Leads-এ এসেছে কিনা দেখুন।</li>
+</ul>
+
+<h2 class="pb">ধাপ ১ — Domain কেনার দিন</h2>
+
+<h3>১.১ নাম বাছাই</h3>
+<ul>
+<li>ছোট, উচ্চারণে সহজ, বানানে ভুল হওয়ার সুযোগ কম এমন নাম। সাধারণত <code>.com</code> সবচেয়ে বিশ্বাসযোগ্য। বাংলাদেশি পরিচয়ের জন্য <code>.com.bd</code> / <code>.bd</code> আছে, তবে সেগুলোতে ট্রেড লাইসেন্সসহ কাগজপত্র লাগে ও সময় বেশি — আগে কেনার জায়গার নিয়ম দেখে নিন।</li>
+<li>ভুল বানানে মানুষ যাতে অন্যের সাইটে না যায় সেজন্য সম্ভব হলে কাছাকাছি একটি বানানও কিনে রাখুন (পরে মূল domain-এ redirect করা যায়)।</li>
+</ul>
+
+<h3>১.২ কোথা থেকে কিনবেন</h3>
+<ul class="chk">
+<li>নির্ভরযোগ্য registrar: Namecheap, Cloudflare Registrar, GoDaddy, অথবা .bd-র জন্য অনুমোদিত স্থানীয় registrar।</li>
+<li>Account খুলুন <b>কোম্পানির নিজের email</b> দিয়ে (ব্যক্তিগত ঠিকানায় নয়) — যাতে ভবিষ্যতে কর্মী বদলালেও domain হারায় না।</li>
+<li>কেনার সময়: <b>Auto-renew চালু</b>, <b>WHOIS / Privacy protection চালু</b> (ফোন-ঠিকানা গোপন থাকে), <b>২-ধাপ যাচাই চালু</b>।</li>
+<li>অন্তত ১ বছরের জন্য কিনুন। মেয়াদ শেষের তারিখ ক্যালেন্ডারে ৩০ দিন আগের reminder দিয়ে রাখুন — domain মেয়াদ শেষ হলে সাইট ও ইমেইল দুটোই বন্ধ হয়।</li>
+<li>Invoice/রসিদ সংরক্ষণ করুন (হিসাবের জন্য)।</li>
+</ul>
+
+<h3>১.৩ Netlify-র সাথে domain জোড়া লাগান</h3>
+<ol>
+<li>Netlify → আপনার site → <b>Domain management</b> → <b>Add a domain</b> → কেনা domain লিখুন → Verify।</li>
+<li>দুটি পথ আছে:
+  <ul>
+    <li><b>সহজ পথ (প্রস্তাবিত): Netlify DNS।</b> Netlify আপনাকে ৪টি nameserver দেবে (<code>dns1.p0x.nsone.net</code> ধরনের)। Registrar-এ গিয়ে Domain → <b>Nameservers → Custom</b> সিলেক্ট করে ওই ৪টি বসান।</li>
+    <li><b>বিকল্প:</b> DNS registrar-এই রাখুন। সেখানে Netlify-র দেখানো রেকর্ডগুলো যোগ করুন — সাধারণত মূল domain-এর জন্য একটি <code>A</code> রেকর্ড (Netlify যে IP দেখায়, সেটিই বসান) আর <code>www</code>-এর জন্য একটি <code>CNAME</code> যা আপনার <code>…netlify.app</code> ঠিকানার দিকে যায়। Netlify-র স্ক্রিনে যা লেখা, হুবহু তা-ই করুন।</li>
+  </ul></li>
+<li>DNS পরিবর্তন ছড়াতে ১০ মিনিট থেকে ২৪–৪৮ ঘণ্টা লাগতে পারে। এর মধ্যে সাইট না খুললে ঘাবড়াবেন না; পুরনো <code>netlify.app</code> ঠিকানা চালু থাকবে।</li>
+</ol>
+
+<h3>১.৪ HTTPS (তালার চিহ্ন)</h3>
+<ul class="chk">
+<li>Netlify → Domain management → <b>HTTPS</b> অংশে <b>Verify DNS configuration</b> → <b>Provision certificate</b> (বিনামূল্যে Let’s Encrypt)।</li>
+<li>সার্টিফিকেট হয়ে গেলে <b>Force HTTPS</b> চালু করুন।</li>
+<li><b>Primary domain</b> ঠিক করুন (<code>yourdomain.com</code> না <code>www.yourdomain.com</code>) — অন্যটি নিজে নিজে ওইটাতে redirect হবে। পুরনো <code>netlify.app</code> ঠিকানাও primary-তে চলে যাবে।</li>
+</ul>
+
+<h3>১.৫ সবচেয়ে ভুলে-যাওয়া ধাপ: <code>NEXT_PUBLIC_SITE_URL</code></h3>
+<ul class="chk">
+<li>Netlify → Site configuration → <b>Environment variables</b> → <code>NEXT_PUBLIC_SITE_URL</code> = <code>https://yourdomain.com</code> (আপনার primary রূপ, শেষে <code>/</code> ছাড়া)।</li>
+<li>তারপর Deploys → <b>Trigger deploy → Clear cache and deploy site</b>। (এই মান build-এর সময় সাইটে বসে যায়, তাই শুধু বদলালে হয় না, নতুন করে build করাতে হয়।)</li>
+<li>না করলে Google ও WhatsApp-এর কাছে সাইটের ঠিকানা এখনও <code>localhost</code> বলে যাবে — sitemap, canonical link, share করা লিংকের ছবি সবই ভুল হবে।</li>
+</ul>
+
+<h3>১.৬ কেনার পরে যাচাই তালিকা</h3>
+<ul class="chk">
+<li><code>https://yourdomain.com</code> খোলে ও তালার চিহ্ন আছে; <code>http://</code> দিলে নিজে <code>https</code>-এ যায়।</li>
+<li><code>/sitemap.xml</code> ও <code>/robots.txt</code>-এ নতুন domain দেখায়, <code>localhost</code> নয়।</li>
+<li>সাইটের লিংক WhatsApp-এ পাঠিয়ে দেখুন লোগোসহ preview ছবি আসে (ছবি <code>opengraph-image.png</code> থেকে)।</li>
+<li><code>/login</code> খোলে, Admin-এ ঢুকে একটি ছোট পরিবর্তন সেভ হয়।</li>
+<li>ফোনে (মোবাইল ডেটায়, Wi-Fi ছাড়া) সাইট খুলে দেখুন।</li>
+</ul>
+
+<h3>১.৭ Google-কে জানান</h3>
+<ul class="chk">
+<li><b>Google Search Console</b> → Add property → domain (DNS TXT রেকর্ড দিয়ে যাচাই) → <b>Sitemaps</b>-এ <code>sitemap.xml</code> জমা দিন।</li>
+<li><b>Google Business Profile</b>-এ অফিসের ঠিকানা ও নতুন domain দিন।</li>
+<li>Facebook পেজ, WhatsApp Business প্রোফাইল ও visiting card-এ নতুন domain বসান।</li>
+</ul>
+
+<h3>১.৮ Client-দের জন্য যা মনে রাখবেন</h3>
+<div class="box"><b class="t">Client-এর ব্যক্তিগত WhatsApp লিংক (/go/…)</b>
+লিংকের শুধু পথ-অংশ (<code>/go/…</code>) সংরক্ষিত থাকে, domain নয়। Domain বদলালে Admin থেকে লিংক <b>নতুন domain-এ আবার copy</b> করে পাঠান। পুরনো <code>netlify.app</code> লিংক কিছুদিন চলবে (primary domain-এ redirect হবে), তবু নতুনটাই দিন।</div>
+<div class="box warn"><b class="t">Client App ও Notification</b>
+Client App ও ব্রাউজারের অনুমতি domain অনুযায়ী আলাদা। যারা পুরনো <code>netlify.app</code> ঠিকানা থেকে ফোনে App “Add to Home Screen” করেছেন, তাদের নতুন domain থেকে আবার Add করতে হবে এবং Notification অনুমতি আবার দিতে হবে। সবাইকে একবার জানিয়ে দিন। সবাইকে নতুন করে login-ও করতে হবে — এটা স্বাভাবিক।</div>
+
+<h3>১.৯ (ঐচ্ছিক) Domain-এর নিজস্ব email</h3>
+<ul class="chk">
+<li><code>info@yourdomain.com</code> ধরনের email — Google Workspace বা Zoho Mail (Zoho-র ছোট বিনামূল্যের plan আছে)। registrar-এর DNS-এ তাদের দেওয়া MX রেকর্ড যোগ করতে হয়।</li>
+<li>বানালে Admin → Settings-এর email আর Netlify-র <code>VAPID_SUBJECT</code> (<code>mailto:info@yourdomain.com</code>) বদলে দিন।</li>
+</ul>
+
+<h2 class="pb">ধাপ ২ — Database কেনার / আপগ্রেডের দিন</h2>
+
+<div class="box"><b class="t">এখন কী আছে</b>
+Neon (Postgres), বিনামূল্যের plan: ০.৫ GB জায়গা, কিছুক্ষণ ব্যবহার না হলে database “ঘুমিয়ে” যায় (প্রথম request ধীর হয়, data হারায় না)। Region: US East (Ohio) — Netlify-র function-ও সাধারণত ওই অঞ্চলেই চলে, তাই দুটো কাছাকাছি; এটা বদলাবেন না, বদলালে দুটোই একসাথে বদলাতে হয়।</div>
+
+<h3>২.১ দুটি পথ — বেছে নিন</h3>
+<table>
+<tr><th>পথ</th><th>কী করবেন</th><th>কখন ভালো</th></tr>
+<tr><td><b>A. এখনকার project আপগ্রেড</b> <span class="tag grn">প্রস্তাবিত</span></td><td>Neon → project → Billing/Plan থেকে paid plan নিন। Data, connection string, Netlify সেটিং — সব একই থাকে।</td><td>দ্রুত ও ঝুঁকিহীন। আগে ধাপ ০.৫-এ টেস্ট data মুছে ফেললে এটাই যথেষ্ট।</td></tr>
+<tr><td><b>B. নতুন project</b></td><td>Neon-এ নতুন project → নতুন connection string → <code>migrate deploy</code> → আসল data ঢোকান (বা backup restore) → Netlify-র <code>DATABASE_URL</code> বদলান।</td><td>টেস্ট ও আসল একদম আলাদা রাখতে চাইলে, অথবা অন্য region লাগলে।</td></tr>
+</table>
+<p>Plan-এর দাম ও সুবিধা Neon-এর pricing পাতায় দেখে নিন (সময়ের সাথে বদলায়)। paid plan-এ সাধারণত বেশি জায়গা, auto-suspend নিয়ন্ত্রণ আর পুরনো অবস্থায় ফেরার (point-in-time restore) সময়সীমা বেশি পাওয়া যায়।</p>
+
+<h3>২.২ আপগ্রেডের দিনের ক্রম</h3>
+<ol class="chk">
+<li>Backup নিন (Admin → Settings → Backup → Full) — আপগ্রেডের ঠিক আগে।</li>
+<li>Neon → Billing → plan বদলান / কার্ড দিন। কোম্পানির কার্ড ব্যবহার করুন, বিলের email কোম্পানির ঠিকানায়।</li>
+<li><code>npx prisma migrate status</code> চালিয়ে দেখুন “up to date” (ধাপ ০.২ হয়ে থাকলে)।</li>
+<li><b>Neon password বদলান</b>: Neon → Roles → password reset। নতুন connection string কপি করুন। এটি <u>দুই জায়গায়</u> বসান: Netlify → Environment variables → <code>DATABASE_URL</code>, আর আপনার কম্পিউটারের <code>.env.local</code>-এ। তারপর Netlify-তে আবার deploy করুন। (পুরনো string অনেক জায়গায় ঘুরেছে — তাই এখন বদলে ফেলাই নিরাপদ।)</li>
+<li><b>নতুন <code>AUTH_SECRET</code></b> বানান ও Netlify-তে বসান; এতে সবাই একবার logout হবে — এটাই উদ্দেশ্য (পুরনো সব session বাতিল):
+<span class="cmd">node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</span></li>
+<li>Deploy শেষে সাইট ও Admin login পরীক্ষা করুন।</li>
+</ol>
+
+<h3>২.৩ Netlify Environment variables — চূড়ান্ত তালিকা</h3>
+<table>
+<tr><th>Variable</th><th>মান / মন্তব্য</th></tr>
+<tr><td><code>DATABASE_URL</code></td><td>Neon-এর নতুন connection string (গোপন)</td></tr>
+<tr><td><code>AUTH_SECRET</code></td><td>নতুন ৬৪ অক্ষরের random (গোপন, local-এরটা থেকে আলাদা)</td></tr>
+<tr><td><code>NEXT_PUBLIC_SITE_URL</code></td><td><code>https://yourdomain.com</code></td></tr>
+<tr><td><code>ADMIN_BOOTSTRAP_EMAIL</code> / <code>ADMIN_BOOTSTRAP_PASSWORD_HASH</code></td><td>শুধু database একদম খালি থেকে নতুন করে seed করলে লাগে; ধাপ ০.৩ হয়ে গেলে সাধারণ ব্যবহারে প্রভাব নেই</td></tr>
+<tr><td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code>, <code>VAPID_SUBJECT</code></td><td>Client App-এর push notification-এর জন্য — তিনটিই Netlify-তে আছে কিনা দেখুন। <code>VAPID_SUBJECT</code> = <code>mailto:আপনার-email</code></td></tr>
+<tr><td><b>NEXT_PUBLIC_ENABLE_DEV_LOGIN</b></td><td><span class="tag red">কখনো বসাবেন না</span> — এটা থাকলে পাসওয়ার্ড ছাড়া ঢোকার “dev” বোতাম চালু হতে পারে।</td></tr>
+</table>
+
+<h3>২.৪ Backup-এর অভ্যাস</h3>
+<ul class="chk">
+<li><b>প্রতি সপ্তাহে</b> একবার Admin → Settings → Backup → Full backup নামান (Simba সহায়ক শেষ backup-এর কথা মনে করিয়ে দেয়)। zip-টি Google Drive-এ রাখুন ও মাসে একবার পেনড্রাইভে।</li>
+<li>Uploaded ছবি/ডকুমেন্ট Netlify Blobs-এ থাকে, database-এ নয় — “Full” backup-এ দুটোই আসে, “Data only”-তে ছবি আসে না।</li>
+<li>বছরে একবার কোনো backup আসলেই restore হয় কিনা পরীক্ষা করুন — তবে <b>আসল site-এ নয়</b>; আলাদা একটি Neon project ও একটি test deploy-তে।</li>
+<li>Neon dashboard-এ মাঝে মাঝে storage ব্যবহার দেখুন; Admin → Storage পাতায় ফাইলের ব্যবহার ও অব্যবহৃত (orphan) ফাইল দেখা যায়।</li>
+</ul>
+
+<h2>ধাপ ৩ — Go-Live দিনের সংক্ষিপ্ত ক্রম (এক নজরে)</h2>
+<table>
+<tr><th>কখন</th><th>কাজ</th></tr>
+<tr><td><b>কেনার ৭ দিন আগে</b></td><td>ধাপ ০ সম্পূর্ণ: push + deploy, migration, নতুন Admin, ২-ধাপ যাচাই, backup, টেস্ট data মোছা, আইনজীবীকে legal পাতা।</td></tr>
+<tr><td><b>Domain কেনার দিন</b></td><td>১.১–১.৪ (কেনা → Netlify-তে যোগ → HTTPS)। DNS ছড়ানোর অপেক্ষা।</td></tr>
+<tr><td><b>Domain চালু হলে</b></td><td>১.৫ (SITE_URL + clear-cache deploy) → ১.৬ যাচাই।</td></tr>
+<tr><td><b>Database আপগ্রেডের দিন</b></td><td>২.২ (backup → plan → password বদল → AUTH_SECRET → deploy)।</td></tr>
+<tr><td><b>Go-live দিন</b></td><td>১.৭ Google-কে জানানো; সব client-কে নতুন লিংক ও App নির্দেশ; একবার পুরো সাইট ফোন + কম্পিউটারে ঘুরে দেখা।</td></tr>
+<tr><td><b>প্রথম সপ্তাহ</b></td><td>প্রতিদিন Admin → Leads দেখা; Netlify → Deploys ও Neon-এ error আছে কিনা; Search Console-এ সাইট ধরা পড়ছে কিনা।</td></tr>
+<tr><td><b>প্রতি সপ্তাহে / মাসে</b></td><td>Full backup (সপ্তাহে); domain মেয়াদ, Neon/Netlify ব্যবহার ও বিল (মাসে); পুরনো ব্যবহারকারীর account বন্ধ করা।</td></tr>
+</table>
+
+<h2>যদি কিছু ভুল হয়ে যায়</h2>
+<table>
+<tr><th>সমস্যা</th><th>কী করবেন</th></tr>
+<tr><td>“Not secure” বা সার্টিফিকেট ত্রুটি</td><td>DNS ছড়াতে সময় লাগছে — কয়েক ঘণ্টা অপেক্ষা করে Netlify → HTTPS → Provision certificate আবার চাপুন। ২৪ ঘণ্টা পরেও না হলে DNS রেকর্ড Netlify-র সাথে মিলিয়ে দেখুন।</td></tr>
+<tr><td>নতুন deploy-এর পর সাইট ভেঙে গেছে</td><td>Netlify → Deploys → আগের সফল deploy-এ ক্লিক → <b>Publish deploy</b>। এক ক্লিকে আগের অবস্থায় ফেরে। এরপর ভুলটা ঠিক করে আবার push।</td></tr>
+<tr><td>Admin-এ login হচ্ছে না</td><td>পরপর ৫ বার ভুল হলে ১৫ মিনিটের জন্য ঢোকা বন্ধ হয় (দিনে ২০ বারের সীমাও আছে) — অপেক্ষা করুন। এটি জেনেশুনেই রাখা সুরক্ষা।</td></tr>
+<tr><td>Data হারিয়ে গেছে / ভুলে মুছে গেছে</td><td>Admin → Settings → Backup-এ সর্বশেষ zip দিয়ে restore (এটি বর্তমান data বদলে দেয় — আগে বর্তমান অবস্থার আরেকটি backup নিন)। Neon-এ paid plan থাকলে Neon-এর restore সুবিধাও আছে।</td></tr>
+<tr><td>Database ধীর / প্রথমবার খুলতে দেরি</td><td>বিনামূল্যের plan-এ ঘুমন্ত database জাগতে কয়েক সেকেন্ড লাগে — আপগ্রেডের পর ঠিক হয়।</td></tr>
+<tr><td>Admin password ভুলে গেছেন</td><td>অন্য একজন Super Admin থাকলে সে Users থেকে নতুন password দিতে পারে — তাই অন্তত দুজন Super Admin রাখুন (একজন আপনি, একজন বিশ্বস্ত ব্যক্তি)।</td></tr>
+</table>
+
+<h2>পরিশিষ্ট — এই audit-এ কী পেয়েছি ও ঠিক করেছি</h2>
+<p>আমি সব public পাতা (ফোন ও কম্পিউটার), ১০৬টি Admin পাতা, প্রতিটি project-এর ৩৯টি উপ-পাতা এবং Client Portal পরীক্ষা করেছি, আর পুরো code-এর security পর্যালোচনা করেছি। Error-এর পাতা পাওয়া যায়নি।</p>
+<table>
+<tr><th>ধরন</th><th>সমস্যা</th><th>অবস্থা</th></tr>
+<tr><td><span class="tag red">Security</span></td><td>যেকোনো লগইন-করা Client (Customer/Shareholder/Landowner) গোপন ভাবে কোম্পানির <b>সব project-এর অভ্যন্তরীণ তালিকা</b> ও Admin-এর global search (সব flat, document, shareholder-এর নাম) পেতে পারত।</td><td><span class="tag grn">ঠিক করা হয়েছে</span> — এখন শুধু Staff।</td></tr>
+<tr><td><span class="tag red">Security</span></td><td><code>DEPLOYMENT_GUIDE.md</code>-তে Admin password লেখা ছিল ও GitHub-এ গেছে।</td><td>ফাইল থেকে সরানো হয়েছে; <b>history-তে থেকে যাওয়ায় আপনাকে password বদলাতে হবে (ধাপ ০.৩)</b>।</td></tr>
+<tr><td><span class="tag">Security</span></td><td>Contact ফর্ম স্প্যাম: প্রতি ব্যক্তির সীমা ছিল, কিন্তু আলাদা email দিয়ে অসীম পাঠানো যেত।</td><td><span class="tag grn">ঠিক</span> — সাইট জুড়ে ঘণ্টায় ৪০টির সীমা ও বাড়তি ঘরের সীমা যোগ।</td></tr>
+<tr><td><span class="tag">Security</span></td><td>SVG পরিষ্কারক একবার চালালে লুকানো ট্যাগ রয়ে যেতে পারত।</td><td><span class="tag grn">ঠিক</span> — স্থির না হওয়া পর্যন্ত বারবার পরিষ্কার করে।</td></tr>
+<tr><td><span class="tag">Security</span></td><td>Staff password-এর ন্যূনতম দৈর্ঘ্য ৮ ছিল।</td><td><span class="tag grn">ঠিক</span> — এখন ১০।</td></tr>
+<tr><td><span class="tag red">বাগ</span></td><td>Visual Editor-এ রঙ বদলালে আসল সাইটে পড়ত না (ডিফল্ট ক্রিম রঙ সেটিংকে হারিয়ে দিত)।</td><td><span class="tag grn">ঠিক</span>; প্রতিটি রঙের পাশে “Default” বোতামও যোগ।</td></tr>
+<tr><td><span class="tag">বাগ</span></td><td>Admin → Clients-এ Show/Hide টগলে বোতাম প্রতিবার নতুন করে তৈরি হতো।</td><td><span class="tag grn">ঠিক</span></td></tr>
+<tr><td><span class="tag">SEO</span></td><td>সাইটের লিংক WhatsApp/Facebook-এ পেস্ট করলে কোনো ছবি আসত না।</td><td><span class="tag grn">ঠিক</span> — লোগোসহ preview ছবি যোগ।</td></tr>
+<tr><td><span class="tag red">Deploy</span></td><td>Neon database-এ ৩টি migration বাকি।</td><td><b>আপনার করণীয়</b> — ধাপ ০.২। (আমি live database বদলাইনি।)</td></tr>
+</table>
+
+<h3>জেনেশুনে যা রাখা আছে / সীমাবদ্ধতা (সৎভাবে)</h3>
+<ul>
+<li><b>Owner Portal-এর PIN ঐচ্ছিক</b> করার সিদ্ধান্ত আপনার, আমি বদলাইনি। Admin-এর নিরাপত্তা কড়া আছে: পাসওয়ার্ড-হ্যাশ, লগইনে ব্যর্থতা-সীমা, প্রতিটি কাজে অনুমতি যাচাই, সব পাতা ও API সুরক্ষিত।</li>
+<li><b>লগইন-সীমার পার্শ্বপ্রতিক্রিয়া:</b> কেউ আপনার Admin email জেনে ইচ্ছে করে ৫ বার ভুল password দিলে আপনি ১৫ মিনিট ঢুকতে পারবেন না (এতে data চুরি হয় না, শুধু সাময়িকভাবে ঢোকা আটকায়)। নিরাপত্তার বিনিময়ে এটা গ্রহণযোগ্য; দরকার হলে পরে IP-ভিত্তিক সীমা যোগ করা যায়।</li>
+<li>কোনো email/SMS সেবা যুক্ত নেই (আগের সিদ্ধান্ত) — notification শুধু অ্যাপের ভেতর ও push-এ যায়।</li>
+<li>ভুল ঠিকানার পাতা (যেমন <code>/projects/ভুল</code>) HTTP 200 দিয়ে “পাওয়া যায়নি” পাতা দেখায় (noindex সহ) — Google-এ সমস্যা নয়, শুধু প্রযুক্তিগত খুঁটিনাটি।</li>
+<li>অনেক পাতায় ফোন ও ডেস্কটপ দুই সংস্করণের heading লুকানো থাকে, তাই কোড-এ একাধিক H1 দেখায় — দর্শকের চোখে কিছু বদলায় না।</li>
+<li>আসল টাকা-পয়সার হিসাব (Finance) আগের audit-এ যাচাই হয়েছে; এই audit-এ আসল লেনদেনের data দিয়ে হাতে-কলমে নতুন করে মেলানো হয়নি, কারণ local-এ শুধু demo data আছে। আসল data ঢুকানোর পর প্রথম ২–৩টি project/sale নিজে হিসাব করে মিলিয়ে দেখুন।</li>
+</ul>
+
+<p class="foot">Shopno Bilash Properties — Go-Live গাইড · এই ফাইল project-এর <code>docs</code> ফোল্ডারে আছে (<code>go-live-guide.html</code> ও PDF)। কোনো ধাপে আটকে গেলে স্ক্রিনের ছবি তুলে Claude-কে দেখান।</p>
+
+</body>
+</html>

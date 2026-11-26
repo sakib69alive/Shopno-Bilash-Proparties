@@ -24,13 +24,14 @@ export async function GET(request: NextRequest): Promise<Response> {
     const longest = Math.max(width ?? 0, height ?? 0);
     if (!longest) return new Response(null, { status: 404 });
 
-    const edge = size === "detail" ? 2560 : 1120;
+    const mono = request.nextUrl.searchParams.get("look") === "mono";
+    const edge = size === "detail" ? 2560 : 1600;
     // Render the paths at the target resolution before sending a bitmap to the phone.
     const density = Math.min(1200, Math.max(1, Math.ceil(72 * edge / longest)));
-    const preview = await sharp(input, { ...options, density })
-      .resize({ width: edge, height: edge, fit: "inside" })
-      .webp({ lossless: true })
-      .toBuffer();
+    let pipeline = sharp(input, { ...options, density }).resize({ width: edge, height: edge, fit: "inside" });
+    // White-on-transparent drawn here, at full resolution — a CSS invert on a small bitmap made the edges look rough.
+    if (mono) pipeline = pipeline.grayscale().negate({ alpha: false });
+    const preview = await pipeline.webp({ lossless: true }).toBuffer();
 
     return new Response(new Uint8Array(preview), {
       headers: {

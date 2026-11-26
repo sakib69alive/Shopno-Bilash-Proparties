@@ -7,7 +7,6 @@ import { PropertiesEnquiryCTA } from "@/components/properties/PropertiesEnquiryC
 
 import { PropertiesFeaturedClassic } from "@/components/properties/PropertiesFeaturedClassic";
 import { PropertiesHero, PropertiesViewing } from "@/components/properties/PropertiesHero";
-import { PropertiesHeroClassic } from "@/components/properties/PropertiesHeroClassic";
 import { PropertyResults } from "@/components/properties/PropertyResults";
 import { PropertyTypesBreakdown } from "@/components/properties/PropertyTypesBreakdown";
 import { getPropertyTypes, getProjectsWithListings } from "@/lib/properties";
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/properties" },
 };
 
-/** Reads the Website CMS's Properties data (`getPropertyListingsAsync`), not the static files directly — see `lib/properties.ts`. Phone keeps the original hero/featured; desktop (lg+) gets the premium ones. */
+/** Reads the Website CMS's Properties data via `getPropertyListingsAsync`. */
 export default async function PropertiesPage() {
   const listings = await getPropertyListingsAsync();
   const availableCount = listings.filter((l) => l.status === "available").length;
@@ -32,11 +31,10 @@ export default async function PropertiesPage() {
 
   return (
     <>
-      <div className="lg:hidden"><PropertiesHeroClassic {...heroStats} /></div>
-      <DesktopOnly><PropertiesHero {...heroStats} /></DesktopOnly>
+      <PropertiesHero {...heroStats} />
 
       {listings.length === 0 ? (
-        <div id="property-collection" tabIndex={-1}><PropertiesEmptyState /></div>
+        <div id="property-collection" tabIndex={-1} className="scroll-mt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))] lg:scroll-mt-16"><PropertiesEmptyState /></div>
       ) : (
         <>
           <div className="lg:hidden"><PropertiesFeaturedClassic listings={listings} /></div>

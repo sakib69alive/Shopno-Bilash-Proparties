@@ -272,6 +272,7 @@ export function RoomStage({
             <BlueprintImage
               src={src}
               preferOriginal={preferOriginal}
+              mono={tone === "monochrome"}
               alt={alt}
               loading="lazy"
               vectorKey={zoom > 1 ? selectedIds.join(",") : undefined}
@@ -459,7 +460,7 @@ export function RoomPicker({ plan: fullPlan, selectedIds, onSelect, className, o
           {plan.rooms.map((room) => (
             <button key={room.id} type="button" aria-pressed={selectedIds.includes(room.id)}
               onClick={() => onSelect(toggleRoom(selectedIds, room.id))}
-              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border-strong bg-[#fffdf8] px-3 py-2 text-left text-sm font-medium hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white">
+              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-left text-sm font-medium hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-foreground">
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />{room.label}
             </button>
           ))}

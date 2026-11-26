@@ -9,7 +9,7 @@ import { getPropertyListingsAsync } from "@/lib/propertiesAsync";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: { url: "/", images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Shopno Bilash Properties" }], },
 };
 
 export default async function Home() {

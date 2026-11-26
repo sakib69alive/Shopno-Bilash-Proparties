@@ -47,11 +47,21 @@ export function CustomGoalInstallmentForm({ allocationId, members, budget, defau
     (!filter || [member.name, ...member.flats.map((item) => item.label)].some((label) => label.toLowerCase().includes(filter.trim().toLowerCase()))),
   );
 
-  function addMembers(list: InstallmentMember[]) {
+  /** "1A" → "A": a flat's position on its floor, so "every A flat" (one type of flat across all floors) can be added in one tap. */
+  const positionOf = (label: string) => /^s*d+s*([A-Za-z]+)s*$/.exec(label)?.[1]?.toUpperCase() ?? null;
+  const positions = [...new Set(flats.map((item) => positionOf(item.label)).filter((p): p is string => !!p))].sort();
+
+  /** Adds every owner who has a flat in the chosen group, charged for just those flats — so a type of flat can have its own schedule. */
+  function addFlatGroup(match: (label: string) => boolean) {
+    const ids = new Set(flats.filter((item) => match(item.label)).map((item) => item.id));
+    addMembers(available.filter((member) => member.flats.some((item) => ids.has(item.id))), ids);
+  }
+
+  function addMembers(list: InstallmentMember[], onlyFlats?: Set<string>) {
     setSelection((current) => {
       const next = [...current];
       for (const member of list) {
-        const ids = flat ? [flat] : member.flats.map((item) => item.id);
+        const ids = onlyFlats ? member.flats.filter((item) => onlyFlats.has(item.id)).map((item) => item.id) : flat ? [flat] : member.flats.map((item) => item.id);
         const index = next.findIndex((item) => item.contributionId === member.id);
         if (index === -1) {
           next.push({ contributionId: member.id, flatIds: ids, amount: suggestedInstallmentAmount(member, ids) });
@@ -141,6 +151,16 @@ export function CustomGoalInstallmentForm({ allocationId, members, budget, defau
             <Input label="Find a member or flat" type="search" value={filter} onChange={(event) => setFilter(event.target.value)} />
             <Select label="Filter by flat" value={flat} options={[{ value: "", label: "All flats" }, ...flats.map((item) => ({ value: item.id, label: item.label }))]} onChange={(event) => setFlat(event.target.value)} />
           </div>
+          {positions.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-fg-muted text-xs"><AdminText>{"Add by flat type:"}</AdminText></span>
+              {positions.map((p) => (
+                <Button key={p} type="button" size="sm" variant="outline" onClick={() => addFlatGroup((label) => positionOf(label) === p)}>
+                  <AdminText>{"Every "}</AdminText>{p}<AdminText>{" flat"}</AdminText>
+                </Button>
+              ))}
+            </div>
+          )}
           {!!filtered.length && <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => addMembers(filtered)}><AdminText>{"Add "}</AdminText>{flat ? "members for this flat" : "matching members"} ({filtered.length})</Button>}
           <ul aria-label="Eligible members" className="border-border divide-border max-h-56 divide-y overflow-y-auto rounded-md border">
             {filtered.map((member) => (

@@ -13,9 +13,11 @@ export function HomeHeroM({ companyName }: { companyName: string }) {
       className="relative isolate flex min-h-[max(29rem,calc(100svh-5.5rem-env(safe-area-inset-bottom)))] flex-col justify-end overflow-hidden bg-[#162b22] text-[#faf6ec]"
     >
       <picture className="absolute inset-0 -z-20">
+        {/* Portrait photo (1024×1536) made for phones: the old wide landscape was cropped to a narrow slice and scaled up, which is what looked soft. */}
+        <source media="(max-width: 767px)" srcSet="/home/courtyard-mobile.webp" />
         <source media="(max-width: 1023px) and (min-resolution: 2dppx)" srcSet="/home/courtyard-wide.webp" />
         <source media="(max-width: 1023px)" srcSet="/home/courtyard.webp" />
-        <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" fetchPriority="high" className="size-full object-cover object-[60%_center]" />
+        <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" fetchPriority="high" className="size-full object-cover object-center" />
       </picture>
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(11,24,17,.92),rgba(11,24,17,.67)_30%,transparent_65%,rgba(11,24,17,.48))]" />
       <div className="px-[max(1.5rem,var(--gutter))] pt-36 pb-8 sm:px-10 sm:pb-12">

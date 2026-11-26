@@ -1,27 +1,13 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { STAFF_ROLES, getPortalHomePath } from "@/config/roles";
-import { ArchitecturalMotif } from "@/components/ui/ArchitecturalMotif";
 import { Logo } from "@/components/navigation/Logo";
 import { AuthTabs } from "@/components/auth/AuthTabs";
 import { LoginM } from "@/components/mobile/LoginM";
 import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 
-const NAV_WORDS = ["Projects", "Properties", "Customers", "Finance"];
-
-/**
- * Shared entry point for staff and portal roles alike (ARCHITECTURE.md
- * §1/§3) — one login, the post-auth redirect (in `lib/auth/actions.ts`)
- * decides `/admin` vs `/portal/*` by role. Already-signed-in visitors are
- * bounced straight to their own area rather than seeing the form again.
- *
- * Split-screen layout: a dark editorial panel (reusing the Footer's own
- * skyline motif and "dark statement band" language, `bg-fg` — safe here
- * because the app pins `data-theme="light"` site-wide, so `bg-fg` never
- * flips light) paired with a plain sign-in panel. Collapses to the form
- * alone below `lg`.
- */
 const LINK_PROBLEMS: Record<string, string> = {
   invalid: "This link isn't working any more. Please ask Shopno Bilash Properties to send you a new one.",
   inactive: "Your access is currently switched off. Please contact Shopno Bilash Properties.",
@@ -39,49 +25,55 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const settings = await companySettingsRepository.findById(COMPANY_SETTINGS_ID);
 
   return (
-    <main className="flex min-h-screen">
+    <main className="flex min-h-svh flex-col">
       {linkProblem && (
-        <div role="alert" className="bg-error-soft text-error text-body-sm fixed inset-x-0 top-0 z-50 px-4 py-3 text-center font-medium shadow-sm">
+        <div role="alert" className="bg-error-soft text-error text-body-sm px-4 py-3 text-center font-medium">
           {linkProblem}
         </div>
       )}
+
       <LoginM
         logo={<Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} className="h-16 sm:h-16" />}
       />
-      <div className="bg-fg relative hidden overflow-hidden lg:flex lg:w-1/2 lg:flex-col lg:justify-between lg:p-12 xl:p-16">
-        <ArchitecturalMotif
-          fit="cover"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] w-full text-white/10"
-        />
-        <div className="relative">
-          <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} tone="inverted" />
-        </div>
-        <div className="relative flex flex-col gap-6">
-          <p className="text-label uppercase tracking-wide text-white/55">Platform Access</p>
-          <h1 className="text-display-l text-balance text-white">Every project deserves this much care.</h1>
-          <p className="text-body max-w-md text-white/70">
-            Projects, units, customers, sales and finance — one considered command center, built with the same
-            restraint as the platform itself.
-          </p>
-        </div>
-        <div className="text-label relative flex flex-wrap items-center gap-6 uppercase tracking-wide text-white/45">
-          {NAV_WORDS.map((word) => (
-            <span key={word}>{word}</span>
-          ))}
-        </div>
-      </div>
 
-      <div className="hidden flex-1 items-center justify-center p-6 sm:p-10 lg:flex">
-        <div className="w-full max-w-sm">
-          <p className="text-label text-fg-subtle mb-2 uppercase tracking-wide">Welcome back</p>
-          <h2 className="text-h2 mb-1">Sign in</h2>
-          <p className="text-body-sm text-fg-muted mb-6">Property owners and staff, in one place.</p>
+      <div className="hidden flex-1 grid-cols-[1.04fr_1fr] gap-8 bg-[#f3eddf] p-5 lg:grid xl:gap-12 xl:p-6">
+        <div className="relative isolate flex min-h-[36rem] flex-col justify-between gap-16 overflow-hidden rounded-[1.75rem] bg-[#1b342b] bg-[url('/gallery/architectural-detail.webp')] bg-cover p-10 text-[#fff9e9] [background-position:55%_center] xl:p-14">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-[#142c23] via-[#182d23]/65 via-45% to-[#192b20]/15" />
+          <div className="self-start rounded-2xl bg-[#f8f1df] px-4 py-2">
+            <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} className="h-14 sm:h-14" />
+          </div>
+          <div className="max-w-[31rem]">
+            <div aria-hidden className="mb-5 h-px w-12 bg-[#dac295]" />
+            <p className="font-serif-display text-[clamp(3.25rem,5vw,5.25rem)] leading-[0.98] tracking-tight">
+              Your property.<br />
+              <em className="text-[#ead5aa]">Your portal.</em>
+            </p>
+            <p className="mt-5 max-w-[29rem] text-base leading-relaxed text-[#fff9e9]/90">
+              View your residence, payments and construction updates in one place.
+            </p>
+          </div>
+        </div>
 
-          <AuthTabs />
+        <div className="flex items-center justify-center px-4 py-8 xl:pr-10">
+          <div className="w-full max-w-[30rem]">
+            <div className="rounded-[1.75rem] border border-[#ded4bd] bg-[#fffcf5] p-8 shadow-[0_22px_56px_-36px_rgba(62,45,24,0.35)] xl:p-10">
+              <p className="text-accent mb-3 text-xs font-semibold tracking-[0.17em] uppercase">Shopno Bilash Portal</p>
+              <h1 className="font-serif-display text-accent text-[3.5rem] leading-none tracking-tight">Sign in</h1>
+              <p className="text-fg-muted mt-3 mb-7 text-base leading-relaxed">Use your registered phone number or staff email.</p>
 
-          <div className="border-border text-caption text-fg-subtle mt-8 flex items-center gap-2 border-t pt-6">
-            <Lock aria-hidden className="size-3.5 shrink-0" />
-            Private access — staff and authorized portal users only.
+              <AuthTabs />
+
+              <div className="text-fg-muted mt-7 flex items-center gap-2.5 border-t border-[#e9e0ca] pt-5 text-sm leading-snug">
+                <Lock aria-hidden className="text-accent size-4 shrink-0" />
+                Private access for authorized portal users.
+              </div>
+            </div>
+
+            <div className="mt-5 text-center">
+              <Link href="/" className="text-accent text-sm font-medium underline decoration-[#b6ab90] underline-offset-4 hover:decoration-current">
+                Back to website
+              </Link>
+            </div>
           </div>
         </div>
       </div>

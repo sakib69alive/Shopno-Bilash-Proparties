@@ -98,3 +98,9 @@ export function useRegisterBarOverlay() {
   const register = useContext(RegisterBarOverlayContext);
   useEffect(() => register?.(), [register]);
 }
+
+/** Drop-in for server-rendered pages: registers a full-bleed hero (see `useRegisterBarOverlay`) and renders nothing. */
+export function BarOverlay() {
+  useRegisterBarOverlay();
+  return null;
+}

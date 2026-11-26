@@ -18,6 +18,8 @@ import type { CompanySettings } from "@/types/settings";
 // logo doesn't need this: it carries its own contrast already, and the CTA
 // pill has its own solid fill regardless of tone).
 const SAMPLE_X_FROM_RIGHT = 100;
+// Same idea for the logo, measured from the left edge (roughly its centre).
+const SAMPLE_X_LOGO = 130;
 
 // Hysteresis around the compact/large switch, rather than one single
 // threshold — Lenis (the site's smooth-scroll) settles in sub-pixel steps
@@ -78,6 +80,10 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
   // occluding whatever dark section happens to be at the same scroll
   // position, so this case overrides the sampled value directly instead.
   const tone = mobileOpen ? "default" : sampledTone;
+  // The logo sits at the far left, nav at the far right — over a split hero
+  // (cream text side + dark photo side) they need different tones.
+  const [sampledLogoTone, setSampledLogoTone] = useState<"default" | "inverted">("default");
+  const logoTone = mobileOpen ? "default" : sampledLogoTone;
   const mobileNavId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -102,15 +108,15 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       const x = Math.max(0, window.innerWidth - SAMPLE_X_FROM_RIGHT);
       const y = header.getBoundingClientRect().height / 2;
 
-      let dark = false;
-      for (const el of document.querySelectorAll<HTMLElement>('[data-header-tone="dark"]')) {
-        const r = el.getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-          dark = true;
-          break;
+      const isDarkAt = (px: number) => {
+        for (const el of document.querySelectorAll<HTMLElement>('[data-header-tone="dark"]')) {
+          const r = el.getBoundingClientRect();
+          if (px >= r.left && px <= r.right && y >= r.top && y <= r.bottom) return true;
         }
-      }
-      setSampledTone(dark ? "inverted" : "default");
+        return false;
+      };
+      setSampledTone(isDarkAt(x) ? "inverted" : "default");
+      setSampledLogoTone(isDarkAt(SAMPLE_X_LOGO) ? "inverted" : "default");
 
       const scrollY = window.scrollY;
       const progress = Math.min(1, Math.max(0, scrollY / COMPACT_ENTER));
@@ -199,7 +205,7 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
               src={settings?.logo}
               mode={settings?.logoMode}
               displayName={settings?.displayName}
-              tone={tone}
+              tone={logoTone}
               className="sm:h-[var(--brand-height,112px)] motion-safe:transition-[height,opacity] motion-safe:duration-150"
             />
             <div className="flex h-[52px] items-center gap-4 lg:mt-[calc((var(--brand-height,112px)-60px)/2.5+3px)] lg:gap-6">

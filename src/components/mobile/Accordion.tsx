@@ -35,7 +35,7 @@ export function Accordion({ items, defaultOpen = [], multiple = false, variant =
 
   return (
     <div className={cn(variant === "card" ? "flex flex-col gap-2.5" : "divide-border divide-y", className)}>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const isOpen = open.includes(item.id);
         const buttonId = `${baseId}-${item.id}-button`;
         const panelId = `${baseId}-${item.id}-panel`;
@@ -43,9 +43,20 @@ export function Accordion({ items, defaultOpen = [], multiple = false, variant =
           <div
             key={item.id}
             className={cn(
-              variant === "card" && "bg-surface-raised border-border rounded-[var(--m-radius-card)] border px-4",
+              variant === "card" &&
+                "bg-surface-raised border-border relative overflow-hidden rounded-[var(--m-radius-card)] border pr-3.5 pl-4 shadow-[0_1px_2px_rgba(28,27,25,0.04)] transition-[border-color,box-shadow] duration-300",
+              variant === "card" && isOpen && "border-premium/60 shadow-[0_10px_28px_-14px_rgba(31,61,51,0.35)]",
             )}
           >
+            {variant === "card" && (
+              <span
+                aria-hidden
+                className={cn(
+                  "from-premium to-accent absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b transition-opacity duration-300",
+                  isOpen ? "opacity-100" : "opacity-0",
+                )}
+              />
+            )}
             <h3>
               <button
                 id={buttonId}
@@ -53,16 +64,39 @@ export function Accordion({ items, defaultOpen = [], multiple = false, variant =
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left"
+                className={cn("flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left", variant === "card" && "min-h-[3.5rem]")}
               >
-                <span className="text-h4 min-w-0">{item.title}</span>
-                <ChevronDown
-                  aria-hidden
-                  className={cn(
-                    "text-fg-subtle size-5 shrink-0 transition-transform duration-200 ease-[var(--ease-standard)]",
-                    isOpen && "rotate-180",
-                  )}
-                />
+                {variant === "card" && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "font-serif-display w-6 shrink-0 text-lg tabular-nums transition-colors duration-300",
+                      isOpen ? "text-premium" : "text-fg-subtle/70",
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                )}
+                <span className="text-h4 min-w-0 flex-1">{item.title}</span>
+                {variant === "card" ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex size-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-300",
+                      isOpen ? "border-accent bg-accent text-accent-foreground" : "border-border text-fg-subtle",
+                    )}
+                  >
+                    <ChevronDown className={cn("size-4 transition-transform duration-300 ease-[var(--ease-standard)]", isOpen && "rotate-180")} />
+                  </span>
+                ) : (
+                  <ChevronDown
+                    aria-hidden
+                    className={cn(
+                      "text-fg-subtle size-5 shrink-0 transition-transform duration-200 ease-[var(--ease-standard)]",
+                      isOpen && "rotate-180",
+                    )}
+                  />
+                )}
               </button>
             </h3>
             <div
@@ -76,7 +110,7 @@ export function Accordion({ items, defaultOpen = [], multiple = false, variant =
               )}
             >
               <div className="overflow-hidden">
-                <div className="pb-4">{item.content}</div>
+                <div className={cn("pb-4", variant === "card" && "border-border/70 ml-9 border-t pt-3")}>{item.content}</div>
               </div>
             </div>
           </div>

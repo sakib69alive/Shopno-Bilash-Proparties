@@ -18,6 +18,8 @@ export interface User extends AuditFields {
   lastLoginAt?: string;
   /** The last time this person had the app open (refreshed at most every couple of minutes) — what the Clients page shows as "last seen". */
   lastSeenAt?: string;
+  /** Never stored: set by `getCurrentUser` while a staff member is looking at the client app as this client (read-only). */
+  viewAs?: true;
   /**
    * Personal no-login link for Customer/Shareholder/Landowner accounts. This
    * is NOT the secret by itself — the link a client receives is

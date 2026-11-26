@@ -3,6 +3,7 @@
 import { usePageHeaderVariant } from "@/components/navigation/HeaderVariantContext";
 import { Media } from "@/components/ui/Media";
 import type { FounderProfile } from "@/types/founderProfile";
+import styles from "./FounderHero.module.css";
 
 export interface FounderHeroProps {
   profile: FounderProfile;
@@ -11,10 +12,10 @@ export interface FounderHeroProps {
 export function FounderHero({ profile }: FounderHeroProps) {
   usePageHeaderVariant("overlay");
   return (
-    <section className="bg-bg relative overflow-hidden lg:flex lg:min-h-[max(38rem,100svh)] lg:flex-row-reverse">
+    <section data-overlay-hero className="bg-bg relative overflow-hidden lg:flex lg:min-h-[max(38rem,100svh)] lg:flex-row-reverse">
 
-      <div aria-hidden data-header-tone="dark" className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 bg-[linear-gradient(to_bottom,rgba(0,0,0,.55),rgba(0,0,0,.27)_38%,rgba(0,0,0,.065)_74%,transparent)] lg:h-36" />
-      <div className="relative h-[62svh] w-full overflow-hidden lg:h-auto lg:w-[54%] lg:[mask-image:linear-gradient(to_right,transparent,rgba(0,0,0,.08)_2%,rgba(0,0,0,.84)_13%,black_20%)]">
+      <div aria-hidden data-header-tone="dark" className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 lg:left-auto lg:w-[54%] bg-[linear-gradient(to_bottom,rgba(0,0,0,.55),rgba(0,0,0,.27)_38%,rgba(0,0,0,.065)_74%,transparent)] lg:h-36" />
+      <div className={`${styles.portrait} relative h-[62svh] w-full overflow-hidden lg:h-auto lg:w-[54%]`}>
         <div className="absolute inset-0 bg-[#a29b9e]">
           {profile.photo ? (
             <Media

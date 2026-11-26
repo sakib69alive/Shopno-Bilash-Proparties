@@ -8,6 +8,7 @@ import type { Statistic } from "@/content/home";
 import { services } from "@/content/services";
 import type { CompanyMilestone } from "@/types/companyMilestone";
 import { Accordion } from "./Accordion";
+import { BarOverlay } from "./MobileChrome";
 import { SectionHeading } from "./SectionHeading";
 import { StepRail } from "./StepRail";
 
@@ -38,7 +39,8 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
   return (
     <div className="flex flex-col gap-10 pb-8 lg:hidden">
       {/* ---------- Opening ---------- */}
-      <section className="relative isolate flex min-h-[calc(100dvh-var(--m-topbar-h)-env(safe-area-inset-top))] flex-col justify-end bg-accent px-[var(--gutter)] pt-[max(4rem,38svh)] pb-24 text-[#faf6e9]">
+      <BarOverlay />
+      <section data-bar-hero className="relative isolate flex min-h-dvh flex-col justify-end bg-accent px-[var(--gutter)] pt-[max(4rem,38svh)] pb-24 text-[#faf6e9]">
         <BrandBackdrop />
         <p className="hero-in text-label text-[#ead8b8] uppercase" style={{ animationDelay: "0ms" }}>
           {intro.eyebrow}

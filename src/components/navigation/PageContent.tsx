@@ -24,7 +24,11 @@ export function PageContent({ children }: { children: ReactNode }) {
       className={cn(
         "flex-1 lg:pt-0",
         !barOverlay && "pt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))]",
-        variant === "solid" && "lg:pt-16",
+        // The variant is only known after hydration, so the server HTML always starts
+        // as "solid" — that briefly pushed full-bleed heroes down 64px, then snapped
+        // back. A hero marked `data-overlay-hero` cancels the padding in pure CSS, so
+        // it is right from the very first paint.
+        variant === "solid" && "lg:pt-16 lg:has-[[data-overlay-hero]]:pt-0!",
       )}
     >
       <PageTransition>{children}</PageTransition>

@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Building2, ChevronDown, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Building2, ChevronDown, MapPin } from "lucide-react";
 import { Media } from "@/components/ui/Media";
 import { MediaBadges } from "@/components/media/MediaBadges";
 import { Reveal } from "@/components/ui/Reveal";
 import { PROJECT_STATUS_LABEL, PROJECT_STATUS_TONE, type Project, type ProjectStatus } from "@/content/projects";
 import type { Unit } from "@/content/units";
 import { getProjectAvailability } from "@/lib/projectAvailability";
+import { animateScrollTo } from "@/lib/smoothScroll";
 import { cn } from "@/lib/utils";
 import { EmptyCard } from "./EmptyCard";
 
@@ -82,7 +84,7 @@ function ShowcaseCard({ project, units, priority }: { project: Project; units: U
 }
 
 /**
- * Phone Projects page: a serif title with a real count line, status and
+ * Phone Projects page: an image-led introduction, status and
  * city filters as pill rails (only values that exist in the data), then one
  * tall photo card per development. Everything shown — status, location,
  * units available, floors, completion year — comes from the project record;
@@ -106,18 +108,41 @@ export function ProjectsM({ projects, units }: { projects: Project[]; units: Uni
 
   return (
     <div className="pb-6 lg:hidden">
-      <div className="px-[var(--gutter)] pt-6">
-        <p className="text-label text-fg-subtle uppercase">Our projects</p>
-        <h1 className="font-serif-display mt-2 text-[2.5rem] leading-[1.05] text-balance">
-          Every development starts with land.
-        </h1>
-        {projects.length > 0 && (
-          <p className="text-fg-muted mt-3 flex items-center gap-2 text-sm">
-            <Building2 aria-hidden className="text-fg-subtle size-4" />
-            {countLine}
-          </p>
-        )}
-      </div>
+      <header className="mx-[var(--gutter)] mt-4 overflow-hidden rounded-2xl bg-[#1e382f] text-[#fffaf1]">
+        <div className="relative aspect-[16/10] max-h-80">
+          <Image
+            src="/projects/studio.webp"
+            alt="Architectural scale model of homes arranged around a shared garden"
+            fill
+            sizes="(max-width: 1023px) 100vw, 1px"
+            className="object-cover object-right"
+          />
+        </div>
+        <div className="px-6 py-7 sm:px-9">
+          <h1 className="font-serif-display text-[clamp(3rem,11vw,4.5rem)] leading-none tracking-tight">
+            Our projects
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#e7e1d4]">Explore our work across Bangladesh.</p>
+          {projects.length > 0 && (
+            <>
+              <p className="mt-4 flex items-center gap-2 text-sm text-[#e7e1d4]">
+                <Building2 aria-hidden className="size-4 shrink-0 text-[#e6cca0]" />
+                {countLine}
+              </p>
+              <a
+                href="#mobile-developments"
+                onClick={(event) => {
+                  const target = document.getElementById("mobile-developments");
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && target && animateScrollTo(target)) event.preventDefault();
+                }}
+                className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#faf4e7] px-5 text-sm font-semibold text-[#1e382f] active:bg-[#e9dfcb]"
+              >
+                Browse projects <ArrowDown aria-hidden size={16} />
+              </a>
+            </>
+          )}
+        </div>
+      </header>
 
       {projects.length === 0 ? (
         <div className="px-[var(--gutter)] pt-8">
@@ -129,7 +154,12 @@ export function ProjectsM({ projects, units }: { projects: Project[]; units: Uni
           />
         </div>
       ) : (
-        <>
+        <section
+          id="mobile-developments"
+          tabIndex={-1}
+          aria-label="Project collection"
+          className="scroll-mt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))]"
+        >
           {(statuses.length > 1 || cities.length > 1) && (
             <div className="mt-5">
               {statuses.length > 1 && (
@@ -212,7 +242,7 @@ export function ProjectsM({ projects, units }: { projects: Project[]; units: Uni
               ))
             )}
           </div>
-        </>
+        </section>
       )}
     </div>
   );

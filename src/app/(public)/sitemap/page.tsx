@@ -29,7 +29,6 @@ function buildGroups(projects: Project[]): LinkGroup[] {
         { label: "Projects", href: "/projects" },
         { label: "Properties", href: "/properties" },
         { label: "Services", href: "/services" },
-        { label: "Construction", href: "/construction" },
         { label: "Landowners & JV", href: "/landowners" },
         { label: "Investment", href: "/landowners#investment" },
         { label: "Gallery", href: "/gallery" },

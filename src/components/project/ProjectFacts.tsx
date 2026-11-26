@@ -43,7 +43,7 @@ export function ProjectFacts({ project }: { project: Project }) {
       <Container className="lg:max-w-[110rem] lg:px-[clamp(2rem,4vw,5rem)]!">
         <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border">
           {facts.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 bg-[#fffdf7] px-5 py-4 xl:px-7">
+            <div key={label} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 bg-[#fbf6e8] px-5 py-4 xl:px-7">
               <span className="row-span-2 grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
                 <Icon aria-hidden size={17} strokeWidth={1.65} />
               </span>

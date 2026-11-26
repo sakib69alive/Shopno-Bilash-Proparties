@@ -85,7 +85,7 @@ export function PropertyResults({ listings }: { listings: PropertyListing[] }) {
 
   return (
     <>
-      <Section id="property-collection" tabIndex={-1} spacing="sm" className="scroll-mt-16 lg:py-8!">
+      <Section id="property-collection" tabIndex={-1} spacing="sm" className="scroll-mt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))] lg:scroll-mt-16 lg:py-8!">
         <Container>
           <h2 className="mb-5 hidden font-serif-display text-5xl tracking-tight text-accent lg:block">Explore properties</h2>
           <PropertyFilters listings={listings} resultCount={sorted.length} />

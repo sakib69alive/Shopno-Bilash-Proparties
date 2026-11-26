@@ -8,6 +8,17 @@
  * Returns null when the text is not an SVG at all.
  */
 export function sanitizeSvg(input: string): string | null {
+  // One pass can leave a fresh dangerous tag behind (`<scr<script></script>ipt>` collapses into `<script>`), so repeat until nothing changes.
+  let current = sanitizeSvgOnce(input);
+  for (let i = 0; i < 8 && current !== null; i++) {
+    const again = sanitizeSvgOnce(current);
+    if (again === current) return current;
+    current = again;
+  }
+  return null; // would not settle — refuse rather than risk it
+}
+
+function sanitizeSvgOnce(input: string): string | null {
   let svg = input.replace(/^﻿/, "").trim();
 
   // XML prolog / comments / DOCTYPE & ENTITY declarations (XXE and "billion laughs" tricks).

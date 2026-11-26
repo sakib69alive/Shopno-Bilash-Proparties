@@ -58,7 +58,7 @@ export function ContactM({ context, projects }: { context: EnquiryContext; proje
 
     setStatus("loading");
     try {
-      await submitEnquiry();
+      await submitEnquiry(form);
       setStatus("success");
     } catch {
       setStatus("error");

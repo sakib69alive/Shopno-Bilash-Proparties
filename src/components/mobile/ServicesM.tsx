@@ -16,7 +16,7 @@ import { StepRail } from "./StepRail";
  */
 export function ServicesM() {
   return (
-    <div className="flex flex-col gap-12 bg-[#f8f5ed] pt-4 pb-8 lg:hidden">
+    <div className="flex flex-col gap-12 bg-bg pt-4 pb-8 lg:hidden">
       {/* ---------- The six services ---------- */}
       <section className="flex flex-col gap-4">
         <SectionHeading title="Six ways to work with us" description="Tap one to see what it covers" />

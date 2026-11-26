@@ -71,7 +71,7 @@ export function Gallery({ images, label = "Gallery", background = "transparent",
                     sizes={`(min-width: 1024px) ${desktopSize}, 50vw`}
                     className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[var(--ease-standard)] motion-safe:group-hover:scale-105"
                   />
-                  {projectLayout && <span aria-hidden className="absolute right-4 bottom-4 hidden size-10 place-items-center rounded-full bg-[#fffdf7] text-accent shadow-sm group-hover:bg-accent group-hover:text-white lg:grid"><Maximize2 size={16} /></span>}
+                  {projectLayout && <span aria-hidden className="absolute right-4 bottom-4 hidden size-10 place-items-center rounded-full bg-[#fbf6e8] text-accent shadow-sm group-hover:bg-accent group-hover:text-white lg:grid"><Maximize2 size={16} /></span>}
                 </button>
               </Reveal>
             );

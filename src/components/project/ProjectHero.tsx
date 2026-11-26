@@ -19,7 +19,7 @@ export function ProjectHero({ project }: { project: Project }) {
   useRegisterBarOverlay();
 
   return (
-    <section data-bar-hero data-header-tone="dark" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+    <section data-overlay-hero data-bar-hero data-header-tone="dark" className="relative flex min-h-[100svh] flex-col overflow-hidden">
       <Media
         ratio="auto"
         src={project.coverImage.src}

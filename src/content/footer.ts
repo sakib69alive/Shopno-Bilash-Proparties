@@ -34,7 +34,6 @@ export const footerGroups: FooterGroup[] = [
       { label: "Projects", href: "/projects" },
       { label: "Properties", href: "/properties" },
       { label: "Services", href: "/services" },
-      { label: "Construction", href: "/construction" },
       { label: "Gallery", href: "/gallery" },
       { label: "News", href: "/news" },
     ],

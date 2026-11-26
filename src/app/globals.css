@@ -10,7 +10,7 @@
 
 :root {
   /* ---- Color primitives (light theme) ---- */
-  --color-bg: #faf8f4; /* primary background — warm ivory */
+  --color-bg: #faf8f4; /* primary background — warm ivory (Admin and client app; the public website has its own cream, see .public-site) */
   --color-surface: #f1eee6; /* secondary background — light stone */
   --color-surface-raised: #ffffff; /* cards/panels sitting above surface */
   --color-fg: #1c1b19; /* primary text — deep charcoal */
@@ -85,12 +85,29 @@
     --gutter: 40px;
   }
 
-  .public-site {
-    --color-bg: #faf7f0;
-    --color-surface: #f6f2ea;
-    background-color: var(--color-bg);
+}
+
+/* The public website only: warmer cream. Admin and the client app keep the original :root colours above. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .public-site {
+    --color-bg: #f5eedd;
+    --color-surface: #ece3cf;
+    --color-surface-raised: #fbf6e8; /* cards: lighter cream, never stark white */
   }
 }
+:root[data-theme="light"] .public-site {
+  --color-bg: #f5eedd;
+  --color-surface: #ece3cf;
+  --color-surface-raised: #fbf6e8;
+}
+.public-site {
+  background-color: var(--color-bg);
+}
+/* Page behind the public site (overscroll, gaps) matches its cream too. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) body:has(.public-site) { background-color: #f5eedd; }
+}
+:root[data-theme="light"] body:has(.public-site) { background-color: #f5eedd; }
 
 @media (min-width: 1024px) {
   :root {
@@ -741,4 +758,51 @@
   .room-tag-in {
     animation: room-tag-in 300ms 120ms var(--ease-standard) both;
   }
+}
+
+/* ---- Admin dark theme (black & white) ----
+   Switched from the admin header/menu; `AdminTheme` puts data-admin-theme="dark" on <html> only while
+   the admin is open, so the public site and owner portal never change. Neutral greys, no green/cream tint. */
+:root[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b0b0c;
+  --color-surface: #141416;
+  --color-surface-raised: #1a1a1d;
+  --color-fg: #f4f4f5;
+  --color-fg-muted: #a1a1a6;
+  --color-fg-subtle: #76767c;
+
+  --color-border: #26262a;
+  --color-border-strong: #38383d;
+
+  --color-accent: #f4f4f5;
+  --color-accent-strong: #ffffff;
+  --color-accent-soft: #232326;
+  --color-accent-foreground: #0b0b0c;
+
+  --color-premium: #d8d8dc;
+  --color-premium-soft: #1d1d20;
+
+  --color-success: #4e9d77;
+  --color-success-soft: #14231b;
+  --color-warning: #d6a13c;
+  --color-warning-soft: #261f10;
+  --color-error: #e0786a;
+  --color-error-soft: #2a1814;
+  --color-info: #6fa8cc;
+  --color-info-soft: #131f29;
+
+  --color-disabled-bg: #1f1f22;
+  --color-disabled-fg: #66666b;
+
+  --color-overlay: rgb(0 0 0 / 75%);
+  --shadow-color: 0 0 0;
+}
+
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="sheet-rise"] { animation: none !important; }
 }

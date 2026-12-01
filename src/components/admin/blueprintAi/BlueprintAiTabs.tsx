@@ -3,11 +3,12 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Two tabs at the top of the Blueprint AI area: the AI prompts + checker, and the control panel for every project's plans. */
-export function BlueprintAiTabs({ active }: { active: "prompts" | "control" | "distribution" }) {
+export function BlueprintAiTabs({ active }: { active: "prompts" | "control" | "distribution" | "designer" }) {
   const tabs = [
     { key: "prompts", label: "Prompts & checker", href: "/admin/settings/blueprint-ai" },
     { key: "control", label: "Control panel", href: "/admin/settings/blueprint-ai/control" },
     { key: "distribution", label: "Distribution", href: "/admin/settings/blueprint-ai/distribution" },
+    { key: "designer", label: "Floor plan designer", href: "/admin/settings/blueprint-ai/designer" },
   ] as const;
   return (
     <nav aria-label="Blueprint AI" className="bg-surface border-border inline-flex w-fit gap-1 rounded-full border p-1">

@@ -66,6 +66,7 @@ export function DemoDataPanel() {
               <li><AdminText>{"Staff accounts and their passwords"}</AdminText></li>
               <li><AdminText>{"Company settings (logo, contact, social)"}</AdminText></li>
               <li><AdminText>{"Website page wording and the founder profile"}</AdminText></li>
+              <li><AdminText>{"Company policy"}</AdminText></li>
               <li><AdminText>{"The audit log"}</AdminText></li>
             </ul>
           </div>
@@ -74,7 +75,7 @@ export function DemoDataPanel() {
           <input type="checkbox" checked={website} onChange={(e) => setWebsite(e.target.checked)} className="accent-accent mt-1 size-4" />
           <span>
             <span className="text-body-sm block font-medium"><AdminText>{"Also clear the public website content"}</AdminText></span>
-            <span className="text-caption text-fg-subtle block"><AdminText>{"Website projects and properties, news, gallery, team, our story and company policy. Untick to keep the site as it is."}</AdminText></span>
+            <span className="text-caption text-fg-subtle block"><AdminText>{"Website projects and properties, news, gallery, team and our story. Untick to keep the site as it is."}</AdminText></span>
           </span>
         </label>
         <p className="text-caption text-fg-subtle mt-3"><AdminText>{"Uploaded picture and document files are not deleted from storage; they simply stop being used."}</AdminText></p>

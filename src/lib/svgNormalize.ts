@@ -289,8 +289,42 @@ const ROTATION_NOTE: Record<number, string> = {
   180: "Turned upright (half a turn) — its lettering was upside down.",
 };
 
-/** The automatic fix. Safe to call on anything: a file it cannot understand comes back untouched. */
+const FILLABLE_TAG = /<(path|rect|circle|ellipse|polygon|polyline)\b[^>]*>/gi;
+const WHITE_FILL = /\sfill\s*=\s*(["'])\s*(?:#fff(?:fff)?|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\s*\1/i;
+const STROKE = /\sstroke\s*=\s*(["'])([^"']*)\1/i;
+
+/**
+ * Makes white-filled shapes see-through. A plan from a drawing program often paints furniture and fixtures with a WHITE fill so they
+ * hide the lines behind them. In the client app the plan is turned white-on-dark by inverting it, so that white fill becomes a solid
+ * black block and everything drawn inside the piece disappears (on every look: blue, grid and black & white). Only shapes that also
+ * have an outline are changed — a white shape with no outline is a deliberate "gap in the wall" patch and is left alone. Safe to repeat.
+ */
+export function makeWhiteFillsSeeThrough(svg: string): { svg: string; changed: number } {
+  let changed = 0;
+  const out = svg.replace(FILLABLE_TAG, (tag) => {
+    if (!WHITE_FILL.test(tag)) return tag;
+    const stroke = tag.match(STROKE);
+    // A white shape with NO outline is a patch painted over a wall to fake a doorway: on the dark sheet it would show as a black bar, so it is dropped (the wall simply runs on).
+    if (stroke && /^\s*none\s*$/i.test(stroke[2]) && /\/>$/.test(tag)) {
+      changed++;
+      return "";
+    }
+    if (!stroke || /^\s*none\s*$/i.test(stroke[2])) return tag;
+    changed++;
+    return tag.replace(WHITE_FILL, ' fill="none"');
+  });
+  return { svg: out, changed };
+}
+
+/** The automatic fix: white fills made see-through, then turned upright and trimmed. Safe to call on anything: a file it cannot understand comes back as it was. */
 export function normalizeBlueprintSvg(input: string): NormalizeResult {
+  const clear = makeWhiteFillsSeeThrough(input);
+  const result = normalizeGeometry(clear.svg);
+  const notes = clear.changed > 0 ? [`Made ${clear.changed} white-filled shapes see-through so they don't turn into solid black blocks on the plan sheet.`, ...result.notes] : result.notes;
+  return { ...result, notes };
+}
+
+function normalizeGeometry(input: string): NormalizeResult {
   const untouched: NormalizeResult = { svg: input, notes: [], rotated: 0 };
   if (/\bdata-bp-normalized\b/i.test(input)) return untouched;
   const parts = splitRoot(input);

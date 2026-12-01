@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, Download, ImageOff, Images, Loader2, Uploa
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
+import { AutoBackupPanel } from "./AutoBackupPanel";
 
 const CONFIRM_PHRASE = "RESTORE";
 
@@ -62,6 +63,8 @@ export function BackupPanel() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-10">
+      <AutoBackupPanel />
+
       <section className="flex flex-col gap-4">
         <div>
           <h2 className="text-h3"><AdminText>{"Download a Backup"}</AdminText></h2>

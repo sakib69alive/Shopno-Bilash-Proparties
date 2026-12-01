@@ -164,6 +164,12 @@ export async function saveFloorPlansAction(projectId: string, plansJson: string)
       if (!known && !plan.image.includes("/projects/") && !plan.image.startsWith("/uploads/demo/")) return { error: "A floor plan uses a drawing that was not uploaded here." };
     }
 
+    // The floor-plan editor doesn't know about the 3D slab; carry it over for plans whose drawing is unchanged.
+    for (const plan of parsed) {
+      const old = previous.find((p) => p.id === plan.id && p.image === plan.image);
+      if (old?.slab) plan.slab = old.slab;
+    }
+
     await projectRepository.update(projectId, { floorPlans: parsed, updatedBy: user.id, updatedAt: new Date().toISOString() });
     await recordAuditEvent({ actorUserId: user.id, action: "project.update", entityType: "Project", entityId: projectId });
 

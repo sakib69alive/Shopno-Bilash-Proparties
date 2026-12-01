@@ -9,6 +9,7 @@ import { BLUEPRINT_GRID_STYLE, BLUEPRINT_LIGHT_LINE_STYLE, BLUEPRINT_LIGHT_STYLE
 import { RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
 import { MONOCHROME_PLAN_FILTER, type PortalPlanLook } from "@/lib/portalPlanLook";
 import { doorsOf } from "@/lib/planRooms";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import { ZoomPan } from "@/components/plan/ZoomPan";
 import type { PlanHighlight } from "@/lib/unitPlan";
 
@@ -162,18 +163,14 @@ export function HomeBlueprint({ units, firstName, className, look = "cream" }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   if (units.length === 0) return null;

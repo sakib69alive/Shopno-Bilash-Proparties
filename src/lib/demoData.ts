@@ -7,8 +7,8 @@ import { prisma } from "@/lib/db";
  * Always removed: every business record (projects, buildings, floors, units, parking, owners, clients, shareholders, landowners,
  * sales, installments, payments, budgets, cost splits, expenses, construction, materials, documents, notifications, reminders…)
  * and the client-app sign-ins of the people removed with them.
- * Optionally removed: the public website's own content (website projects and properties, news, gallery, team, story, policy rules).
- * Always kept: staff accounts and their passwords, company settings, the website's page wording, the founder profile, the audit log.
+ * Optionally removed: the public website's own content (website projects and properties, news, gallery, team, story).
+ * Always kept: staff accounts and their passwords, company settings, the website's page wording, the founder profile, the company policy, the audit log.
  */
 
 const BUSINESS_MODELS = [
@@ -22,7 +22,8 @@ const BUSINESS_MODELS = [
   "cashAccount", "financialAdjustment",
 ] as const;
 
-const WEBSITE_MODELS = ["projectContent", "unitContent", "newsArticle", "galleryImage", "teamMember", "companyMilestone", "policyRule"] as const;
+const WEBSITE_MODELS = ["projectContent", "unitContent", "newsArticle", "galleryImage", "teamMember", "companyMilestone"] as const;
+// NOTE: "policyRule" is deliberately NOT here — the company's real policy is never demo data and must survive "Remove demo data".
 
 const PORTAL_ROLES = ["customer", "shareholder", "landowner"];
 

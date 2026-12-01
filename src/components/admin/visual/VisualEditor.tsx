@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ExternalLink, ImagePlus, Monitor, Redo2, RotateCcw, Smartphone, Undo2 } from "lucide-react";
+import { ExternalLink, EyeOff, Hand, ImagePlus, Link2, Monitor, MousePointerClick, Redo2, RotateCcw, Smartphone, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { saveSiteEdits, uploadSiteImage } from "@/features/siteEdits/actions";
 import { getBlueprintPanel, type BlueprintPanelData } from "@/features/siteEdits/blueprintPanel";
 import { startViewAs, stopViewAs } from "@/features/siteEdits/viewAsActions";
 import { saveBlueprintSlot, saveBlueprintVisibility } from "@/features/blueprintControl/actions";
 import { THEME_FIELDS, type SiteEdits } from "@/lib/siteEdits";
+import { backgroundOriginal, pagePosition } from "@/components/navigation/SiteEdits";
+import { OrderPanel } from "./OrderPanel";
 import { cn } from "@/lib/utils";
 
 export interface EditorProject {
@@ -34,9 +36,25 @@ const PAGES = [
 ];
 
 /** What the Admin has clicked in the preview. */
-type Selection =
+type Selection = (
   | { kind: "text"; key: string; current: string }
-  | { kind: "image"; key: string; current: string; alt: string };
+  | { kind: "image"; key: string; current: string; alt: string }
+  | { kind: "element"; label: string }
+) & {
+  /** The address of the link/button around what was clicked (as written in the page), if it is one. */
+  href?: string;
+  /** Where the picked part sits in the page, so it can be hidden; null when it can't be. */
+  position: string | null;
+  /** What the picked part is, e.g. "section" — shown next to the "bigger area" button. */
+  tag: string;
+  canGrow: boolean;
+};
+
+/** What a click landed on, before it is turned into a Selection. */
+type Found =
+  | { kind: "text"; key: string; el: Element }
+  | { kind: "image"; key: string; alt: string; el: Element }
+  | { kind: "element"; label: string; el: Element };
 
 type Target = { type: "page"; path: string; label: string } | { type: "project"; project: EditorProject } | { type: "client" };
 
@@ -47,7 +65,7 @@ const BEZEL = 12;
 const PHONE_WIDTH = 393 + BEZEL * 2;
 const PHONE_HEIGHT = 852 + BEZEL * 2;
 
-const clone = (e: SiteEdits): SiteEdits => ({ text: { ...e.text }, images: { ...e.images }, theme: { ...e.theme } });
+const clone = (e: SiteEdits): SiteEdits => ({ text: { ...e.text }, images: { ...e.images }, theme: { ...e.theme }, links: { ...(e.links ?? {}) }, hidden: [...(e.hidden ?? [])] });
 const same = (a: SiteEdits, b: SiteEdits) => JSON.stringify(a) === JSON.stringify(b);
 
 function originalImagePath(src: string, win: Window): string {
@@ -60,16 +78,49 @@ function originalImagePath(src: string, win: Window): string {
   }
 }
 
-function textNodeAt(doc: Document, x: number, y: number, fallback: Element): Text | null {
-  const anyDoc = doc as Document & {
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node } | null;
-  };
-  const node = anyDoc.caretRangeFromPoint?.(x, y)?.startContainer ?? anyDoc.caretPositionFromPoint?.(x, y)?.offsetNode ?? null;
-  if (node && node.nodeType === Node.TEXT_NODE && (node as Text).data.trim() && fallback.contains(node)) return node as Text;
-  const walker = doc.createTreeWalker(fallback, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if ((n as Text).data.trim() && !n.parentElement?.closest("script,style,noscript")) return n as Text;
+const INTERACTIVE = "a,button,[role=button],summary,label,select,input,textarea";
+
+/** The piece of text directly inside `el` that sits under the point — or, for a button/link clicked on its padding, its first piece of text. */
+function textUnder(doc: Document, el: Element, x: number, y: number, win: Window): Text | null {
+  const range = doc.createRange();
+  let first: Text | null = null;
+  for (const child of Array.from(el.childNodes)) {
+    if (child.nodeType !== Node.TEXT_NODE || !(child as Text).data.trim()) continue;
+    first ??= child as Text;
+    range.selectNodeContents(child);
+    for (const r of Array.from(range.getClientRects())) {
+      if (x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3) return child as Text;
+    }
+  }
+  if (first && el.matches(INTERACTIVE)) return first;
+  if (el.matches(INTERACTIVE)) {
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if ((n as Text).data.trim() && !n.parentElement?.closest("script,style,noscript")) return n as Text;
+    }
+  }
+  void win;
+  return null;
+}
+
+/**
+ * Works out what the Admin means by a click at this point: looks through everything stacked there (an invisible
+ * protective layer on a photo, a card around a button…) from the top down, and takes the first thing that can be edited —
+ * text, a photo (an <img> or a CSS background), or, failing that, a button / icon / field that has neither.
+ */
+function resolveAt(doc: Document, win: Window, x: number, y: number): Found | null {
+  const stack = doc.elementsFromPoint(x, y).filter((el) => el !== doc.documentElement && el !== doc.body && !el.closest("[data-no-site-edit]"));
+  for (const el of stack) {
+    const node = textUnder(doc, el, x, y, win);
+    if (node) return { kind: "text", key: ((win.__seOrig?.get(node) ?? node.data) as string).trim(), el: node.parentElement ?? el };
+    if (el instanceof HTMLImageElement) return { kind: "image", key: el.dataset.seOrig ?? originalImagePath(el.currentSrc || el.src, win), alt: el.alt, el };
+    const bg = el instanceof HTMLElement ? backgroundOriginal(el) : null;
+    if (bg) return { kind: "image", key: bg, alt: "", el };
+  }
+  const control = stack.find((el) => el.matches(INTERACTIVE + ",svg"));
+  if (control) {
+    const named = control.getAttribute("aria-label") || control.getAttribute("title") || (control as HTMLInputElement).placeholder;
+    return { kind: "element", label: named ? `“${named}”` : control.tagName === "svg" ? "An icon" : "A button or field", el: control };
   }
   return null;
 }
@@ -92,6 +143,15 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [frameKey, setFrameKey] = useState(0);
+  // "edit": a click picks what to change. "use": the page behaves normally (menus open, tabs switch, links go) so every state can be reached.
+  const [mode, setMode] = useState<"edit" | "use">("edit");
+  const modeRef = useRef<"edit" | "use">("edit");
+  const pickedRef = useRef<Element | null>(null);
+  // While typing in the text box the preview follows every keystroke; this is the draft from before the typing began (one undo step).
+  const liveBaseRef = useRef<SiteEdits | null>(null);
+  // The page currently shown in the preview (it changes when the Admin follows a link in "use" mode).
+  const [framePath, setFramePath] = useState("/");
+  const [linkText, setLinkText] = useState("");
   // "Actual size": the phone at its real size (the stage scrolls) instead of shrunk to fit the screen's height.
   const [actualSize, setActualSize] = useState(false);
 
@@ -116,6 +176,42 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
   const dirty = !same(draft, saved);
   const src = target.type === "page" ? target.path : target.type === "project" ? `/projects/${target.project.slug}` : "/portal";
   const showFrame = !isClient || viewReady;
+
+  useEffect(() => {
+    modeRef.current = mode;
+    if (mode === "use") {
+      setPicked(null);
+      setSelection(null);
+      frameRef.current?.contentDocument?.querySelectorAll("[data-se-hover]").forEach((n) => n.removeAttribute("data-se-hover"));
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      try {
+        const path = frameRef.current?.contentWindow?.location.pathname;
+        if (path) setFramePath((old) => (old === path ? old : path));
+      } catch {
+        /* the frame is between pages */
+      }
+    }, 400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    setPicked(null);
+    setSelection(null);
+  }, [framePath]);
+
+  // Picking something else (or leaving) keeps what was typed and makes it one undo step.
+  const pickedKey = selection ? `${selection.kind}:${"key" in selection ? selection.key : ""}` : "";
+  useEffect(() => () => {
+    const base = liveBaseRef.current;
+    if (!base) return;
+    liveBaseRef.current = null;
+    setPast((p) => [...p.slice(-49), base]);
+    setFuture([]);
+  }, [pickedKey]);
 
   useEffect(() => {
     draftRef.current = draft;
@@ -201,6 +297,29 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
     setDraft(next);
   }
 
+  /** Outlines the picked part of the page in green (and clears the previous one). */
+  function setPicked(el: Element | null) {
+    pickedRef.current?.removeAttribute("data-se-picked");
+    el?.setAttribute("data-se-picked", "1");
+    pickedRef.current = el;
+  }
+
+  function makeSelection(found: Found): Selection {
+    const el = found.el;
+    const a = el.closest("a[href]") as HTMLAnchorElement | null;
+    const href = a ? (a.dataset.seHref ?? a.getAttribute("href") ?? undefined) : undefined;
+    const parent = el.parentElement;
+    const common = {
+      href,
+      position: pagePosition(el),
+      tag: el.tagName.toLowerCase(),
+      canGrow: !!parent && !parent.classList.contains("public-site") && pagePosition(parent) !== null,
+    };
+    if (found.kind === "text") return { kind: "text", key: found.key, current: draftRef.current.text[found.key] ?? found.key, ...common };
+    if (found.kind === "image") return { kind: "image", key: found.key, current: draftRef.current.images[found.key] ?? found.key, alt: found.alt, ...common };
+    return { kind: "element", label: found.label, ...common };
+  }
+
   // Hook the public preview once it has loaded: turn a click into a selection instead of a navigation. (Never for the client app.)
   const hookFrame = useCallback(() => {
     const win = frameRef.current?.contentWindow;
@@ -209,17 +328,39 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
     doc.documentElement.dataset.seHooked = "1";
 
     const style = doc.createElement("style");
-    // Keep the preview free of a scrollbar so the frame looks like the real screen.
-    style.textContent = `html{ scroll-behavior: auto !important; scrollbar-width: none; } ::-webkit-scrollbar{ display: none; }`;
+    // Keep the preview free of a scrollbar so the frame looks like the real screen; outline what a click would pick (blue) and what is picked (green).
+    style.textContent = `html{ scroll-behavior: auto !important; scrollbar-width: none; } ::-webkit-scrollbar{ display: none; } [data-se-hover]{ outline: 2px dashed #2563eb !important; outline-offset: 2px; cursor: pointer; } [data-se-picked]{ outline: 3px solid #16a34a !important; outline-offset: 2px; }`;
     doc.head.appendChild(style);
+
+    // Edit mode: nothing the page would normally do on a press may happen — the press only picks.
+    for (const type of ["pointerdown", "mousedown", "mouseup", "pointerup", "touchstart", "touchend", "dblclick"]) {
+      doc.addEventListener(type, (e) => { if (modeRef.current === "edit") e.stopPropagation(); }, true);
+    }
+    doc.addEventListener("submit", (e) => { if (modeRef.current === "edit") e.preventDefault(); }, true);
+
+    let hovered: Element | null = null;
+    let raf = 0;
+    const clearHover = () => { hovered?.removeAttribute("data-se-hover"); hovered = null; };
+    doc.addEventListener("mousemove", (e) => {
+      if (modeRef.current !== "edit") return clearHover();
+      win.cancelAnimationFrame(raf);
+      raf = win.requestAnimationFrame(() => {
+        const el = resolveAt(doc, win, e.clientX, e.clientY)?.el ?? null;
+        if (el === hovered) return;
+        clearHover();
+        el?.setAttribute("data-se-hover", "1");
+        hovered = el;
+      });
+    }, true);
+    doc.addEventListener("mouseleave", clearHover);
 
     doc.addEventListener(
       "click",
       (e) => {
+        if (modeRef.current !== "edit") return;
         e.preventDefault();
         e.stopPropagation();
         const el = e.target as Element;
-        const orig = win.__seOrig;
 
         // Blueprint section of a project page → show that project's blueprint controls.
         if (el.closest("[data-blueprint-project]")) {
@@ -227,18 +368,22 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
           return;
         }
 
-        const img = el.tagName === "IMG" ? (el as HTMLImageElement) : el.querySelector("img");
-        const textNode = textNodeAt(doc, e.clientX, e.clientY, el);
-        if (!textNode && img) {
-          const key = img.dataset.seOrig ?? originalImagePath(img.currentSrc || img.src, win);
-          setSelection({ kind: "image", key, current: draftRef.current.images[key] ?? key, alt: img.alt });
+        const found = resolveAt(doc, win, e.clientX, e.clientY);
+        if (!found) {
+          setPicked(null);
+          setSelection(null);
           return;
         }
-        if (textNode) {
-          const original = (orig?.get(textNode) ?? textNode.data).trim();
-          const current = draftRef.current.text[original] ?? original;
-          setSelection({ kind: "text", key: original, current });
-          setText(current);
+        setPicked(found.el);
+        setSelection(makeSelection(found));
+        if (found.kind === "text") setText(draftRef.current.text[found.key] ?? found.key);
+        if (found.kind === "text" || found.kind === "image") {
+          const a = found.el.closest("a[href]") as HTMLAnchorElement | null;
+          const original = a ? (a.dataset.seHref ?? a.getAttribute("href") ?? "") : "";
+          setLinkText(a ? (draftRef.current.links?.[original] ?? original) : "");
+        } else {
+          const a = found.el.closest("a[href]") as HTMLAnchorElement | null;
+          setLinkText(a ? (draftRef.current.links?.[a.dataset.seHref ?? a.getAttribute("href") ?? ""] ?? a.dataset.seHref ?? a.getAttribute("href") ?? "") : "");
         }
       },
       true,
@@ -278,8 +423,27 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
     return () => window.clearInterval(timer);
   }, [src, effectiveDevice, frameKey, isClient, hookFrame]);
 
+  /** Typing in the text box: show it in the preview straight away, without piling up an undo step per letter. */
+  function typeText(value: string) {
+    if (selection?.kind !== "text") return;
+    liveBaseRef.current ??= draftRef.current;
+    setText(value);
+    const next = clone(draftRef.current);
+    if (value === "" || value.trim() === selection.key) delete next.text[selection.key];
+    else next.text[selection.key] = value;
+    setDraft(next);
+  }
+
   function applyText() {
     if (selection?.kind !== "text") return;
+    if (liveBaseRef.current) {
+      const base = liveBaseRef.current;
+      liveBaseRef.current = null;
+      setPast((p) => [...p.slice(-49), base]);
+      setFuture([]);
+      setSelection({ ...selection, current: text });
+      return;
+    }
     const next = clone(draft);
     const value = text.trim() === selection.key ? undefined : text;
     if (value === undefined || value === "") delete next.text[selection.key];
@@ -290,6 +454,8 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
 
   function resetSelection() {
     if (!selection) return;
+    if (selection.kind === "element") return;
+    liveBaseRef.current = null;
     const next = clone(draft);
     if (selection.kind === "text") {
       delete next.text[selection.key];
@@ -297,6 +463,35 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
     } else delete next.images[selection.key];
     commit(next);
     setSelection({ ...selection, current: selection.key });
+  }
+
+  /** Where the picked button / link goes. Empty (or the original) puts the original address back. */
+  function applyLink(value: string) {
+    if (selection?.href === undefined) return;
+    const next = clone(draft);
+    const v = value.trim();
+    if (!v || v === selection.href) delete next.links![selection.href];
+    else next.links![selection.href] = v;
+    commit(next);
+  }
+
+  const hideKey = selection?.position ? `${framePath}|${selection.position}` : null;
+  function toggleHide(key: string) {
+    const next = clone(draft);
+    const list = next.hidden ?? [];
+    next.hidden = list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+    commit(next);
+  }
+
+  /** Picks the part of the page around the current one (a card instead of its title, a section instead of a card). */
+  function grow() {
+    const parent = pickedRef.current?.parentElement;
+    if (!parent || parent.classList.contains("public-site")) return;
+    const position = pagePosition(parent);
+    if (!position) return;
+    setPicked(parent);
+    const above = parent.parentElement;
+    setSelection((s) => (s ? { ...s, position, tag: parent.tagName.toLowerCase(), canGrow: !!above && !above.classList.contains("public-site") && pagePosition(above) !== null } : s));
   }
 
   function pickImage(file: File | undefined) {
@@ -343,6 +538,7 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
 
   function discard() {
     if (!dirty) return;
+    liveBaseRef.current = null;
     setPast((p) => [...p.slice(-49), draft]);
     setFuture([]);
     setDraft(saved);
@@ -385,7 +581,8 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
   // Fit the frame inside the stage both ways, so a tall phone never runs off the screen.
   const fitScale = Math.min(1, Math.max(0.2, (stage.w - 24) / frameW), Math.max(0.2, (stage.h - 24) / frameH));
   const scale = actualSize ? 1 : fitScale;
-  const count = Object.keys(draft.text).length + Object.keys(draft.images).length + Object.keys(draft.theme).length;
+  const count = Object.keys(draft.text).length + Object.keys(draft.images).length + Object.keys(draft.theme).length + Object.keys(draft.links ?? {}).length + (draft.hidden?.length ?? 0);
+  const hiddenHere = (draft.hidden ?? []).filter((h) => h.startsWith(`${framePath}|`));
   const clientName = clients?.find((c) => c.userId === clientId)?.name;
 
   return (
@@ -469,7 +666,7 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
                 <button type="button" onClick={() => setDevice("phone")} className={cn("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium", device === "phone" ? "bg-bg shadow-sm" : "text-fg-muted")}><Smartphone className="size-4" aria-hidden />Phone</button>
               </div>
               <button type="button" onClick={() => setActualSize((v) => !v)} aria-pressed={actualSize} className={cn("border-border rounded-full border px-3.5 py-2 text-sm", actualSize ? "bg-bg text-fg shadow-sm" : "text-fg-muted")}>{actualSize ? "Fit to screen" : "Actual size"}</button>
-              <Link href={src} target="_blank" className="border-border text-fg flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm">Open page<ExternalLink className="size-3.5" aria-hidden /></Link>
+              <Link href={framePath} target="_blank" className="border-border text-fg flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm">Open page<ExternalLink className="size-3.5" aria-hidden /></Link>
             </>
           )}
         </div>
@@ -491,9 +688,18 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
             </section>
           ) : (
             <>
+              <div className="bg-surface-raised border-border flex gap-1 rounded-full border p-1" role="group" aria-label="What a click does">
+                <button type="button" aria-pressed={mode === "edit"} onClick={() => setMode("edit")} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium", mode === "edit" ? "bg-bg shadow-sm" : "text-fg-muted")}><MousePointerClick className="size-4" aria-hidden />Edit</button>
+                <button type="button" aria-pressed={mode === "use"} onClick={() => setMode("use")} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium", mode === "use" ? "bg-bg shadow-sm" : "text-fg-muted")}><Hand className="size-4" aria-hidden />Use the page</button>
+              </div>
               <div>
-                <h2 className="font-serif-display text-2xl">Click to edit</h2>
-                <p className="text-fg-muted mt-1 text-sm">Click any heading, text, button or photo on the page to change it. Same wording elsewhere on the site changes with it.</p>
+                <h2 className="font-serif-display text-2xl">{mode === "edit" ? "Click to edit" : "Use the page"}</h2>
+                <p className="text-fg-muted mt-1 text-sm">
+                  {mode === "edit"
+                    ? "Click anything — text, a button, an icon, a photo or a background picture — to change it, change where it goes, or hide it. Same wording elsewhere on the site changes with it."
+                    : "The page works like the real website: open menus, switch tabs, use filters and follow links. Go to the page or state you want, then switch back to Edit."}
+                </p>
+                <p className="text-fg-subtle mt-1 text-xs break-all">Showing: {framePath}</p>
               </div>
 
               {selection?.kind === "text" && (
@@ -501,7 +707,7 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
                   <h3 className="text-label text-fg-subtle uppercase">Text</h3>
                   <textarea
                     value={text}
-                    onChange={(e) => setText(e.target.value)}
+                    onChange={(e) => typeText(e.target.value)}
                     rows={Math.min(8, Math.max(3, Math.ceil(text.length / 34)))}
                     className="border-border-strong bg-bg w-full rounded-xl border p-3 text-sm"
                   />
@@ -524,6 +730,63 @@ export function VisualEditor({ initial, projects, clients }: { initial: SiteEdit
                   </label>
                   <Button type="button" size="sm" variant="outline" onClick={resetSelection}>Back to original</Button>
                 </section>
+              )}
+
+              {selection?.kind === "element" && (
+                <section className="flex flex-col gap-1">
+                  <h3 className="text-label text-fg-subtle uppercase">Picked</h3>
+                  <p className="text-sm">{selection.label}</p>
+                  <p className="text-fg-muted text-xs">It has no text or photo of its own — you can still change where it goes or hide it below.</p>
+                </section>
+              )}
+
+              {selection && selection.href !== undefined && (
+                <section className="flex flex-col gap-2">
+                  <h3 className="text-label text-fg-subtle flex items-center gap-1.5 uppercase"><Link2 className="size-3.5" aria-hidden />Where it goes</h3>
+                  <input value={linkText} onChange={(e) => setLinkText(e.target.value)} placeholder="/contact  or  https://…  or  tel:+880…" className="border-border-strong bg-bg w-full rounded-xl border p-3 text-sm" />
+                  <p className="text-fg-subtle text-xs break-all">Now: {selection.href}</p>
+                  <div className="flex gap-2">
+                    <Button type="button" size="sm" onClick={() => applyLink(linkText)}>Apply</Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => { setLinkText(selection.href ?? ""); applyLink(""); }}>Back to original</Button>
+                  </div>
+                </section>
+              )}
+
+              {selection && hideKey && (
+                <section className="flex flex-col gap-2">
+                  <h3 className="text-label text-fg-subtle uppercase">Show or hide</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => toggleHide(hideKey)}>
+                      <EyeOff className="size-4" aria-hidden />{(draft.hidden ?? []).includes(hideKey) ? "Show it again" : "Hide this part"}
+                    </Button>
+                    {selection.canGrow && <Button type="button" size="sm" variant="outline" onClick={grow}>Pick the bigger area ↑</Button>}
+                  </div>
+                  <p className="text-fg-subtle text-xs">Picked: a “{selection.tag}” part. Hiding only removes it from this page, and you can always bring it back.</p>
+                </section>
+              )}
+
+              {hiddenHere.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <h3 className="text-label text-fg-subtle uppercase">Hidden on this page ({hiddenHere.length})</h3>
+                  <ul className="flex flex-col gap-1">
+                    {hiddenHere.map((h) => (
+                      <li key={h} className="bg-surface flex items-center gap-2 rounded-lg px-3 py-2 text-xs">
+                        <span className="text-fg-muted min-w-0 flex-1 truncate">{h.slice(h.indexOf("|") + 1).split(" > ").slice(-2).join(" › ")}</span>
+                        <button type="button" onClick={() => toggleHide(h)} className="text-accent shrink-0 font-semibold">Show</button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {projects.length > 0 && /^\/(projects|properties)(\/|$)/.test(framePath) && (
+                <OrderPanel
+                  key={framePath.startsWith("/properties") ? "properties" : "projects"}
+                  projects={projects}
+                  initial={framePath.startsWith("/properties") ? "properties" : "projects"}
+                  initialSlug={/^\/projects\/([^/]+)/.exec(framePath)?.[1]}
+                  onSaved={() => setFrameKey((k) => k + 1)}
+                />
               )}
 
               {target.type === "project" && (

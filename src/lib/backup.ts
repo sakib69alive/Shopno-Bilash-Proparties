@@ -36,7 +36,7 @@ export interface BackupManifest {
  * images, founder photo, uploaded documents, everything an admin has ever
  * uploaded through this app.
  */
-export async function buildBackupZip(mode: "full" | "data"): Promise<Buffer> {
+export async function buildBackupZip(mode: "full" | "data", whatChanged?: string): Promise<Buffer> {
   const modelNames = listBackupModelNames();
   const dump: Record<string, unknown[]> = {};
   let rowCount = 0;
@@ -68,6 +68,7 @@ export async function buildBackupZip(mode: "full" | "data"): Promise<Buffer> {
     fileCount,
   };
 
+  if (whatChanged) zip.addFile("what-changed.txt", Buffer.from(whatChanged, "utf-8"));
   zip.addFile("manifest.json", Buffer.from(JSON.stringify(manifest, null, 2)));
   zip.addFile("data.json", Buffer.from(JSON.stringify(dump, null, 2)));
 

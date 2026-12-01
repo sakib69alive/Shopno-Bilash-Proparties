@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { buildBackupZip } from "@/lib/backup";
+import { describeChanges, getChangeFeed } from "@/lib/changeFeed";
 import { recordAuditEvent } from "@/features/audit/repository";
 
 /**
@@ -21,7 +22,10 @@ export async function GET(request: NextRequest) {
   const modeParam = request.nextUrl.searchParams.get("mode");
   const mode = modeParam === "data" ? "data" : "full";
 
-  const zip = await buildBackupZip(mode);
+  // The auto-backup passes `since` (time of the previous backup) so the zip itself says what changed and when.
+  const sinceParam = request.nextUrl.searchParams.get("since");
+  const whatChanged = sinceParam !== null ? describeChanges((await getChangeFeed(sinceParam)).events, sinceParam) : undefined;
+  const zip = await buildBackupZip(mode, whatChanged);
   // Logged so Simba can tell when the last backup was taken.
   await recordAuditEvent({ actorUserId: user.id, action: "system.backup.download", entityType: "Backup", entityId: mode, newValue: { mode } });
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");

@@ -171,6 +171,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     label: "Do it now",
     items: [
+      { label: "Today (ajker hishab)", href: "/admin/today", permission: "finance.view", icon: PiggyBank },
       { label: "Daily khata", href: "/admin/daily", permission: "finance.manage", icon: Banknote },
       { label: "Record a payment", href: "/admin/sales/payments/new", permission: "finance.manage", icon: Wallet },
       { label: "Send a notice / receipt", href: "/admin/statements", permission: "reports.view", icon: Megaphone },

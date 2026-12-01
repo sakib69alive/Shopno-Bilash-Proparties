@@ -12,6 +12,8 @@ import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
 import { AdminPhoneChrome } from "./AdminPhoneChrome";
 import { SimbaAgent } from "./simba/SimbaAgent";
+import { AutoBackupWatcher } from "./backup/AutoBackupWatcher";
+import { hasPermission } from "@/lib/permissions";
 
 export interface AdminShellProps {
   user: User;
@@ -56,6 +58,7 @@ function AdminFrame({ user, children, incompleteHrefs, settings }: Omit<AdminShe
           {children}
         </main>
       </div>
+      {hasPermission(user.role, "settings.manage") && <AutoBackupWatcher />}
       <SimbaAgent role={user.role} />
     </div>
   );

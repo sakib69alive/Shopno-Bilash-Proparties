@@ -48,6 +48,19 @@ export interface FlatArea {
  * (ground = 0) that use this plan; an EMPTY list means "every floor no other plan claims", so a building with one typical plan
  * and a different ground floor or penthouse needs only the exceptions listed. Resolved at read time — see `lib/unitPlan.ts`.
  */
+/** The building's slab as seen from above, read from a floor drawing and confirmed by the admin: the outer wall line and the open holes (courtyards, light-wells) cut through every floor. Points are 0–1 fractions of the drawing. */
+export interface BuildingSlab {
+  outer: [number, number][][];
+  voids: [number, number][][];
+}
+
+/** How the whole building is stood up in 3D: where the drawing's top edge points, and how tall one floor is. */
+export interface Building3dSettings {
+  /** Compass bearing (degrees clockwise from true north) that the TOP of the floor drawings points to. 0 = the drawing is already north-up. */
+  northDeg: number;
+  floorHeightFt: number;
+}
+
 export interface BuildingFloorPlan {
   id: ID;
   name: string;
@@ -62,6 +75,8 @@ export interface BuildingFloorPlan {
   view?: PlanView;
   /** Zoom / shift of one flat on the client's Home card (the flat cut out of this plan), set from Blueprint AI → Distribution. */
   homeView?: PlanView;
+  /** Outer outline + voids for the 3D building view (Admin → project → 3D building). */
+  slab?: BuildingSlab;
 }
 
 export interface Project extends AuditFields {
@@ -115,6 +130,9 @@ export interface Project extends AuditFields {
 
   /** Whole-floor plans of the building (typical floor + exceptions), with each flat's area marked — shown to owners with their own flat highlighted. */
   floorPlans?: BuildingFloorPlan[];
+
+  /** 3D building view settings. */
+  building3d?: Building3dSettings;
 }
 
 export type BuildingStatus = "planning" | "under-construction" | "completed";

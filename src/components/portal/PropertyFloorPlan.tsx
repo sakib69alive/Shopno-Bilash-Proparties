@@ -7,6 +7,7 @@ import { RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
 import { ZoomPan } from "@/components/plan/ZoomPan";
 import { Reveal } from "@/components/ui/Reveal";
 import type { PlanHighlight } from "@/lib/unitPlan";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import { doorsOf } from "@/lib/planRooms";
 
 /**
@@ -28,17 +29,12 @@ export function PropertyFloorPlan({ src, unitLabel, highlight }: { src?: string;
   const [floorIds, setFloorIds] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
-    const body = document.body;
-    const previous = body.style.overflow;
-    body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => {
-      body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   if (!src) return null;

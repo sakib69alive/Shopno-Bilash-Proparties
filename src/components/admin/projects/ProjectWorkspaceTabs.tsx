@@ -20,6 +20,7 @@ const TABS: Tab[] = [
   { segment: "distribute", label: "Distribute", permission: "unit.view" },
   { segment: "parking", label: "Parking" },
   { segment: "floor-plans", label: "Floor plans", permission: "project.update" },
+  { segment: "building-3d", label: "3D building", permission: "unit.view" },
   { segment: "construction", label: "Construction", permission: "construction.view" },
   { segment: "payments", label: "Payments", permission: "finance.view" },
   { segment: "materials", label: "Materials", permission: "procurement.view" },

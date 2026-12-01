@@ -29,15 +29,17 @@ export interface LogoProps {
 // never has to guess an aspect ratio (and never causes layout shift). A
 // custom uploaded logo is rendered at the same box regardless of its own
 // real aspect ratio (object-contain), so this stays accurate enough either way.
-const LOGO_WIDTH = 1200;
-const LOGO_HEIGHT = 756;
+// The bundled marks are served as 480px-wide copies: the logo is shown ~50-100px wide, and a browser squeezing the 1200px original down
+// 12x gives a jagged, pixelated edge on phones. 480px is 3x the largest display size, so it stays crisp on high-density screens.
+const LOGO_WIDTH = 480;
+const LOGO_HEIGHT = 302;
 
 const DEFAULT_NAME = "Shopno Bilash Properties";
 
 /** The site's one logo mark, used at whatever height each call site sizes it to — always links home (or wherever `href` says). */
 export function Logo({ className, href = "/", src, mode = "image", displayName, tone = "default" }: LogoProps) {
   const name = displayName || DEFAULT_NAME;
-  const defaultSrc = tone === "inverted" ? "/logo-inverted.webp" : "/logo.webp";
+  const defaultSrc = tone === "inverted" ? "/logo-inverted-480.webp" : "/logo-480.webp";
 
   return (
     <Link

@@ -2610,7 +2610,7 @@ const phrases: Readonly<Record<string, string>> = {
   "website page wording and the founder profile": "ওয়েবসাইটের পেজের লেখা ও প্রতিষ্ঠাতার প্রোফাইল",
   "the audit log": "অডিট লগ",
   "also clear the public website content": "পাবলিক ওয়েবসাইটের কনটেন্টও সরান",
-  "website projects and properties, news, gallery, team, our story and company policy. untick to keep the site as it is.": "ওয়েবসাইটের প্রকল্প, সম্পত্তি, খবর, গ্যালারি, দল, আমাদের গল্প ও কোম্পানির নীতি সরাবে। সাইটের তথ্য রাখতে টিক সরান।",
+  "website projects and properties, news, gallery, team and our story. untick to keep the site as it is.": "ওয়েবসাইটের প্রকল্প, সম্পত্তি, খবর, গ্যালারি, দল ও আমাদের গল্প সরাবে। সাইটের তথ্য রাখতে টিক সরান।",
   "uploaded picture and document files are not deleted from storage; they simply stop being used.": "আপলোড করা ছবি ও নথি স্টোরেজে থাকবে। সাইট সেগুলো আর ব্যবহার করবে না।",
   "this cannot be undone": "আগের অবস্থায় ফেরানো যাবে না",
   "the only way back is a backup. download one now.": "তথ্য ফেরাতে ব্যাকআপ লাগবে। এখন একটি ব্যাকআপ ডাউনলোড করুন।",

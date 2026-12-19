@@ -5,9 +5,10 @@ import Lenis from "lenis";
 
 let activeScroll: Lenis | undefined;
 
-export function scrollToCollection(target: HTMLElement, onComplete: () => void) {
+export function scrollToCollection(target: HTMLElement, onComplete: () => void, offset = 0) {
   if (!activeScroll || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   activeScroll.scrollTo(target, {
+    offset,
     duration: 1.45,
     easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
     onComplete,
@@ -52,6 +53,35 @@ export function SmoothScroll() {
       activeScroll = undefined;
       lenis.destroy();
     };
+  }, []);
+
+  // Every in-page link on the public site ("View floor plan", "Browse projects", "#enquire"…) glides to its
+  // section instead of jumping. Runs after any link's own click handler, so one that already handled it is left alone.
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, window.location.href);
+      if (!url.hash || url.pathname !== window.location.pathname || url.search !== window.location.search) return;
+      const section = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!section) return;
+      e.preventDefault();
+      // A section can mark the part worth landing on (e.g. the floor-plan drawing itself, past its heading) with
+      // `data-scroll-focus`; that part then sits just under the fixed header. Otherwise: the section's own scroll-margin,
+      // or the bar's height.
+      const focus = section.querySelector<HTMLElement>("[data-scroll-focus]");
+      const target = focus ?? section;
+      const margin = focus ? 104 : parseFloat(getComputedStyle(section).scrollMarginTop) || 88;
+      const done = () => history.replaceState(history.state, "", url.hash);
+      if (!scrollToCollection(target, done, -margin)) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - margin, behavior: reduce ? "auto" : "smooth" });
+        done();
+      }
+    }
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
   return null;

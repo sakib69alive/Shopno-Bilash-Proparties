@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DesktopOnly } from "@/components/mobile/DesktopOnly";
-import { PropertiesByDevelopment } from "@/components/properties/PropertiesByDevelopment";
 import { PropertiesEmptyState } from "@/components/properties/PropertiesEmptyState";
-import { PropertiesEnquiryCTA } from "@/components/properties/PropertiesEnquiryCTA";
-
-import { PropertiesFeaturedClassic } from "@/components/properties/PropertiesFeaturedClassic";
 import { PropertiesHero, PropertiesViewing } from "@/components/properties/PropertiesHero";
-import { PropertyResults } from "@/components/properties/PropertyResults";
-import { PropertyTypesBreakdown } from "@/components/properties/PropertyTypesBreakdown";
-import { getPropertyTypes, getProjectsWithListings } from "@/lib/properties";
+import { PropertyResults, PropertyResultsStatic } from "@/components/properties/PropertyResults";
 import { getPropertyListingsAsync } from "@/lib/propertiesAsync";
 
 export const metadata: Metadata = {
@@ -23,34 +16,21 @@ export const metadata: Metadata = {
 export default async function PropertiesPage() {
   const listings = await getPropertyListingsAsync();
   const availableCount = listings.filter((l) => l.status === "available").length;
-  const heroStats = {
-    availableCount,
-    developmentCount: getProjectsWithListings(listings).length,
-    typeCount: getPropertyTypes(listings).length,
-  };
-
   return (
-    <>
-      <PropertiesHero {...heroStats} />
+    <div data-header-tone="dark" className="bg-[#0e0e0d] text-[#f6f0e5] [--color-surface:#191917] [--color-fg-subtle:#bbb7ae] [--color-fg:#f6f0e5] [--color-fg-muted:#c7c3bb] [--color-accent:#f6f0e5] [--color-border-strong:#55534e] [color-scheme:dark]">
+      <PropertiesHero availableCount={availableCount} />
 
       {listings.length === 0 ? (
         <div id="property-collection" tabIndex={-1} className="scroll-mt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))] lg:scroll-mt-16"><PropertiesEmptyState /></div>
       ) : (
         <>
-          <div className="lg:hidden"><PropertiesFeaturedClassic listings={listings} /></div>
-
-          <Suspense fallback={null}>
+          <Suspense fallback={<PropertyResultsStatic listings={listings} />}>
             <PropertyResults listings={listings} />
           </Suspense>
 
-          <DesktopOnly><PropertiesViewing /></DesktopOnly>
-          <div className="lg:hidden">
-            <PropertyTypesBreakdown listings={listings} />
-            <PropertiesEnquiryCTA />
-            <PropertiesByDevelopment listings={listings} />
-          </div>
+          <PropertiesViewing />
         </>
       )}
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { formatContentDate } from "@/lib/format";
 import Link from "next/link";
 import { ArrowRight, Building2 } from "lucide-react";
 import { Media } from "@/components/ui/Media";
@@ -40,7 +41,7 @@ export function NewsArticleM({
       <header className="px-[var(--gutter)]">
         <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
           <span className="bg-accent-soft text-accent rounded-full px-3 py-1.5">{article.category}</span>
-          <span className="text-fg-subtle">{article.date}</span>
+          <span className="text-fg-subtle">{formatContentDate(article.date)}</span>
         </p>
         <h1 className="font-serif-display mt-4 text-[2.375rem] leading-[1.05] text-balance">{article.title}</h1>
         <span aria-hidden className="bg-premium mt-5 block h-px w-12" />
@@ -110,7 +111,7 @@ export function NewsArticleM({
                   />
                   <div className="min-w-0 flex-1 py-1 pr-1">
                     <p className="text-caption text-fg-subtle uppercase">
-                      {story.category} · {story.date}
+                      {story.category} · {formatContentDate(story.date)}
                     </p>
                     <h3 className="font-display mt-1 line-clamp-3 text-[0.9375rem] leading-snug font-semibold">{story.title}</h3>
                   </div>

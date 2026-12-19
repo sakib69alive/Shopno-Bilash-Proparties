@@ -12,11 +12,11 @@ export interface Statistic {
 }
 
 export const companyStatement =
-  "Development is a promise. We build ours to last.";
+  "We plan, build and sell homes, and develop land with its owners.";
 
 export const approach = {
   statement:
-    "Good development isn't rushed. It's planned, built and delivered with intention — every time.",
+    "Each project is planned, built and handed over by the same team.",
   principles: [
     {
       title: "Thoughtful Planning",
@@ -101,7 +101,7 @@ export const stats: Statistic[] = [
 ];
 
 export const trust = {
-  statement: "We measure success in decades, not quarters.",
+  statement: "What you can expect when you work with us.",
   pillars: [
     {
       title: "Transparent Contracts",

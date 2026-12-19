@@ -49,7 +49,7 @@ function ChoiceButton({
       </span>
       <span className="min-w-0 flex-1">
         <span className="font-display block text-base leading-tight font-semibold">{title}</span>
-        <span className={cn("mt-0.5 block text-[0.8125rem] leading-snug", primary ? "text-white/70" : "text-fg-muted")}>
+        <span className={cn("mt-0.5 block text-[0.8125rem] leading-snug", primary ? "text-accent-foreground/70" : "text-fg-muted")}>
           {hint}
         </span>
       </span>
@@ -57,7 +57,7 @@ function ChoiceButton({
         aria-hidden
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-active:translate-x-0.5",
-          primary ? "bg-white/15" : "bg-surface",
+          primary ? "bg-black/10" : "bg-surface",
         )}
       >
         <ArrowRight className="size-[18px]" />

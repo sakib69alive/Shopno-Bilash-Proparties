@@ -85,7 +85,7 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
     <div className="flex flex-col gap-8 pt-3 pb-8 lg:hidden">
       {/* ---------- Portrait hero ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="relative mx-auto max-w-[34rem] overflow-hidden rounded-[var(--m-radius-hero)] bg-[#202923] text-white shadow-[0_18px_40px_-18px_rgb(var(--shadow-color)/0.45)]">
+        <div className="relative mx-auto max-w-[34rem] overflow-hidden rounded-[var(--m-radius-hero)] bg-[#201e1c] text-white shadow-[0_18px_40px_-18px_rgb(var(--shadow-color)/0.45)]">
           {profile.photo ? (
             <div className="relative aspect-square">
               <Media
@@ -94,20 +94,20 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
                 alt={profile.name}
                 sizes="(min-width: 580px) 544px, 100vw"
                 unoptimized={profile.photo === "/founder/anisur-portrait-detail.webp"}
-                containerClassName="absolute inset-0 bg-[#202923]"
+                containerClassName="absolute inset-0 bg-[#201e1c]"
                 className="object-top"
               />
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#202923] to-transparent"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#201e1c] to-transparent"
               />
             </div>
           ) : (
-            <Monogram name={profile.name} className="h-44 bg-[#2c3a31] text-6xl text-[#e9d7b6]" />
+            <Monogram name={profile.name} className="h-44 bg-[#2a2825] text-6xl text-[#e9d7b6]" />
           )}
           <div className={cn("relative px-6 pt-5 pb-7 sm:px-8", profile.photo && "-mt-7")}>
             <p className="text-xs font-semibold tracking-[0.13em] text-[#e9d7b6] uppercase">
-              The person behind the vision
+              Founder
             </p>
             <h1 className="font-serif-display mt-2 text-[clamp(2.35rem,8vw,3.25rem)] leading-[1.04] tracking-tight text-balance">{profile.name}</h1>
             <p className="mt-2 text-xs leading-relaxed font-semibold tracking-[0.12em] text-[#e9d7b6] uppercase">{profile.title}</p>
@@ -156,7 +156,7 @@ export function FounderM({ profile, members }: { profile: FounderProfile; member
         <div className="page-enter flex flex-col gap-8">
           {profile.bio && (
             <section className="px-[var(--gutter)]">
-              <p className="text-label text-premium uppercase">The journey</p>
+              <p className="text-label text-premium uppercase">Background</p>
               <div className="relative mt-3">
                 <p
                   className={cn(

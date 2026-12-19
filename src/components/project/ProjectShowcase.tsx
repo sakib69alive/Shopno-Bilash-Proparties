@@ -11,7 +11,7 @@ import type { Unit } from "@/content/units";
 import styles from "./ProjectShowcase.module.css";
 
 export function ProjectShowcase({ project, units }: { project: Project; units: Unit[] }) {
-  const photos = [project.coverImage, ...project.gallery].filter((photo, index, all) =>
+  const photos = [project.views?.desktop ?? project.coverImage, ...project.gallery].filter((photo, index, all) =>
     photo?.src && all.findIndex((item) => item?.src === photo.src) === index);
   const [index, setIndex] = useState(0);
   const [portraitSrc, setPortraitSrc] = useState("");
@@ -28,7 +28,7 @@ export function ProjectShowcase({ project, units }: { project: Project; units: U
     ["Completion year", project.completionYear],
   ];
   return (
-    <section className={styles.stage} aria-label="Explore this project">
+    <section data-listing-detail className={styles.stage} aria-label="Explore this project">
       <div className={styles.hero}>
         <div className={styles.copy}>
           <Link href="/projects" className={styles.back}><ArrowLeft size={15} /> All projects</Link>

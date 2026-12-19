@@ -5,7 +5,7 @@
 
 export const hero = {
   eyebrow: "Enquire",
-  headline: "Let's build what comes next.",
+  headline: "Get in touch",
   supporting:
     "Whether you're looking at a property, own land worth developing, want to talk partnership, or need a project managed — tell us a little, and our team will follow up directly.",
 };
@@ -36,7 +36,7 @@ export const contactPaths: ContactPath[] = [
     label: "Investment / Development Opportunity",
     description: "Interested in a development or business opportunity.",
   },
-  { value: "general", label: "General Enquiry", description: "Any other question." },
+  { value: "general", label: "General Enquiry", description: "Questions about anything else." },
 ];
 
 export const closingStatement = "Every enquiry reaches a real person on our team — not a queue.";

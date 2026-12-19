@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { ContactM } from "@/components/mobile/ContactM";
-import { DesktopOnly } from "@/components/mobile/DesktopOnly";
-import { ContactClosing } from "@/components/contact/ContactClosing";
-import { ContactExperience } from "@/components/contact/ContactExperience";
-import styles from "@/components/contact/ContactDesktop.module.css";
-import { ContactHero } from "@/components/contact/ContactHero";
-import { ContactInfoSection } from "@/components/contact/ContactInfoSection";
+import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 import { projectContentRepository } from "@/features/projectContent/repository";
 
 export const metadata: Metadata = {
@@ -27,22 +22,21 @@ interface PageProps {
 }
 
 export default async function ContactPage({ searchParams }: PageProps) {
-  const [params, projects] = await Promise.all([searchParams, projectContentRepository.list()]);
+  const [params, projects, settings] = await Promise.all([
+    searchParams, projectContentRepository.list(), companySettingsRepository.findById(COMPANY_SETTINGS_ID),
+  ]);
 
   const context = { projectName: params.project, unitName: params.unit, enquiryType: params.type };
   const projectOptions = projects.map((p) => ({ name: p.name, projectType: p.projectType }));
 
   return (
-    <>
-      <ContactM context={context} projects={projectOptions} />
-      <DesktopOnly>
-        <div className={styles.layout}>
-          <ContactHero />
-          <ContactExperience context={context} projects={projectOptions} />
-        </div>
-        <ContactInfoSection />
-        <ContactClosing />
-      </DesktopOnly>
-    </>
+    <ContactM
+      key={JSON.stringify(context)}
+      context={context}
+      projects={projectOptions}
+      hours={settings?.hours}
+      address={settings?.address}
+      email={settings?.email}
+    />
   );
 }

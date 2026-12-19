@@ -27,7 +27,7 @@ function matches(project: Project, q: string) {
 
 /**
  * Desktop Projects page: a clean photo banner, then a "Project collection"
- * with dropdown filters and a two-column grid.
+ * with dropdown filters and a three-column grid.
  *
  * Banner photo: drop a file at `public/projects/studio.webp` (it is layered
  * over the brand courtyard image, which shows until that file exists).
@@ -75,7 +75,7 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
   }
 
   return (
-    <div className={styles.page}>
+    <div className={cn(styles.page, styles.portfolio)} data-header-tone="dark">
       <section
         className={cn(styles.banner, styles.projectsHero)}
         data-header-tone="dark"
@@ -93,7 +93,7 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
         <div className={styles.collectionHead}>
           <h2 id="collection-title">Project collection</h2>
           <div className={styles.selects}>
-            <PremiumSelect
+            <PremiumSelect tone="dark"
               className={styles.select}
               label="Location"
               anyLabel="All locations"
@@ -101,7 +101,7 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
               options={cities.map((city) => ({ value: city, label: city }))}
               onValueChange={(value) => setParam("city", value)}
             />
-            <PremiumSelect
+            <PremiumSelect tone="dark"
               className={styles.select}
               label="Status"
               anyLabel="All statuses"
@@ -110,7 +110,7 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
               onValueChange={(value) => setParam("status", value)}
             />
             {types.length > 1 && (
-              <PremiumSelect
+              <PremiumSelect tone="dark"
                 className={styles.select}
                 label="Type"
                 anyLabel="All types"
@@ -129,20 +129,21 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
             <button type="button" className={cn(styles.btn, styles.btnGold)} style={{ marginTop: "1.5rem" }} onClick={clearAll}>Clear filters</button>
           </div>
         ) : (
-          <div className={styles.grid2}>
+          <div className={styles.projectGrid}>
             {filtered.map((project) => (
               <Link key={project.id} href={`/projects/${project.slug}`} className={styles.card}>
                 <div className={styles.photoFrame}>
                   {project.coverImage?.src ? (
-                    <Media src={project.coverImage.src} alt={project.coverImage.alt} ratio="auto" sizes="50vw" containerClassName="absolute inset-0 h-full w-full" />
+                    <Media src={project.coverImage.src} alt={project.coverImage.alt} ratio="auto" sizes="min(30vw, 600px)" containerClassName="absolute inset-0 h-full w-full" />
                   ) : <Cover seed={project.slug} />}
+                  {project.projectType && <span className={styles.vType} aria-hidden>{project.projectType}</span>}
                 </div>
                 <div className={styles.cap2}>
                   <div>
                     <h3>{project.name}</h3>
-                    <p>{project.location} · {PROJECT_STATUS_LABEL[project.status]}</p>
+                    <p>{project.location} <span aria-hidden>·</span> {PROJECT_STATUS_LABEL[project.status]}</p>
                   </div>
-                  <span className={styles.arrow} aria-hidden><ArrowUpRight size={18} /></span>
+                  <span className={styles.arrow} aria-hidden><ArrowUpRight size={16} strokeWidth={1.5} /></span>
                 </div>
               </Link>
             ))}
@@ -152,10 +153,10 @@ export function ProjectsPremium({ projects }: { projects: Project[]; stats?: Pro
 
       <section className={styles.cta} aria-labelledby="projects-cta">
         <div className={styles.ctaIntro}>
-          <h2 id="projects-cta">Find the place<br /><em>that feels like yours.</em></h2>
+          <h2 id="projects-cta">Arrange a<br /><em>site visit.</em></h2>
         </div>
         <div className={styles.ctaSide}>
-          <p>Tell us what you are looking for and our team will arrange a private visit or walk you through what is available.</p>
+          <p>Share your requirements and our sales team will arrange a visit or send you current availability and pricing.</p>
           <div className={styles.ctaActions}>
             <Link href="/contact?type=project" className={cn(styles.btn, styles.btnGold)}>Arrange a visit <ArrowUpRight size={18} aria-hidden /></Link>
             <Link href="/properties" className={cn(styles.btn, styles.btnGhost)}>Browse homes</Link>

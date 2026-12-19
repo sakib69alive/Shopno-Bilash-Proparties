@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import styles from "./Footer.module.css";
+import { DesktopOnly } from "@/components/mobile/DesktopOnly";
+import { MobileFooter } from "@/components/mobile/MobileFooter";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -30,7 +34,28 @@ const SOCIAL_PLATFORMS = [
   { key: "socialLinkedin", label: "LinkedIn", Icon: LinkedinIcon },
 ] as const satisfies { key: keyof CompanySettings; label: string; Icon: typeof InstagramIcon }[];
 
+function profileUrl(value?: string) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (["https:", "http:"].includes(url.protocol) && url.pathname.replaceAll("/", "")) return url.href;
+  } catch {
+    return;
+  }
+}
+
+export function PublicFooter({ settings }: { settings: CompanySettings | null }) {
+  return (
+    <>
+      <DesktopOnly><Footer settings={settings} /></DesktopOnly>
+      <MobileFooter settings={settings} />
+    </>
+  );
+}
+
 export function Footer({ settings }: { settings: CompanySettings | null }) {
+  const pathname = usePathname();
+  const legal = footerGroups.find(group => group.title === "Legal")?.links.some(link => link.href === pathname);
   const year = new Date().getFullYear();
   const contactRows = settings
     ? [
@@ -47,18 +72,18 @@ export function Footer({ settings }: { settings: CompanySettings | null }) {
       ].filter((row): row is (typeof row) & { value: string } => !!row.value)
     : [];
   const activeSocials = settings
-    ? SOCIAL_PLATFORMS.map((platform) => ({ ...platform, url: settings[platform.key] }))
+    ? SOCIAL_PLATFORMS.map((platform) => ({ ...platform, url: profileUrl(settings[platform.key]) }))
         .filter((platform): platform is typeof platform & { url: string } => !!platform.url)
     : [];
   const showContactRow = contactRows.length > 0 || activeSocials.length > 0;
 
   return (
-    <footer>
+    <footer className={legal ? styles.legal : undefined}>
       <Section spacing="sm" background="surface">
         <Container>
           <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
             <Reveal>
-              <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} />
+              <Logo tone={legal ? "inverted" : "default"} src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} />
               <p className="text-body-sm text-fg-subtle mt-4 max-w-xs">{brandBlurb}</p>
               <ul className="mt-6 flex flex-col gap-3">
                 {footerHighlights.map((highlight) => (

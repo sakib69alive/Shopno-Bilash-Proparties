@@ -23,12 +23,11 @@ import { MediaExperience } from "@/components/media/MediaExperience";
 export function UnitDetailM({ unit, project, otherUnits, children }: { unit: Unit; project: Project; otherUnits: Unit[]; children?: React.ReactNode }) {
   const photos = [unit.coverImage, ...unit.gallery.filter((g) => g.src !== unit.coverImage.src)];
 
-  // The floor-plan card already shows beds, baths, size and price.
+  // The floor-plan card already shows beds, baths, balconies, size and price.
   const details = [
     unit.unitNumber ? { label: "Unit", value: unit.unitNumber } : null,
     unit.floor !== undefined ? { label: "Floor", value: String(unit.floor) } : null,
     { label: "Type", value: unit.unitType },
-    unit.balconies !== undefined ? { label: "Balconies", value: String(unit.balconies) } : null,
     unit.parking !== undefined ? { label: "Parking", value: String(unit.parking) } : null,
     unit.facing ? { label: "Facing", value: unit.facing } : null,
   ].filter((d): d is { label: string; value: string } => d !== null);

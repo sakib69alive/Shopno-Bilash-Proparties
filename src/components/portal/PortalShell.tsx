@@ -224,7 +224,7 @@ export function PortalShell({ navItems, ownerName, unreadNotifications, settings
             scrolled && "shadow-[0_10px_24px_-10px_rgb(var(--shadow-color)/0.16)]",
           )}
         >
-          <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} className="h-11 sm:h-11" />
+          <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} variant="icon" className="h-11 sm:h-11" />
           <span aria-hidden className="bg-border-strong h-8 w-px shrink-0" />
           <p className="font-serif-display text-fg min-w-0 flex-1 truncate text-[1.375rem] leading-[1.05]">Owner portal</p>
           {notificationsItem && (
@@ -250,7 +250,7 @@ export function PortalShell({ navItems, ownerName, unreadNotifications, settings
 
         <main className="flex-1 pt-[calc(4.25rem+env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pt-0 lg:pb-0">{children}</main>
 
-        {/* Phone bottom navigation — floating capsule; the current tab grows into a green pill showing its name. */}
+        {/* Phone bottom navigation. The current tab expands to show its label. */}
         <nav aria-label="Portal" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 lg:hidden">
           <div
             style={{ borderColor: "rgb(255 255 255 / 0.28)" }}
@@ -277,7 +277,7 @@ export function PortalShell({ navItems, ownerName, unreadNotifications, settings
                   onClick={() => setTapped({ href: item.href, from: pathname })}
                   className={cn(
                     "relative flex h-12 min-w-0 touch-manipulation items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-semibold [-webkit-tap-highlight-color:transparent] transition-[flex-grow,background-color,color] duration-200 ease-[var(--ease-standard)]",
-                    active ? "bg-accent/90 text-accent-foreground grow-[2.4] px-3" : "grow text-white active:bg-white/15",
+                    active ? "bg-[#111111] text-white grow-[2.4] px-3" : "grow text-white active:bg-white/15",
                   )}
                 >
                   {Icon && <Icon aria-hidden className="size-[22px] shrink-0" strokeWidth={active ? 2.25 : 1.75} />}

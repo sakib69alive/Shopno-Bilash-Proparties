@@ -60,3 +60,6 @@ next-env.d.ts
 
 # alternate build output used for side-by-side verification
 /.next-*/
+
+# Lighthouse speed-check reports (npm run speed-check)
+/speed-reports/

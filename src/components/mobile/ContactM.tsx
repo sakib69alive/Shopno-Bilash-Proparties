@@ -1,187 +1,174 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
-import { AlertTriangle, Building2, Check, ChevronDown, Mail, MessageSquare, Phone, Send, User } from "lucide-react";
-import { contactPaths, hero } from "@/content/contact";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowUpRight, Check, ChevronDown, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
+import { contactPaths } from "@/content/contact";
+import { usePageHeaderVariant } from "@/components/navigation/HeaderVariantContext";
+import { telHref, whatsappHref } from "@/lib/contactLinks";
+import { useContactInfo } from "./MobileChrome";
+import { TextField } from "./Fields";
+import { PremiumSelect } from "@/components/ui/PremiumSelect";
+import { submitPublicEnquiry } from "@/features/crm/publicEnquiry";
 import {
-  CONTACT_METHOD_OPTIONS,
   DEVELOPMENT_INTENTION_OPTIONS,
   INVESTMENT_INTEREST_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
-  submitEnquiry,
 } from "@/components/contact/EnquiryForm";
 import type { EnquiryContext, EnquiryProjectOption } from "@/components/contact/ContactExperience";
-import { EnquirySuccessState } from "@/components/contact/EnquirySuccessState";
-import { cn } from "@/lib/utils";
-import { ChipRail } from "./ChipRail";
-import { ContactActions } from "./ContactActions";
-import { SelectField, TextAreaField, TextField } from "./Fields";
+import s from "./Enquire.module.css";
 
-type Status = "idle" | "loading" | "success" | "error";
-type Errors = Partial<Record<"name" | "phone" | "message", string>>;
+const CONTACT_METHODS = [{ value: "phone", label: "Phone" }, { value: "email", label: "Email" }];
 
-/**
- * Phone enquiry page: serif headline, one-tap WhatsApp / Call, a chip row
- * for what the visitor wants, then a short form — name, phone, message —
- * with everything else folded into "Add more details". Phone is the
- * required contact (email optional), which is how most enquiries reach this
- * team; the desktop form is unchanged. Project / unit context from the URL
- * (the unit page's "Enquire" button) is shown and submitted as hidden fields.
- */
-export function ContactM({ context, projects }: { context: EnquiryContext; projects: EnquiryProjectOption[] }) {
-  const [type, setType] = useState(context.enquiryType ?? "general");
-  const [status, setStatus] = useState<Status>("idle");
-  const [errors, setErrors] = useState<Errors>({});
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreId = useId();
+type Props = {
+  context: EnquiryContext;
+  projects: EnquiryProjectOption[];
+  hours?: string;
+  address?: string;
+  email?: string;
+};
 
-  const selectedPath = contactPaths.find((p) => p.value === type);
-  const projectOptions = projects.map((p) => ({ value: p.name, label: p.name }));
-  const constructionTypeOptions = Array.from(new Set(projects.map((p) => p.projectType))).map((v) => ({
-    value: v,
-    label: v,
-  }));
+export function ContactM({ context, projects, hours, address, email }: Props) {
+  usePageHeaderVariant("overlay");
+  const { phone, whatsapp } = useContactInfo();
+  const initial = contactPaths.find(path => path.value === context.enquiryType);
+  const [type, setType] = useState(initial?.value ?? (context.unitName ? "property" : context.projectName ? "project" : "general"));
+  const formRef = useRef<HTMLFormElement>(null);
+  const [method, setMethod] = useState("phone");
+  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [error, setError] = useState("");
+  const projectOptions = projects.map(({ name }) => ({ value: name, label: name }));
+  const constructionTypeOptions = Array.from(new Set(projects.map(p => p.projectType))).map(value => ({ value, label: value }));
+  const hasDetails = type !== "general" && !(type === "project" && context.projectName);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const name = String(form.get("name") ?? "").trim();
-    const phone = String(form.get("phone") ?? "").trim();
-    const message = String(form.get("message") ?? "").trim();
-
-    const next: Errors = {};
-    if (!name) next.name = "Please enter your name.";
-    if (!phone) next.phone = "Please enter a phone number we can reach you on.";
-    if (!message) next.message = "Please add a short message.";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    setStatus("loading");
-    try {
-      await submitEnquiry(form);
-      setStatus("success");
-    } catch {
-      setStatus("error");
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "loading") return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const phoneValue = String(data.get("phone") ?? "").trim();
+    const emailValue = String(data.get("email") ?? "").trim();
+    const invalid = [
+      [!String(data.get("name")).trim(), "name", "Please enter your name."],
+      [(method === "phone" || phoneValue) && (!/^\+?[\d ().-]+$/.test(phoneValue) || !/^\d{7,15}$/.test(phoneValue.replace(/\D/g, ""))), "phone", "Enter a valid phone number with 7 to 15 digits."],
+      [(method === "email" || emailValue) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue), "email", "Enter a valid email address."],
+      [!String(data.get("message")).trim(), "message", "Please add a short message."],
+    ] as const;
+    for (const [failed, field, reason] of invalid) {
+      if (failed) {
+        const input = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement;
+        input.setCustomValidity(reason);
+        input.reportValidity();
+        return;
+      }
     }
+    setStatus("loading");
+    setError("");
+    try {
+      const result = await submitPublicEnquiry(data);
+      if (result.ok) {
+        setStatus("success");
+        return;
+      }
+      setError(result.error || "Please try again.");
+    } catch {
+      setError("We couldn’t send your enquiry. Please check your connection and try again.");
+    }
+    setStatus("idle");
   }
 
   return (
-    <div className="px-[var(--gutter)] pt-6 pb-8 lg:hidden">
-      <p className="text-label text-fg-subtle uppercase">{hero.eyebrow}</p>
-      <h1 className="font-serif-display mt-2 text-[2.5rem] leading-[1.05] text-balance">{hero.headline}</h1>
-      <p className="text-fg-muted mt-3 text-base leading-relaxed">
-        Tell us a little and our team will follow up directly — or reach us right now.
-      </p>
-
-      <ContactActions className="mt-5" />
-
-      <div className="-mx-[var(--gutter)] mt-8">
-        <p className="text-label text-fg-subtle mb-3 px-[var(--gutter)] uppercase">What can we help with?</p>
-        <ChipRail
-          label="Enquiry type"
-          value={type}
-          onValueChange={setType}
-          chips={contactPaths.map((p) => ({ value: p.value, label: p.label }))}
-        />
-        {selectedPath && <p className="text-body-sm text-fg-muted mt-3 px-[var(--gutter)]">{selectedPath.description}</p>}
-      </div>
-
-      {status === "success" ? (
-        <div className="mt-8">
-          <EnquirySuccessState />
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="bg-surface-raised border-border mt-8 flex flex-col gap-4 rounded-[var(--m-radius-hero)] border p-5 shadow-md"
-        >
-          {(context.projectName || context.unitName) && (
-            <div className="bg-accent-soft flex items-center gap-3 rounded-[var(--m-radius-card)] p-3.5">
-              <span className="bg-bg text-accent flex size-10 shrink-0 items-center justify-center rounded-full">
-                <Building2 aria-hidden className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-caption text-fg-muted">Enquiring about</p>
-                <p className="text-[0.9375rem] leading-snug font-semibold">{context.projectName}</p>
-                {context.unitName && <p className="text-body-sm text-fg-muted">{context.unitName}</p>}
-              </div>
-            </div>
-          )}
-
-          <input type="hidden" name="enquiryType" value={type} />
-          {context.projectName && <input type="hidden" name="project" value={context.projectName} />}
-          {context.unitName && <input type="hidden" name="unit" value={context.unitName} />}
-
-          <TextField name="name" icon={User} label="Full name" autoComplete="name" placeholder="Your name" error={errors.name} />
-          <TextField
-            name="phone"
-            icon={Phone}
-            type="tel"
-            inputMode="tel"
-            label="Phone"
-            autoComplete="tel"
-            placeholder="01XXX-XXXXXX"
-            error={errors.phone}
-          />
-          <TextAreaField name="message" icon={MessageSquare} label="Message" rows={4} placeholder="How can we help?" error={errors.message} />
-
-          <div className="border-border rounded-[var(--m-radius-card)] border">
-            <button
-              type="button"
-              aria-expanded={moreOpen}
-              aria-controls={moreId}
-              onClick={() => setMoreOpen((v) => !v)}
-              className="flex min-h-14 w-full items-center justify-between px-4 text-left text-[0.9375rem] font-semibold"
-            >
-              Add more details
-              <ChevronDown
-                aria-hidden
-                className={cn("text-fg-subtle size-5 transition-transform duration-200", moreOpen && "rotate-180")}
+    <div className={s.page} data-overlay-hero data-header-tone="dark">
+      <div className={s.layout}>
+        <section className={s.intro}>
+          <h1>Get in <em>touch.</em></h1>
+          <p>Ask about a home, arrange a visit or discuss your land with our team.</p>
+          <div className={s.links}>
+            {whatsapp && <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />WhatsApp</a>}
+            {phone && <a href={telHref(phone)}><Phone aria-hidden />Call us</a>}
+            {email && <a href={`mailto:${email}`}>Email us <ArrowUpRight aria-hidden /></a>}
+          </div>
+        </section>
+        {status === "success" ? (
+          <div role="status" className={s.success}>
+            <Check aria-hidden />
+            <h2>Enquiry received.</h2>
+            <p>Thank you. Our team will follow up by {method}.</p>
+            <Link href="/projects">Explore projects ↗</Link>
+          </div>
+        ) : (
+          <form ref={formRef} className={s.form} onSubmit={handleSubmit} onChange={event => {
+            const el = event.target;
+            if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.setCustomValidity("");
+            setError("");
+          }}>
+            <fieldset disabled={status === "loading"}>
+              <legend>Your enquiry</legend>
+              {(context.projectName || context.unitName) && <p>{[context.projectName, context.unitName].filter(Boolean).join(" · ")}</p>}
+              {context.projectName && <input type="hidden" name="project" value={context.projectName} />}
+              {context.unitName && <input type="hidden" name="unit" value={context.unitName} />}
+              <PremiumSelect
+                className={s.select}
+                tone="dark"
+                label="What can we help with?"
+                name="enquiryType"
+                options={contactPaths}
+                value={type}
+                onValueChange={value => {
+                  setType(value);
+                  setError("");
+                }}
               />
-            </button>
-            <div
-              id={moreId}
-              inert={!moreOpen || undefined}
-              className={cn(
-                "grid transition-[grid-template-rows] duration-[250ms] ease-[var(--ease-standard)]",
-                moreOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-              )}
-            >
-              <div className="overflow-hidden">
-                <div className="flex flex-col gap-5 px-4 pb-5">
-                  <TextField name="email" icon={Mail} type="email" inputMode="email" label="Email" optional autoComplete="email" />
-                  <SelectField
-                    name="contactMethod"
-                    label="Preferred contact method"
-                    defaultValue="phone"
-                    options={[...CONTACT_METHOD_OPTIONS].reverse()}
-                  />
-
+              <div className={s.row}>
+                <label>Full name<input name="name" autoComplete="name" required maxLength={120} /></label>
+                <PremiumSelect
+                  className={s.select}
+                  tone="dark"
+                  label="Reply by"
+                  name="contactMethod"
+                  options={CONTACT_METHODS}
+                  value={method}
+                  onValueChange={value => {
+                    setMethod(value);
+                    setError("");
+                    formRef.current?.querySelectorAll("input").forEach(input => input.setCustomValidity(""));
+                  }}
+                />
+              </div>
+              <div className={s.row}>
+                <label>Phone{method !== "phone" && " (optional)"}<input type="tel" name="phone" autoComplete="tel" required={method === "phone"} maxLength={40} /></label>
+                <label>Email{method !== "email" && " (optional)"}<input type="email" name="email" autoComplete="email" required={method === "email"} maxLength={160} /></label>
+              </div>
+              <label>Message<textarea name="message" required rows={3} maxLength={4000} placeholder="What would you like to know?" /></label>
+              {hasDetails && <details key={type}>
+                <summary>Additional details (optional)<ChevronDown aria-hidden /></summary>
+                <div className={s.extra}>
                   {(type === "property" || type === "project") && (
                     <>
                       {!context.projectName && (
-                        <SelectField
+                        <PremiumSelect
+                          className={s.select}
+                          tone="dark"
                           name="projectOfInterest"
                           label="Project"
-                          optional
-                          placeholder="Select a development"
+                          anyLabel="Select a development"
                           options={projectOptions}
                         />
                       )}
                       {type === "property" && !context.unitName && (
-                        <TextField name="unitOfInterest" label="Property / unit" optional placeholder="e.g. 3-bedroom, 5th floor" />
+                        <TextField name="unitOfInterest" label="Property / unit" placeholder="e.g. 3-bedroom, 5th floor" />
                       )}
                       {type === "property" && (
                         <>
-                          <SelectField
+                          <PremiumSelect
+                            className={s.select}
+                            tone="dark"
                             name="propertyType"
                             label="Property type"
-                            optional
-                            placeholder="Any"
+                            anyLabel="Any"
                             options={PROPERTY_TYPE_OPTIONS}
                           />
-                          <TextField name="budget" label="Approximate budget" optional placeholder="e.g. ৳80 Lakh – ৳1.2 Crore" />
+                          <TextField name="budget" label="Approximate budget" placeholder="e.g. BDT 80 lakh to 1.2 crore" />
                         </>
                       )}
                     </>
@@ -189,13 +176,14 @@ export function ContactM({ context, projects }: { context: EnquiryContext; proje
 
                   {type === "land-jv" && (
                     <>
-                      <TextField name="landLocation" label="Land location" optional placeholder="e.g. Uttara, Dhaka" />
-                      <TextField name="landSize" label="Approximate land size" optional placeholder="e.g. 5 Katha" />
-                      <SelectField
+                      <TextField name="landLocation" label="Land location" placeholder="e.g. Uttara, Dhaka" />
+                      <TextField name="landSize" label="Approximate land size" placeholder="e.g. 5 Katha" />
+                      <PremiumSelect
+                        className={s.select}
+                        tone="dark"
                         name="developmentIntention"
                         label="Development intention"
-                        optional
-                        placeholder="Select one"
+                        anyLabel="Select one"
                         options={DEVELOPMENT_INTENTION_OPTIONS}
                       />
                     </>
@@ -203,19 +191,21 @@ export function ContactM({ context, projects }: { context: EnquiryContext; proje
 
                   {type === "investment" && (
                     <>
-                      <SelectField
+                      <PremiumSelect
+                        className={s.select}
+                        tone="dark"
                         name="investmentInterest"
                         label="Interest type"
-                        optional
-                        placeholder="Select one"
+                        anyLabel="Select one"
                         options={INVESTMENT_INTEREST_OPTIONS}
                       />
                       {!context.projectName && (
-                        <SelectField
+                        <PremiumSelect
+                          className={s.select}
+                          tone="dark"
                           name="projectOfInterest"
                           label="Project / opportunity"
-                          optional
-                          placeholder="Any / not sure yet"
+                          anyLabel="Any / not sure yet"
                           options={projectOptions}
                         />
                       )}
@@ -224,56 +214,34 @@ export function ContactM({ context, projects }: { context: EnquiryContext; proje
 
                   {type === "construction" && (
                     <>
-                      <SelectField
+                      <PremiumSelect
+                        className={s.select}
+                        tone="dark"
                         name="constructionProjectType"
                         label="Project type"
-                        optional
-                        placeholder="Select one"
+                        anyLabel="Select one"
                         options={constructionTypeOptions}
                       />
-                      <TextField name="constructionLocation" label="Location" optional placeholder="e.g. Gulshan, Dhaka" />
+                      <TextField name="constructionLocation" label="Location" placeholder="e.g. Gulshan, Dhaka" />
                       <TextField
                         name="constructionScope"
                         label="Approximate scope"
-                        optional
                         placeholder="New build, renovation, management only"
                       />
                     </>
                   )}
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {status === "error" && (
-            <div role="alert" className="border-error/30 bg-error-soft flex items-start gap-3 rounded-[var(--m-radius-card)] border p-4">
-              <AlertTriangle aria-hidden className="text-error mt-0.5 size-4 shrink-0" />
-              <p className="text-body-sm text-error">
-                Something went wrong sending your enquiry. Nothing you entered was lost — please try again.
-              </p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            className="bg-accent text-accent-foreground text-button flex h-14 w-full items-center justify-center gap-2 rounded-full text-base transition-transform active:scale-[0.98] disabled:opacity-70"
-          >
-            {status === "loading" ? (
-              "Sending…"
-            ) : (
-              <>
-                <Send aria-hidden className="size-4.5" />
-                Send enquiry
-              </>
-            )}
-          </button>
-          <p className="text-caption text-fg-subtle flex items-center justify-center gap-1.5 text-center">
-            <Check aria-hidden className="size-3.5" />
-            A real person on our team reads every enquiry.
-          </p>
-        </form>
-      )}
+              </details>}
+              {error && <p role="alert">{error}</p>}
+              <button type="submit">{status === "loading" ? "Sending…" : "Send enquiry"} <ArrowUpRight aria-hidden /></button>
+            </fieldset>
+          </form>
+        )}
+        {(hours || address) && <div className={s.office}>
+          {hours && <p><strong>Office hours</strong>{hours}</p>}
+          {address && <p><strong>Office address</strong>{address}</p>}
+        </div>}
+      </div>
     </div>
   );
 }

@@ -50,6 +50,7 @@ export function AdminSidebar({ role, incompleteHrefs, settings }: AdminSidebarPr
           src={settings?.logo}
           mode={settings?.logoMode}
           displayName={settings?.displayName}
+          variant="icon"
           className="h-11 sm:h-11"
         />
         <span className="text-caption text-fg-subtle"><AdminText>{"Admin"}</AdminText></span>

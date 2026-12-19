@@ -15,7 +15,7 @@ import { BlueprintImage } from "./BlueprintImage";
  * shows rooms, so the behaviour and the animation stay identical across the whole product.
  */
 
-// "Zoom in on what I press" — a tick the visitor can set beside every plan. OFF unless they tick it; one tick covers every plan on the page,
+// "Zoom to the selected room" — a tick the visitor can set beside every plan. OFF unless they tick it; one tick covers every plan on the page,
 // so the behaviour is the same wherever rooms are shown.
 let zoomPreference = false;
 const zoomListeners = new Set<() => void>();
@@ -38,7 +38,7 @@ function useRoomZoom(): [boolean, (value: boolean) => void] {
 }
 
 /** The tick itself — shown by every RoomPicker. */
-function ZoomTick({ className, label = "Zoom in on what I press" }: { className?: string; label?: string }) {
+function ZoomTick({ className, label = "Zoom to the selected room" }: { className?: string; label?: string }) {
   const [zoom, setZoom] = useRoomZoom();
   return (
     <label className={cn("text-body-sm text-fg-muted flex w-fit cursor-pointer items-center justify-start gap-2 self-start text-left select-none", className)}>
@@ -89,6 +89,16 @@ const TONES = {
     tagBg: "#ffd678",
     tagText: "#10325b",
   },
+  // The public phone site's dark drafting sheet: warm ivory linework on graphite, champagne for a pressed room.
+  night: {
+    veil: "#131311",
+    liftBg: "#22211d",
+    stroke: "#e6d3a8",
+    imgFilter: "invert(1) sepia(0.15) saturate(0.7) brightness(1.2)",
+    shadow: "drop-shadow(0 12px 18px rgb(0 0 0 / 0.65))",
+    tagBg: "#e6d3a8",
+    tagText: "#131311",
+  },
 } as const;
 
 // Door colours — chosen to stand apart from the plan's own white/ink lines AND from the yellow outline of a pressed room.
@@ -97,6 +107,7 @@ const DOOR_COLORS: Record<RoomTone, { main: string; room: string }> = {
   blue: { main: "#3df09a", room: "#ff5c8a" },
   monochrome: { main: "#fff", room: "#bfbfbf" },
   midnight: { main: "#3df09a", room: "#ff5c8a" },
+  night: { main: "#5fd39a", room: "#ff7a9c" },
 };
 
 const polygonClip = (points: [number, number][]) => `polygon(${points.map(([x, y]) => `${+(x * 100).toFixed(2)}% ${+(y * 100).toFixed(2)}%`).join(", ")})`;
@@ -185,7 +196,7 @@ export function RoomStage({
   });
   const doorColors = DOOR_COLORS[tone];
 
-  // Only when the visitor has ticked "Zoom in on what I press": the plan glides to centre the pressed rooms and magnifies them.
+  // Only when the visitor has ticked "Zoom to the selected room": the plan glides to centre the pressed rooms and magnifies them.
   const [zoomOn] = useRoomZoom();
 
   // The window onto the drawing: the whole thing, or just the chosen flat (plus a small margin).
@@ -283,7 +294,7 @@ export function RoomStage({
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- uploaded drawing, laid exactly under the room shapes
-            <img src={src} alt={alt} draggable={false} style={baseImgStyle} className={cn("absolute inset-0 size-full object-contain", (tone === "blue" || tone === "monochrome") && "mix-blend-screen")} />
+            <img src={src} alt={alt} draggable={false} style={baseImgStyle} className={cn("absolute inset-0 size-full object-contain", (tone === "blue" || tone === "monochrome" || tone === "night") && "mix-blend-screen")} />
           )}
 
           {/* A whole-floor plan with one flat lit: the others are veiled, this one glows. */}
@@ -319,7 +330,7 @@ export function RoomStage({
               <div key={room.id} aria-hidden className="pointer-events-none absolute inset-0" style={{ filter: t.shadow }}>
                 <div className="room-lift absolute inset-0" style={{ clipPath: polygonClip(room.points), transformOrigin: `${cx * 100}% ${cy * 100}%`, backgroundColor: t.liftBg }}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- same drawing again, clipped to the room */}
-                  <img src={src} alt="" draggable={false} style={{ filter: t.imgFilter || undefined }} className="absolute inset-0 size-full object-contain" />
+                  <img src={src} alt="" draggable={false} style={{ filter: t.imgFilter || undefined }} className={cn("absolute inset-0 size-full object-contain", tone === "night" && "mix-blend-screen")} />
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
                     <polygon points={polygonAttr(room.points)} fill="none" stroke={t.stroke} strokeWidth={3.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                   </svg>
@@ -380,7 +391,7 @@ function RoomButton({ room, active, onClick }: { room: PlanRoom; active: boolean
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "shrink-0 touch-manipulation rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
+        "inline-flex h-10 shrink-0 touch-manipulation items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
         active ? "bg-accent text-accent-foreground border-transparent shadow-md" : "bg-surface-raised border-border text-fg hover:border-fg-subtle",
       )}
     >
@@ -397,8 +408,8 @@ function GroupButton({ label, count, active, onClick }: { label: string; count: 
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[0.8125rem] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
-        active ? "bg-fg text-bg border-transparent shadow-md" : "bg-surface border-fg/50 text-fg hover:border-fg",
+        "inline-flex h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 [-webkit-tap-highlight-color:transparent] active:scale-95",
+        active ? "bg-fg text-bg border-transparent shadow-md" : "border-border-strong text-fg-muted bg-transparent hover:border-fg",
       )}
     >
       <Layers aria-hidden className="size-3.5" />
@@ -493,10 +504,10 @@ export function RoomPicker({ plan: fullPlan, selectedIds, onSelect, className, o
             </span>
           ))}
         </div>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <ZoomTick />
+        <div className="border-border mt-4 flex items-center justify-between gap-3 border-t pt-4">
+          <ZoomTick label="Zoom to room" className="self-center whitespace-nowrap" />
           {onEnlarge && (
-            <button type="button" onClick={onEnlarge} aria-label="Enlarge floor plan" className="bg-accent-soft text-accent flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold">
+            <button type="button" onClick={onEnlarge} aria-label="Enlarge floor plan" className="border-border-strong text-fg flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold">
               <Maximize2 aria-hidden className="size-4" />
               Enlarge
             </button>

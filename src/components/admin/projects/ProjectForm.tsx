@@ -10,7 +10,8 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
-import { Media } from "@/components/ui/Media";
+import { AdminImageField } from "@/components/admin/settings/AdminImageField";
+import { CoverGuideButton } from "@/components/admin/blueprintAi/CoverGuide";
 import { StructureBuilder } from "@/components/admin/projects/StructureBuilder";
 import { UnitTypesField } from "@/components/admin/projects/UnitTypesField";
 import type { Project } from "@/types/project";
@@ -153,17 +154,10 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
       </div>
 
       <h2 className="text-label text-fg-subtle -mb-2 uppercase">Media</h2>
-      {project?.media.coverImage && (
-        <Media src={project.media.coverImage} alt="" ratio="standard" radius="md" containerClassName="max-w-xs" sizes="320px" />
-      )}
+      <CoverGuideButton />
+      <AdminImageField projectCover label="Cover Image" name="coverImage" currentSrc={project?.media.coverImage}
+        helperText="4:5 portrait · 2400 × 3000 px recommended. JPG, PNG or WebP up to 15 MB. Leave empty to keep the existing image." />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input
-          label="Cover Image"
-          name="coverImage"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          helperText={project?.media.coverImage ? "Leave empty to keep the current cover image." : "JPG, PNG or WEBP, up to 15MB."}
-        />
         <Input
           label="Gallery Images"
           name="gallery"

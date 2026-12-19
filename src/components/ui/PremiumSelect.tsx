@@ -28,7 +28,7 @@ export function PremiumSelect({
   label: string;
   options: PremiumOption[];
   /** The "no filter" row, e.g. "Anywhere". Picking it clears the value. */
-  anyLabel: string;
+  anyLabel?: string;
   value?: string;
   onValueChange?: (value: string) => void;
   tone?: "light" | "dark";
@@ -36,14 +36,14 @@ export function PremiumSelect({
 }) {
   const id = useId();
   const [menu, setMenu] = useState<{ above: boolean; maxHeight: number } | null>(null);
-  const [localValue, setLocalValue] = useState("");
+  const [localValue, setLocalValue] = useState(anyLabel === undefined ? options[0]?.value ?? "" : "");
   const value = controlledValue ?? localValue;
   const open = menu !== null;
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const rows: PremiumOption[] = [{ value: "", label: anyLabel }, ...options];
+  const rows: PremiumOption[] = anyLabel === undefined ? options : [{ value: "", label: anyLabel }, ...options];
   const current = rows.find((r) => r.value === value) ?? rows[0];
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export function PremiumSelect({
 
   function openMenu() {
     const bounds = trigger.current?.getBoundingClientRect();
-    if (!bounds) return;
+    if (!bounds || rows.length === 0) return;
     const menuHeight = Math.min(288, rows.length * 42 + 14);
     const below = window.innerHeight - bounds.bottom - 16;
     const above = bounds.top - 16;
@@ -112,7 +112,7 @@ export function PremiumSelect({
       e.preventDefault();
       choose(active);
     } else if (e.key.length === 1) {
-      const i = rows.findIndex((r, idx) => idx > 0 && r.label.toLowerCase().startsWith(e.key.toLowerCase()));
+      const i = rows.findIndex((r) => r.label.toLowerCase().startsWith(e.key.toLowerCase()));
       if (i >= 0) setActive(i);
     }
   }
@@ -126,7 +126,7 @@ export function PremiumSelect({
         type="button"
         role="combobox"
         aria-haspopup="listbox"
-        aria-labelledby={`${id}-label`}
+        aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}
         aria-activedescendant={open ? `${id}-option-${active}` : undefined}
@@ -140,12 +140,12 @@ export function PremiumSelect({
           "group flex h-[3.375rem] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition-colors",
           dark
             ? "border-white/15 bg-white/[0.07] text-white hover:bg-white/[0.12] focus-visible:border-[var(--color-premium)] aria-expanded:border-[var(--color-premium)] aria-expanded:bg-white/[0.12]"
-            : "border-[#d9d2c3] bg-[#fffdf8] text-[#18251c] hover:border-[#77816a] aria-expanded:border-[#64735e] aria-expanded:bg-[#f1f3eb]",
+            : "border-[#d9d2c3] bg-[#fffdf8] text-[#18251c] hover:border-[#77816a] aria-expanded:border-[#64735e] aria-expanded:bg-[#f1f3eb] max-lg:[.public-site_&]:border-border-strong max-lg:[.public-site_&]:bg-surface-raised max-lg:[.public-site_&]:text-fg max-lg:[.public-site_&]:aria-expanded:bg-surface",
         )}
       >
         <span className="min-w-0">
           <span id={`${id}-label`} className={cn("block text-[0.625rem] leading-tight font-semibold tracking-[0.12em] uppercase", dark ? "text-[var(--color-premium)]" : "text-[#596353]")}>{label}</span>
-          <span className={cn("mt-0.5 block truncate text-sm leading-tight font-semibold", dark && !value && "text-white/75")}>{current.label}</span>
+          <span id={`${id}-value`} className={cn("mt-0.5 block truncate text-sm leading-tight font-semibold", dark && !value && "text-white/75")}>{current?.label}</span>
         </span>
         <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", dark ? "bg-white/10 text-white/75" : "bg-[#edefe6] text-[#435340] group-aria-expanded:bg-[#e0e7d9]")}>
           <ChevronDown aria-hidden className={cn("size-3.5 motion-safe:transition-transform motion-safe:duration-200", open && "rotate-180")} />
@@ -161,7 +161,7 @@ export function PremiumSelect({
           data-lenis-prevent
           style={{ maxHeight: menu.maxHeight }}
           className={cn(
-            "absolute inset-x-0 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#ddd6c7] bg-[#fffdf8] p-1.5 text-[#18251c] shadow-[0_12px_32px_rgb(17_32_24/0.18)] [color-scheme:light]",
+            "absolute inset-x-0 z-40 overflow-y-auto overscroll-contain rounded-xl border border-[#ddd6c7] bg-[#fffdf8] p-1.5 text-[#18251c] shadow-[0_12px_32px_rgb(17_32_24/0.18)] [color-scheme:light] max-lg:[.public-site_&]:border-border max-lg:[.public-site_&]:bg-surface-raised max-lg:[.public-site_&]:text-fg max-lg:[.public-site_&]:[color-scheme:dark]",
             menu.above ? "bottom-full mb-2" : "top-full mt-2",
           )}
         >
@@ -173,6 +173,7 @@ export function PremiumSelect({
                 id={`${id}-option-${i}`}
                 role="option"
                 aria-selected={selected}
+                data-active={i === active || undefined}
                 onPointerEnter={() => setActive(i)}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(i)}

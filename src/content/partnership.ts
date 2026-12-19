@@ -19,14 +19,14 @@ export const statement =
 export const twoPaths = {
   landowner: {
     label: "Landowners",
-    title: "You own the land. We develop it.",
+    title: "Joint venture for landowners",
     description:
       "If you own land or an existing property with development potential, we can plan, build and deliver a project on it through a joint-venture arrangement — without you needing construction or development expertise.",
     anchor: "process",
   },
   investor: {
     label: "Investors & Partners",
-    title: "You bring capital. We bring the project.",
+    title: "Investment and partnership",
     description:
       "If you're interested in participating in property development — as a capital partner or development collaborator — we structure opportunities around specific, real projects.",
     anchor: "investment",
@@ -111,7 +111,7 @@ export const trust = [
     description: "The same team that proposes a project sees it through to handover — no handoffs partway.",
   },
   {
-    title: "Project-by-Project Honesty",
+    title: "Realistic Assessments",
     description: "We discuss what's realistic for a specific piece of land or project, not a one-size-fits-all pitch.",
   },
 ];

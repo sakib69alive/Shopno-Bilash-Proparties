@@ -185,6 +185,25 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         </div>
       </fieldset>
 
+      <h2 id="home-slider" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase"><AdminText>{"Home page slider"}</AdminText></h2>
+      <Switch
+        name="homeSliderAutoplay"
+        label="Move the Selected projects slider by itself"
+        description="On (default): on the home page, phone and computer, the project photos change to the next one every few seconds. It stops while a visitor touches or points at it. Off: it only moves when the visitor swipes or taps the arrows."
+        defaultChecked={settings.homeSliderAutoplay ?? true}
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Input
+          label="Seconds per project"
+          name="homeSliderSeconds"
+          type="number"
+          min={3}
+          max={15}
+          defaultValue={settings.homeSliderSeconds ?? 5}
+          helperText="Between 3 and 15 seconds."
+        />
+      </div>
+
       <h2 className="text-label text-fg-subtle mt-2 uppercase"><AdminText>{"Security"}</AdminText></h2>
       <Switch
         name="requireOwnerPin"

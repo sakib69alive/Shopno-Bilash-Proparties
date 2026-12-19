@@ -1,3 +1,4 @@
+import { formatContentDate } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,7 +75,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
             </Link>
           </Reveal>
           <Reveal delay={60} as="p" className="text-label text-fg-subtle mb-4 uppercase">
-            {article.category} · {article.date}
+            {article.category} · {formatContentDate(article.date)}
           </Reveal>
           <Reveal delay={100}>
             <h1 className="text-display-l text-balance">{article.title}</h1>
@@ -154,7 +155,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
                   >
                     <span>
                       <span className="text-label text-fg-subtle uppercase">
-                        {story.category} · {story.date}
+                        {story.category} · {formatContentDate(story.date)}
                       </span>
                       <span className="text-h3 mt-1 block transition-colors duration-200 group-hover:text-accent">
                         {story.title}

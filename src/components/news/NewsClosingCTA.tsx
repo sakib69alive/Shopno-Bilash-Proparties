@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 
 export function NewsClosingCTA() {
   return (
-    <section data-header-tone="dark" className="bg-fg relative overflow-hidden py-24 text-center sm:py-32 lg:py-40">
+    <section data-header-tone="dark" className="bg-fg max-lg:bg-surface-raised max-lg:border-border max-lg:border-y relative overflow-hidden py-24 text-center sm:py-32 lg:py-40">
       <SkylineBars className="pointer-events-none absolute inset-0 hidden h-full w-full text-white/10 sm:block" />
       <Container className="relative">
         <Reveal delay={80}>
           <p className="text-display-l mx-auto max-w-3xl text-balance text-white">
-            Follow the projects behind the headlines.
+            View our current projects.
           </p>
         </Reveal>
         <Reveal delay={200}>

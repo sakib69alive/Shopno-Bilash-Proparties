@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { resolveOwnerContext } from "@/lib/ownerContext";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { BlueprintPaper } from "@/components/portal/BlueprintPaper";
-import { StatusBadge } from "@/components/ui/Badge";
+import { OWNER_UNIT_STATUS_LABEL } from "@/lib/ownerFriendlyLabels";
 import { Car } from "lucide-react";
 import { getOwnerUnits, getOwnerParking } from "@/features/ownerPortal/queries";
 import { PARKING_TYPE_MAP } from "@/lib/parkingTypeIcons";
@@ -80,7 +80,9 @@ export async function PropertyListPage({ base }: { base: string }) {
                   <p className="text-h4 text-fg">{unit.unitNumber}</p>
                   <p className="text-body-sm text-fg-muted mt-0.5">{project?.name ?? "—"}</p>
                 </div>
-                <StatusBadge status={unit.status} />
+                <span className="bg-surface text-fg-muted shrink-0 rounded-full px-2.5 py-1 text-xs font-medium">
+                  {OWNER_UNIT_STATUS_LABEL[unit.status]}
+                </span>
               </div>
             </Link>
           );

@@ -51,22 +51,24 @@ export function MobileFooter({ settings }: { settings: CompanySettings | null })
     : [];
   const hasPhone = !!settings?.phone;
   const hasWhatsapp = !!settings?.whatsapp;
+  const socialsUp = socials.length > 0 && socials.length <= 3;
 
   return (
-    <footer className="bg-fg text-white mt-6 rounded-t-[var(--m-radius-hero)] pt-9 pb-[calc(var(--m-bar-h)+env(safe-area-inset-bottom)+1.5rem)] lg:hidden">
+    <footer className="bg-[#1c1b19] text-white mt-6 rounded-t-[var(--m-radius-hero)] pt-9 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] lg:hidden">
       <div className="px-[var(--gutter)]">
-        {/* Headline and logo share one height: the logo stretches to match the three-line headline beside it. */}
-        <div className="flex items-stretch justify-between gap-3 pb-3">
-          <p className="font-serif-display max-w-[11ch] text-[1.875rem] leading-[1.1] text-balance">{statement}</p>
-          <div className="flex min-w-0 shrink-0 items-center justify-end">
-            <Logo
-              src={settings?.logo}
-              mode={settings?.logoMode}
-              displayName={settings?.displayName}
-              tone="inverted"
-              className="mr-2 h-[7.5rem] sm:h-[7.5rem]"
-            />
-          </div>
+        {/* The logo leads the footer; up to three social links sit on its right (more than that wrap below, further down). */}
+        <div className="flex items-center justify-between gap-4">
+          <Logo
+            src={settings?.logo}
+            mode={settings?.logoMode}
+            displayName={settings?.displayName}
+            tone="inverted"
+            className="h-[4.25rem] sm:h-[4.25rem]"
+          />
+          {socialsUp && <SocialLinks socials={socials} />}
+        </div>
+        <div className="mt-7 border-t border-white/15 pt-6">
+          <p className="font-serif-display text-[1.875rem] leading-[1.12] text-balance">{statement}</p>
         </div>
         <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">{brandBlurb}</p>
 
@@ -122,23 +124,7 @@ export function MobileFooter({ settings }: { settings: CompanySettings | null })
           </ul>
         )}
 
-        {socials.length > 0 && (
-          <ul className="mt-6 flex items-center gap-2.5">
-            {socials.map(({ key, label, Icon, url }) => (
-              <li key={key}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white/90"
-                >
-                  <Icon className="size-5" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+        {socials.length > 0 && !socialsUp && <SocialLinks socials={socials} className="mt-6" />}
 
         <Accordion
           className="mt-7 divide-white/10 border-y border-white/10 [&_h3_svg]:text-white/50 [&_h3_span]:text-[0.9375rem] [&_h3_span]:font-semibold"
@@ -173,5 +159,27 @@ export function MobileFooter({ settings }: { settings: CompanySettings | null })
         </div>
       </div>
     </footer>
+  );
+}
+
+type SocialLink = { key: string; label: string; Icon: (props: { className?: string }) => React.ReactNode; url: string };
+
+function SocialLinks({ socials, className }: { socials: SocialLink[]; className?: string }) {
+  return (
+    <ul className={`flex shrink-0 items-center gap-2 ${className ?? ""}`}>
+      {socials.map(({ key, label, Icon, url }) => (
+        <li key={key}>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={label}
+            className="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/85 transition-colors active:bg-white/10"
+          >
+            <Icon className="size-[1.125rem]" />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

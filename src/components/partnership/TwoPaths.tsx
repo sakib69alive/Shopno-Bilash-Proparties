@@ -35,7 +35,7 @@ export function TwoPaths() {
       <Reveal
         delay={100}
         data-header-tone="dark"
-        className="bg-fg relative overflow-hidden border-b-2 border-white/15 text-white"
+        className="bg-fg max-lg:bg-surface-raised relative overflow-hidden border-b-2 border-white/15 text-white"
       >
         <ArchitecturalMotif
           fit="cover"

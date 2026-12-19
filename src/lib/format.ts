@@ -50,6 +50,12 @@ export function formatDate(date: Date): string {
   return `${day} ${month} ${year}`;
 }
 
+/** A date typed into website content ("2026-10-12") shown as "12 Oct 2026"; anything that is not a date is shown as written. */
+export function formatContentDate(value: string): string {
+  const date = new Date(value);
+  return /^\d{4}-\d{2}-\d{2}/.test(value) && !Number.isNaN(date.getTime()) ? formatDate(date) : value;
+}
+
 /** `formatDate` plus a 24h time — for logs (Audit Log, Activity Feed) where same-day entries need to stay distinguishable and orderable, not just dated. */
 export function formatDateTime(date: Date): string {
   const hours = String(date.getHours()).padStart(2, "0");

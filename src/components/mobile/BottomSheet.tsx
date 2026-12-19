@@ -111,7 +111,7 @@ export function BottomSheet({ open, onClose, title, children, className, panelCl
       <div
         onClick={onClose}
         className={cn(
-          "absolute inset-0 bg-[#0d1b14]/55 backdrop-blur-[5px] transition-opacity duration-300 ease-[var(--ease-standard)]",
+          "absolute inset-0 bg-black/65 backdrop-blur-[5px] transition-opacity duration-300 ease-[var(--ease-standard)]",
           open ? "opacity-100" : "opacity-0",
         )}
       />
@@ -132,7 +132,7 @@ export function BottomSheet({ open, onClose, title, children, className, panelCl
         }}
         className={cn(
           textured
-            ? "bg-surface border-premium/50 border-t shadow-[0_-24px_70px_-10px_rgba(15,30,22,0.45),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl"
+            ? "bg-surface border-premium/50 border-t shadow-[0_-24px_70px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl"
             : "bg-bg",
           "absolute inset-x-0 bottom-0 flex max-h-[88svh] flex-col rounded-t-[var(--m-radius-hero)]",
           // `invisible` when closed (flips only after the slide-out finishes): translate-y-full alone parks the panel just

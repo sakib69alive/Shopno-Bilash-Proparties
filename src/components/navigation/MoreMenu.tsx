@@ -53,13 +53,13 @@ export function MoreMenu({ tone = "default" }: { tone?: "default" | "inverted" }
       {open && (
         <ul
           id={menuId}
-          className="absolute top-full right-0 z-50 mt-3 min-w-52 rounded-2xl border border-white/60 bg-white/45 p-1.5 shadow-[0_20px_50px_-12px_rgba(20,15,5,.35),inset_0_1px_0_rgba(255,255,255,.7)] backdrop-blur-2xl backdrop-saturate-[1.8]"
+          className="absolute top-full right-0 z-50 mt-3 min-w-52 rounded-2xl border border-white/20 bg-[#111110]/80 p-1.5 text-[#f5efe4] shadow-[0_20px_50px_-12px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-2xl backdrop-saturate-[1.4]"
         >
           {PUBLIC_NAV_MORE.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="text-body-sm block rounded-xl px-3.5 py-2.5 text-[#18251c] transition-colors hover:bg-white/55 hover:shadow-[inset_0_1px_0_rgba(255,255,255,.8)]"
+                className="text-body-sm block rounded-xl px-3.5 py-2.5 text-[#f5efe4] transition-colors hover:bg-white/10 hover:shadow-[inset_0_1px_0_rgba(255,255,255,.12)]"
               >
                 {item.label}
               </Link>

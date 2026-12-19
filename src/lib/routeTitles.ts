@@ -68,7 +68,7 @@ const MOBILE_STATIC_TITLES: Record<string, string> = {
   "/projects": "Projects",
   "/properties": "Properties",
   "/services": "Services",
-  "/landowners": "Landowners & JV",
+  "/landowners": "Landowners",
   "/gallery": "Gallery",
   "/news": "News",
   "/contact": "Enquire",

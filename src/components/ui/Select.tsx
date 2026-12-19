@@ -38,7 +38,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={!!error || undefined}
             aria-describedby={messageId}
             className={cn(
-              "text-body w-full appearance-none h-12 rounded-lg border border-[#d6ccb4] bg-[#fffdf8] px-4 pr-10 shadow-[inset_0_1px_2px_rgba(60,45,20,.05)] hover:border-[#b9ab88] text-fg outline-none transition-colors duration-150",
+              "text-body w-full appearance-none h-12 rounded-lg border border-[#d6ccb4] bg-[#fffdf8] max-lg:[.public-site_&]:border-border-strong max-lg:[.public-site_&]:bg-surface-raised px-4 pr-10 shadow-[inset_0_1px_2px_rgba(60,45,20,.05)] hover:border-[#b9ab88] text-fg outline-none transition-colors duration-150",
               "focus:border-accent focus:bg-white focus:ring-4 focus:ring-accent/10",
               error && "border-error focus:border-error focus:ring-error-soft",
               disabled && "bg-disabled-bg text-disabled-fg border-border cursor-not-allowed",

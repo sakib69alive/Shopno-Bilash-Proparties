@@ -107,7 +107,7 @@ export async function OwnerPaymentsPage({ base }: { base: string }) {
         <p className="text-label text-fg-subtle uppercase">Payments</p>
         <h1 className="text-display-m text-fg mt-2">Financial Overview</h1>
         <p className="text-body text-fg-muted mt-1">
-          All properties, combined.
+          Review your property purchase balances and any shared construction charges.
         </p>
       </div>
 
@@ -123,9 +123,7 @@ export async function OwnerPaymentsPage({ base }: { base: string }) {
 
           {hasAnyPlan && (
             <>
-              {saleSummaries.length > 0 && (
-                <p className="text-label text-fg-subtle -mb-4 uppercase">Shared construction costs</p>
-              )}
+              <h2 id="construction-costs" className="text-h3 text-fg -mb-4 scroll-mt-24">Shared construction costs</h2>
               <Reveal>
                 <PaymentProgressHero
                   totalPayable={outstanding.totalPayable}

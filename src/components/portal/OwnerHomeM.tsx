@@ -31,6 +31,7 @@ export interface OwnerHomeMProps {
   /** The office has switched this owner's flat money details off. */
   flatHidden?: boolean;
   flatPayments: {
+    count: number;
     price: number;
     paid: number;
     remaining: number;
@@ -59,7 +60,7 @@ const EYEBROW = "text-accent text-[0.6875rem] font-semibold tracking-[0.24em] up
 function Bar({ percent }: { percent: number }) {
   return (
     <div className="bg-border mt-4 h-1 overflow-hidden rounded-full">
-      <div className="bg-accent h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, percent))}%` }} />
+      <div className="bg-accent h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} />
     </div>
   );
 }
@@ -88,18 +89,18 @@ export function OwnerHomeM(p: OwnerHomeMProps) {
           </p>
         )}
 
-        <p aria-hidden className="text-fg-subtle flex items-center justify-center gap-1.5 text-xs">
+        <a href="#home-payments" className="text-fg-subtle flex items-center justify-center gap-1.5 text-xs">
           Payments &amp; progress
-          <ChevronDown className="size-3.5" />
-        </p>
+          <ChevronDown aria-hidden className="size-3.5" />
+        </a>
       </div>
 
-      <div className="divide-border border-border mt-6 divide-y border-t">
+      <div id="home-payments" className="divide-border border-border mt-3 scroll-mt-24 divide-y border-t">
         {p.paymentFlats && p.paymentFlats.length > 0 && !p.flatHidden ? (
           <HomePaymentsBlock base={p.base} flats={p.paymentFlats} combined={flat} contactPhone={p.contactPhone} />
         ) : (
         <Link href={`${p.base}/payments`} className="active:bg-surface -mx-[var(--gutter)] block px-[var(--gutter)] py-7 transition-colors">
-          <p className={EYEBROW}>Payments</p>
+          <p className={EYEBROW}>{hasPlan && !p.flatHidden && !flat ? "Shared construction costs" : "Property payments"}</p>
           {p.flatHidden ? (
             <p className="text-fg-muted mt-3 text-sm">Your payment details are not shown online right now. Please contact the office for your latest statement.</p>
           ) : flat ? (
@@ -155,16 +156,28 @@ export function OwnerHomeM(p: OwnerHomeMProps) {
         </Link>
         )}
 
+        {hasPlan && (p.paymentFlats?.length || p.flatHidden || flat) ? (
+          <Link href={`${p.base}/payments#construction-costs`} className="active:bg-surface -mx-[var(--gutter)] block px-[var(--gutter)] py-6 transition-colors">
+            <p className={EYEBROW}>Shared construction costs</p>
+            <p className="text-fg mt-2 text-lg font-semibold">{formatBDT(p.totalOutstanding)} remaining</p>
+            {p.nextInstallment && (
+              <p className="text-fg-muted mt-1 text-sm">
+                Next {formatBDT(p.nextInstallment.amount)} · {formatDate(new Date(p.nextInstallment.dueDate))} · {STATUS_LABEL[p.nextInstallment.status]}
+              </p>
+            )}
+          </Link>
+        ) : null}
+
         <Link href={`${p.base}/construction`} className="active:bg-surface -mx-[var(--gutter)] block px-[var(--gutter)] py-7 transition-colors">
           <p className={EYEBROW}>Construction</p>
-          {p.built !== null && p.built > 0 ? (
+          {p.built !== null ? (
             <>
               <p className="font-serif-display text-fg mt-3 text-[2.5rem] leading-none">{p.built}% built</p>
-              <p className="text-fg-muted mt-2 text-sm">{p.currentStage ? `${p.currentStage} — currently underway` : "Work is underway"}</p>
+              <p className="text-fg-muted mt-2 text-sm">{p.currentStage ?? "Based on reported project progress"}</p>
               <Bar percent={p.built} />
             </>
           ) : (
-            <p className="text-fg-muted mt-3 text-sm">Progress updates and site photos will appear here as work advances.</p>
+            <p className="text-fg-muted mt-3 text-sm">No construction progress has been published yet.</p>
           )}
         </Link>
 

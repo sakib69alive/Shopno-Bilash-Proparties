@@ -27,12 +27,7 @@ export function ServicesM() {
             items={services.map((service) => ({
               id: service.id,
               title: (
-                <span className="flex items-center gap-3.5">
-                  <span className="font-serif-display text-fg-subtle w-8 shrink-0 text-[1.625rem] leading-none tabular-nums">
-                    {service.number}
-                  </span>
-                  <span className="font-serif-display text-2xl leading-tight text-accent">{service.title}</span>
-                </span>
+                <span className="font-serif-display text-2xl leading-tight text-accent">{service.title}</span>
               ),
               content: (
                 <div className="border-l border-border pl-4">
@@ -97,7 +92,7 @@ export function ServicesM() {
 
       {/* ---------- Closing ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="bg-[#203e32] relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
+        <div className="bg-surface-raised border-border border relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
           <div aria-hidden className="absolute -right-10 -bottom-10 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_28%,transparent),transparent)]" />
           <span aria-hidden className="bg-premium relative mb-5 block h-px w-12" />
           <p className="text-[11px] font-semibold tracking-[0.3em] text-white/60 uppercase relative">Still not sure?</p>

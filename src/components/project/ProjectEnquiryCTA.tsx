@@ -17,7 +17,7 @@ export function ProjectEnquiryCTA({ project, hasUnits = true }: { project: Proje
     <>
       <section aria-labelledby="project-enquiry-title" className="hidden bg-bg py-12 lg:block">
         <Container className="max-w-[110rem] px-[clamp(2rem,4vw,5rem)]!">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] overflow-hidden rounded-3xl border border-[#d6cdb9]">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] overflow-hidden rounded-3xl border border-border">
             <Media
               src="/projects/visit.webp"
               alt="Sunlit courtyard seen through an open walnut doorway"
@@ -26,22 +26,22 @@ export function ProjectEnquiryCTA({ project, hasUnits = true }: { project: Proje
               containerClassName="min-h-[24rem]"
               className="object-[50%_55%]"
             />
-            <div data-header-tone="dark" className="flex flex-col items-start justify-center bg-[radial-gradient(ellipse_at_top_right,#345442,#1a372b_70%)] px-[clamp(2.25rem,4.5vw,5rem)] py-12 text-[#fff6e5]">
+            <div data-header-tone="dark" className="flex flex-col items-start justify-center bg-surface px-[clamp(2.25rem,4.5vw,5rem)] py-12 text-[#fff6e5]">
               <h2 id="project-enquiry-title" className="font-serif-display text-[clamp(3.75rem,5.3vw,6.25rem)] leading-[.92] font-normal tracking-tight">
-                See it for <em className="text-[#e6c795]">yourself.</em>
+                See it for <em className="text-fg-muted">yourself.</em>
               </h2>
               <p className="mt-5 max-w-[43ch] leading-relaxed text-[#f0e7d5]">
                 Ask us about {project.name} or arrange a visit with our team.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={enquiryHref} className="group inline-flex min-h-12 items-center gap-4 rounded-full bg-[#f9eed8] py-1.5 pr-1.5 pl-4 text-sm font-semibold text-[#193428] hover:bg-[#f2dcb5]">
+                <Link href={enquiryHref} className="group inline-flex min-h-12 items-center gap-4 rounded-full bg-accent py-1.5 pr-1.5 pl-4 text-sm font-semibold text-accent-foreground hover:bg-accent-strong">
                   Request information
-                  <span className="grid size-9 place-items-center rounded-full bg-[#1f3d30] text-[#fff6e5]">
+                  <span className="grid size-9 place-items-center rounded-full bg-bg text-[#fff6e5]">
                     <ArrowUpRight aria-hidden size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
                   </span>
                 </Link>
                 {hasUnits && (
-                  <Link href={propertiesHref} className="inline-flex min-h-12 items-center gap-3 rounded-full border border-[#dbc7a2]/55 px-4 text-sm font-semibold hover:bg-white/10">
+                  <Link href={propertiesHref} className="inline-flex min-h-12 items-center gap-3 rounded-full border border-border-strong px-4 text-sm font-semibold hover:bg-white/10">
                     Explore units <ArrowUpRight aria-hidden size={16} />
                   </Link>
                 )}
@@ -50,7 +50,7 @@ export function ProjectEnquiryCTA({ project, hasUnits = true }: { project: Proje
           </div>
         </Container>
       </section>
-      <section data-header-tone="dark" className="bg-fg relative mx-3 overflow-hidden rounded-[var(--m-radius-hero)] py-24 text-center sm:py-32 lg:hidden">
+      <section data-header-tone="dark" className="bg-fg max-lg:bg-surface-raised max-lg:border-border max-lg:border-y relative mx-3 overflow-hidden rounded-[var(--m-radius-hero)] py-24 text-center sm:py-32 lg:hidden">
         <SkylineBars className="pointer-events-none absolute inset-0 hidden h-full w-full text-white/10 sm:block" />
         <Container className="relative">
           <Reveal as="p" className="text-label mb-6 text-white/60 uppercase">

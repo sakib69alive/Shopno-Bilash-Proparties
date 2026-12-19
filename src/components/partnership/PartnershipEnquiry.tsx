@@ -1,119 +1,84 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { Input } from "@/components/ui/Input";
-import { Reveal } from "@/components/ui/Reveal";
-import { Section } from "@/components/ui/Section";
-import { Select } from "@/components/ui/Select";
-import { Textarea } from "@/components/ui/Textarea";
-import { enquiry } from "@/content/partnership";
-import { submitEnquiry } from "@/components/contact/EnquiryForm";
+import { createContext, useContext, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
+import { PremiumSelect } from "@/components/ui/PremiumSelect";
+import { submitPublicEnquiry } from "@/features/crm/publicEnquiry";
+import s from "./Partners.module.css";
 
-const PARTNERSHIP_TYPES = [
-  { value: "landowner", label: "Landowner / Property Owner" },
-  { value: "investor", label: "Investor / Capital Partner" },
-  { value: "development-partner", label: "Development Partner" },
+const options = [
+  { value: "landowner", label: "Landowner / Property owner" },
+  { value: "investor", label: "Investor / Capital partner" },
+  { value: "development-partner", label: "Development partner" },
   { value: "other", label: "Other" },
 ];
 
-type Errors = Partial<Record<"name" | "email" | "partnershipType" | "message", string>>;
+const Partnership = createContext<{ kind: string; choose: (value: string) => void } | null>(null);
+
+export function PartnershipProvider({ children }: { children: ReactNode }) {
+  const [kind, choose] = useState("landowner");
+  return <Partnership.Provider value={{ kind, choose }}>{children}</Partnership.Provider>;
+}
+
+export function EnquiryLink({ kind, children }: { kind: string; children: ReactNode }) {
+  const selection = useContext(Partnership);
+  return <a className={s.link} href="#enquiry" onClick={() => selection?.choose(kind)}>
+    {children} <ArrowDown size={17} aria-hidden />
+  </a>;
+}
 
 export function PartnershipEnquiry() {
-  const [submitted, setSubmitted] = useState(false);
-  const [errors, setErrors] = useState<Errors>({});
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState(false);
+  const { kind, choose } = useContext(Partnership)!;
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  const land = kind === "landowner";
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const name = String(form.get("name") ?? "").trim();
-    const email = String(form.get("email") ?? "").trim();
-    const partnershipType = String(form.get("partnershipType") ?? "").trim();
-    const message = String(form.get("message") ?? "").trim();
-
-    const nextErrors: Errors = {};
-    if (!name) nextErrors.name = "Please enter your name.";
-    if (!email) nextErrors.email = "Please enter your email.";
-    if (!partnershipType) nextErrors.partnershipType = "Please select an option.";
-    if (!message) nextErrors.message = "Please add a short message.";
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    setSending(true);
-    setSendError(false);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status !== "idle") return;
+    const form = new FormData(event.currentTarget);
+    setStatus("sending");
+    setError("");
     try {
-      await submitEnquiry(form);
-      setSubmitted(true);
+      const result = await submitPublicEnquiry(form);
+      if (result.ok) {
+        setStatus("sent");
+        return;
+      }
+      setError(result.error || "Please check the details and try again.");
     } catch {
-      setSendError(true);
-    } finally {
-      setSending(false);
+      setError("We couldn’t send your enquiry. Please try again.");
     }
+    setStatus("idle");
   }
 
-  return (
-    <Section id="enquiry" spacing="lg" background="surface">
-      <Container size="narrow">
-        <Reveal as="p" className="text-label text-fg-subtle mb-4 uppercase">
-          {enquiry.eyebrow}
-        </Reveal>
-        <Reveal delay={60}>
-          <p className="text-display-m text-balance">{enquiry.headline}</p>
-        </Reveal>
-        <Reveal delay={120}>
-          <p className="text-body-lg text-fg-muted mt-6 max-w-xl">{enquiry.supporting}</p>
-        </Reveal>
-
-        <Reveal delay={200} className="mt-12">
-          {submitted ? (
-            <div className="border-border-strong bg-surface-raised flex items-start gap-4 rounded-md border p-6">
-              <span className="bg-accent-soft text-accent flex size-9 shrink-0 items-center justify-center rounded-full">
-                <Check aria-hidden className="size-5" />
-              </span>
-              <div>
-                <p className="text-h4">Thank you.</p>
-                <p className="text-body text-fg-muted mt-2">
-                  We&rsquo;ve received your message and our team will be in touch directly.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-              <div className="grid gap-6 sm:grid-cols-2">
-                <Input name="name" label="Full Name" error={errors.name} autoComplete="name" />
-                <Input name="email" type="email" label="Email" error={errors.email} autoComplete="email" />
-              </div>
-              <div className="grid gap-6 sm:grid-cols-2">
-                <Input name="phone" type="tel" label="Phone (optional)" autoComplete="tel" />
-                <Select
-                  name="partnershipType"
-                  label="I'm interested in"
-                  placeholder="Select one"
-                  error={errors.partnershipType}
-                  options={PARTNERSHIP_TYPES}
-                  defaultValue=""
-                />
-              </div>
-              <Textarea
-                name="propertyInfo"
-                label="Property or Project Information (optional)"
-                placeholder="Location, size, or any relevant project details"
-                rows={3}
-              />
-              <Textarea name="message" label="Message" error={errors.message} rows={4} />
-              {sendError && <p className="text-body-sm text-error">Something went wrong sending this. Please try again.</p>}
-              <Button type="submit" size="lg" loading={sending} className="self-start">
-                Send Enquiry
-              </Button>
-            </form>
-          )}
-        </Reveal>
-      </Container>
-    </Section>
-  );
+  return <section id="enquiry" className={s.dark}>
+    <div className={s.split}>
+      <div>
+        <p className={s.label}>Partnership enquiry</p>
+        <h2>Let’s <em>talk.</em></h2>
+        <p className={s.copy}>{land
+          ? "Tell us about your land and what you’d like to build. A rough plot size and neighbourhood are enough to get started."
+          : "Tell us which project interests you and how you’d like to be involved. Our team will follow up directly."}</p>
+      </div>
+      {status === "sent" ? <div role="status" className={s.success}>
+        <Check aria-hidden /><h3>Thank you.</h3><p>We’ve received your enquiry and will be in touch.</p>
+      </div> : <form className={s.form} onSubmit={handleSubmit}>
+        <PremiumSelect tone="dark" label="I’m enquiring as" name="partnershipType"
+          options={options} value={kind} onValueChange={choose} />
+        <div className={s.row}>
+          <label>Full name<input name="name" autoComplete="name" required maxLength={120} pattern={String.raw`.*\S.*`} /></label>
+          <label>Phone<input name="phone" type="tel" autoComplete="tel" required maxLength={40} pattern={String.raw`.*\d.*`} /></label>
+        </div>
+        <label>Email (optional)<input name="email" type="email" autoComplete="email" maxLength={160} /></label>
+        <label>Land or project details (optional)<input name="propertyInfo" maxLength={500}
+          placeholder={land ? "Location and plot size" : "Project name or area of interest"} /></label>
+        <label>Message<textarea name="message" required maxLength={4000} rows={4} placeholder="What would you like to discuss?" /></label>
+        {error && <p role="alert">{error}</p>}
+        <button className={s.primary} type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send enquiry"} <ArrowUpRight size={18} aria-hidden />
+        </button>
+      </form>}
+    </div>
+  </section>;
 }

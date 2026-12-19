@@ -58,7 +58,7 @@ export function ProjectStatusAndAvailability({
     <Section spacing="lg" className="lg:py-10!">
       <Container className="lg:max-w-[110rem] lg:px-[clamp(2rem,4vw,5rem)]!">
         <div className={cn("lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border", hasAvailability && "grid gap-12 lg:grid-cols-[minmax(0,.72fr)_minmax(0,1.28fr)] lg:gap-0")}>
-          <Reveal className="lg:flex lg:flex-col lg:justify-center lg:bg-[#233e31] lg:px-[clamp(2rem,4vw,4.5rem)] lg:py-9 lg:text-[#fff5e4]">
+          <Reveal className="lg:flex lg:flex-col lg:justify-center lg:bg-surface-raised lg:px-[clamp(2rem,4vw,4.5rem)] lg:py-9 lg:text-[#fff5e4]">
             <p className="text-label text-fg-subtle mb-6 uppercase lg:mb-4 lg:text-[#e2d3b9]">Project status</p>
             <h2 className="text-display-m lg:font-serif-display! lg:text-[clamp(3rem,5vw,5.5rem)]! lg:leading-none! lg:font-normal!">{PROJECT_STATUS_LABEL[project.status]}</h2>
             <p className="text-body text-fg-muted mt-4 max-w-md lg:text-[#f1e7d6]">{STATUS_NOTE[project.status]}</p>
@@ -73,7 +73,7 @@ export function ProjectStatusAndAvailability({
           </Reveal>
 
           {hasAvailability && (
-            <Reveal delay={100} className="lg:bg-[#faf7ee] lg:px-[clamp(2rem,4vw,4.5rem)] lg:py-9">
+            <Reveal delay={100} className="lg:bg-surface lg:px-[clamp(2rem,4vw,4.5rem)] lg:py-9">
               <h2 className="text-label text-fg-subtle mb-6 uppercase lg:mb-3 lg:font-serif-display! lg:text-4xl! lg:font-normal! lg:tracking-tight! lg:text-accent lg:normal-case">Availability</h2>
 
               {availability.available !== undefined && (
@@ -91,7 +91,7 @@ export function ProjectStatusAndAvailability({
                   <Divider />
                   <div className="flex flex-wrap gap-x-6 gap-y-2 py-4 lg:gap-2 lg:py-3">
                     {project.unitTypes.map((type) => (
-                      <span key={type} className="text-body-sm text-fg-muted lg:rounded-full lg:bg-[#ebece1] lg:px-3 lg:py-1.5 lg:text-accent">
+                      <span key={type} className="text-body-sm text-fg-muted lg:rounded-full lg:bg-surface-raised lg:px-3 lg:py-1.5 lg:text-accent">
                         {type}
                       </span>
                     ))}
@@ -135,14 +135,14 @@ export function ProjectStatusAndAvailability({
                     <Link
                       key={unit.id}
                       href={`/projects/${project.slug}/units/${unit.slug}`}
-                      className="text-body-sm text-fg-muted hover:text-accent group flex items-center justify-between gap-3 border-b border-border pb-3 transition-colors lg:rounded-lg lg:border lg:bg-[#fbf6e8] lg:px-3 lg:py-2.5 lg:hover:border-accent"
+                      className="text-body-sm text-fg-muted hover:text-accent group flex items-center justify-between gap-3 border-b border-border pb-3 transition-colors lg:rounded-lg lg:border lg:bg-bg lg:px-3 lg:py-2.5 lg:hover:border-accent"
                     >
                       <span className="lg:font-semibold lg:text-accent">{unit.name}</span>
                       <span className="flex shrink-0 items-center gap-3">
                         <span className={cn("text-fg-subtle lg:rounded-full lg:px-2.5 lg:py-1 lg:text-xs lg:font-medium", {
-                          "lg:bg-[#e5eddf] lg:text-[#234834]": unit.status === "available",
-                          "lg:bg-[#f1eadb] lg:text-[#674d29]": unit.status === "reserved",
-                          "lg:bg-[#eceae4] lg:text-[#585b51]": unit.status === "sold",
+                          "lg:bg-accent lg:text-accent-foreground": unit.status === "available",
+                          "lg:bg-surface-raised lg:text-fg": unit.status === "reserved",
+                          "lg:bg-surface lg:text-fg-muted": unit.status === "sold",
                         })}>{UNIT_STATUS_LABEL[unit.status]}</span>
                         <ArrowUpRight aria-hidden size={15} className="hidden lg:block" />
                       </span>

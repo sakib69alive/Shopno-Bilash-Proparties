@@ -18,6 +18,7 @@ export function IconTileCard({
   description,
   links,
   className,
+  number,
 }: {
   icon: ReactNode;
   iconLarge: ReactNode;
@@ -26,6 +27,8 @@ export function IconTileCard({
   /** Pages that belong to this item; shown as buttons in the sheet, the first one highlighted. */
   links?: { label: string; href: string }[];
   className?: string;
+  /** With a number the card takes the "board" look: a black number badge instead of the icon, on a pale flat box. */
+  number?: number;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -37,26 +40,31 @@ export function IconTileCard({
         aria-haspopup="dialog"
         aria-label={`${title} — read more`}
         className={cn(
-          "bg-surface-raised border-border flex touch-manipulation flex-col gap-3 rounded-[var(--m-radius-card)] border p-4 text-left transition-transform duration-150 [-webkit-tap-highlight-color:transparent] active:scale-[0.97]",
+          number === undefined ? "bg-surface-raised border-border rounded-[var(--m-radius-card)]" : "border-border bg-surface-raised rounded-2xl",
+          "flex touch-manipulation flex-col gap-3 border p-4 text-left transition-transform duration-150 [-webkit-tap-highlight-color:transparent] active:scale-[0.97]",
           className,
         )}
       >
-        <div className="flex items-start justify-between">
-          <span className="bg-accent-soft text-accent flex size-11 items-center justify-center rounded-full">{icon}</span>
+        <div className="flex w-full items-start justify-between">
+          {number === undefined ? (
+            <span className="bg-accent-soft text-accent flex size-11 items-center justify-center rounded-full">{icon}</span>
+          ) : (
+            <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-fg text-sm font-bold text-bg tabular-nums">{number}</span>
+          )}
           <span aria-hidden className="text-fg-subtle border-border flex size-7 items-center justify-center rounded-full border">
             <Plus className="size-3.5" />
           </span>
         </div>
         <div>
-          <p className="text-h4 leading-snug">{title}</p>
-          <p className="text-body-sm text-fg-muted mt-1.5 line-clamp-3">{description}</p>
+          <p className={cn("text-h4 leading-snug", number !== undefined && "font-bold!")}>{title}</p>
+          <p className={cn("text-body-sm text-fg-muted mt-1.5", number === undefined && "line-clamp-3")}>{description}</p>
         </div>
       </button>
 
       <BottomSheet open={open} onClose={() => setOpen(false)} title={title} textured className="lg:hidden">
         <div className="flex flex-col gap-5 pb-2">
           <div className="flex items-start gap-4">
-            <span className="from-accent to-accent-strong text-premium ring-premium/60 flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-[0_8px_20px_-6px_rgba(31,61,51,0.55)] ring-1 ring-offset-2 ring-offset-transparent">{iconLarge}</span>
+            <span className="bg-surface text-premium ring-premium/40 flex size-14 shrink-0 items-center justify-center rounded-2xl ring-1">{iconLarge}</span>
             <p className="text-body text-fg-muted pt-0.5 leading-relaxed whitespace-pre-line">{description}</p>
           </div>
 
@@ -75,7 +83,7 @@ export function IconTileCard({
                     "flex min-h-[3.25rem] touch-manipulation items-center justify-between gap-3 rounded-2xl px-4 text-left font-medium transition-transform duration-150 [-webkit-tap-highlight-color:transparent] active:scale-[0.98]",
                     i === 0
                       ? "from-accent to-accent-strong text-accent-foreground bg-gradient-to-br shadow-[0_10px_24px_-8px_rgba(22,40,31,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
-                      : "border-premium/50 text-fg border bg-white/40 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]",
+                      : "border-border-strong text-fg border bg-surface-raised",
                   )}
                   style={{ animation: `sheet-rise 480ms var(--ease-standard) ${120 + i * 70}ms both` }}
                 >

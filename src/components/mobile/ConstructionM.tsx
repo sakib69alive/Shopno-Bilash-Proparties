@@ -125,7 +125,7 @@ export function ConstructionOverviewM({ items, underway }: { items: TrackedProje
       ) : (
         <>
           <section className="px-[var(--gutter)]">
-            <div className="bg-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
+            <div className="bg-surface-raised border-border border relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
               <div aria-hidden className="absolute -top-12 -right-12 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_35%,transparent),transparent)]" />
               <span className="bg-white/15 relative flex size-12 items-center justify-center rounded-full">
                 <Hammer aria-hidden className="size-5" />
@@ -237,7 +237,7 @@ export function ConstructionDetailM({ project, progress, hasUnits }: { project: 
     <div className="flex flex-col gap-10 pt-3 pb-8 lg:hidden">
       {/* ---------- Header ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="bg-fg relative flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-[var(--m-radius-hero)] p-5 text-white">
+        <div className="bg-surface-raised relative flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-[var(--m-radius-hero)] p-5 text-white">
           <Media ratio="auto" src={project.coverImage.src} alt={project.coverImage.alt} sizes="(min-width: 768px) 90vw, 100vw" containerClassName="absolute inset-0" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
           <span className="absolute top-4 left-4 rounded-full bg-white/20 px-3 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase">
@@ -359,7 +359,7 @@ export function ConstructionDetailM({ project, progress, hasUnits }: { project: 
       {(latest || upcoming.length > 0) && (
         <section className="flex flex-col gap-4 px-[var(--gutter)]">
           {latest && (
-            <div className="bg-accent text-accent-foreground relative overflow-hidden rounded-[var(--m-radius-hero)] p-5">
+            <div className="bg-surface-raised border-border border text-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-5">
               <div aria-hidden className="absolute -top-10 -right-10 size-44 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_35%,transparent),transparent)]" />
               <p className="relative text-[11px] font-semibold tracking-[0.3em] text-white/60 uppercase">Currently</p>
               <p className="font-serif-display relative mt-2 text-[1.875rem] leading-[1.1] text-balance">{latest.phase}</p>
@@ -385,7 +385,7 @@ export function ConstructionDetailM({ project, progress, hasUnits }: { project: 
 
       {/* ---------- Closing ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="bg-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
+        <div className="bg-surface-raised border-border border relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
           <div aria-hidden className="absolute -right-10 -bottom-10 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_28%,transparent),transparent)]" />
           <span aria-hidden className="bg-premium relative mb-5 block h-px w-12" />
           <p className="relative text-[11px] font-semibold tracking-[0.3em] text-white/60 uppercase">{project.name}</p>

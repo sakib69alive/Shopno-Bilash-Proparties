@@ -13,17 +13,30 @@ import { saveUploadedFile, deleteUploadedFile } from "@/lib/fileStorage";
 import { checkMapField } from "@/lib/mapLinks";
 import { roomsFromForm, prepareBlueprintFile } from "@/features/planRooms/fromForm";
 import { checkTourField, checkVideoField } from "@/lib/mediaLinks";
-import { PLACEHOLDER_IMAGE, resolveCoverAndGallery } from "@/lib/photoUploads";
+import { PLACEHOLDER_IMAGE, resolveCoverAndGallery, resolveOptionalImage } from "@/lib/photoUploads";
 import {
   BLUEPRINT_KIND_LABEL,
   BLUEPRINT_KIND_ORDER,
   type BlueprintKind,
+  type Project,
   type ProjectBlueprint,
   type ProjectStatus,
 } from "@/content/projects";
 
 export interface ProjectContentFormState {
   error?: string;
+}
+
+/** The three optional per-placement cover versions (phone hero 9:19.5, desktop 4:3, design banner 21:9). */
+async function resolveViews(formData: FormData, existing: Project["views"], name: string) {
+  const views: NonNullable<Project["views"]> = {};
+  for (const [key, label] of [["phoneHero", "phone"], ["desktop", "desktop"], ["wide", "wide"]] as const) {
+    const field = `view${key[0].toUpperCase()}${key.slice(1)}`;
+    const result = await resolveOptionalImage(formData, field, `remove${field[0].toUpperCase()}${field.slice(1)}`, existing?.[key], `${name} (${label} view)`, "projects");
+    if (result.error) return { error: result.error };
+    if (result.image) views[key] = result.image;
+  }
+  return { views: Object.keys(views).length > 0 ? views : undefined };
 }
 
 export async function updateHomeFeaturedProjects(ids: string[] | null): Promise<boolean> {
@@ -233,6 +246,10 @@ export async function createProjectContent(
 
   const photoResult = await resolveCoverAndGallery(formData, undefined, fields.name, "projects");
   if (photoResult.error) return { error: photoResult.error };
+  const nightResult = await resolveOptionalImage(formData, "nightImage", "removeNightImage", undefined, `${fields.name} at night`, "projects");
+  if (nightResult.error) return { error: nightResult.error };
+  const viewsResult = await resolveViews(formData, undefined, fields.name);
+  if (viewsResult.error) return { error: viewsResult.error };
 
   const id = randomUUID();
   await projectContentRepository.create({
@@ -263,6 +280,8 @@ export async function createProjectContent(
     tour360Url: fields.tour360Url,
     featured: fields.featured,
     coverImage: photoResult.coverImage ??{ src: PLACEHOLDER_IMAGE, alt: fields.name },
+    nightImage: nightResult.image,
+    views: viewsResult.views,
     gallery: photoResult.gallery?.length ? photoResult.gallery : [{ src: PLACEHOLDER_IMAGE, alt: fields.name }],
     blueprints: blueprintResult.blueprints,
   });
@@ -308,6 +327,10 @@ export async function updateProjectContent(
 
   const photoResult = await resolveCoverAndGallery(formData, existingProject, fields.name, "projects");
   if (photoResult.error) return { error: photoResult.error };
+  const nightResult = await resolveOptionalImage(formData, "nightImage", "removeNightImage", existingProject.nightImage, `${fields.name} at night`, "projects");
+  if (nightResult.error) return { error: nightResult.error };
+  const viewsResult = await resolveViews(formData, existingProject.views, fields.name);
+  if (viewsResult.error) return { error: viewsResult.error };
 
   const updated = await projectContentRepository.update(id, {
     name: fields.name,
@@ -336,6 +359,8 @@ export async function updateProjectContent(
     featured: fields.featured,
     blueprints: blueprintResult.blueprints,
     coverImage: photoResult.coverImage,
+    nightImage: nightResult.image,
+    views: viewsResult.views,
     gallery: photoResult.gallery,
   });
   if (!updated) return { error: "This project no longer exists." };

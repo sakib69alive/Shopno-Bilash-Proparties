@@ -31,7 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={!!error || undefined}
           aria-describedby={messageId}
           className={cn(
-            "text-body h-12 rounded-lg border border-[#d6ccb4] bg-[#fffdf8] px-4 shadow-[inset_0_1px_2px_rgba(60,45,20,.05)] hover:border-[#b9ab88] text-fg outline-none transition-colors duration-150",
+            "text-body h-12 rounded-lg border border-[#d6ccb4] bg-[#fffdf8] max-lg:[.public-site_&]:border-border-strong max-lg:[.public-site_&]:bg-surface-raised px-4 shadow-[inset_0_1px_2px_rgba(60,45,20,.05)] hover:border-[#b9ab88] text-fg outline-none transition-colors duration-150",
             "placeholder:text-fg-subtle",
             "focus:border-accent focus:bg-white focus:ring-4 focus:ring-accent/10",
             error && "border-error focus:border-error focus:ring-error-soft",

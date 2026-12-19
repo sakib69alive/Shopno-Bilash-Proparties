@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { CookieNotice } from "@/components/ui/CookieNotice";
-import { Footer } from "@/components/navigation/Footer";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
+import { SpeedReporter } from "@/components/analytics/SpeedReporter";
+import { PublicFooter } from "@/components/navigation/Footer";
 import { Header } from "@/components/navigation/Header";
 import { HeaderVariantProvider } from "@/components/navigation/HeaderVariantContext";
 import { SitePageLoader } from "@/components/navigation/SitePageLoader";
 import { PageContent } from "@/components/navigation/PageContent";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
+import { SiteContextMenu } from "@/components/navigation/SiteContextMenu";
 import { SearchProvider } from "@/components/search/SearchContext";
 import { SmoothScroll } from "@/components/navigation/SmoothScroll";
 import { DesktopOnly } from "@/components/mobile/DesktopOnly";
 import { MobileChromeProvider } from "@/components/mobile/MobileChrome";
-import { MobileFooter } from "@/components/mobile/MobileFooter";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { getSiteNavDataAsync } from "@/lib/siteNavDataAsync";
 import { SiteEdits } from "@/components/navigation/SiteEdits";
@@ -51,13 +53,13 @@ export default async function PublicLayout({ children }: { children: ReactNode }
             </DesktopOnly>
             <MobileShell settings={settings} routeTitleData={{ projects, units, newsArticles }} />
             <PageContent>{children}</PageContent>
-            <DesktopOnly>
-              <Footer settings={settings} />
-            </DesktopOnly>
-            <MobileFooter settings={settings} />
+            <PublicFooter settings={settings} />
             <SitePageLoader routeTitleData={{ projects, units, newsArticles }} />
             <SearchOverlay searchData={{ projects, listings, newsArticles }} />
+            <SiteContextMenu companyName={settings?.displayName || "Shopno Bilash Properties"} />
             <CookieNotice />
+            <VisitTracker />
+            <SpeedReporter />
           </div>
         </MobileChromeProvider>
       </SearchProvider>

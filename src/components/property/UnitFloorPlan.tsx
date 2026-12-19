@@ -31,12 +31,12 @@ export function UnitFloorPlan({ unit }: { unit: Unit }) {
   const { plan, frame } = unitPlanView(unit.floorPlanRooms, unit.floorPlanFlat);
   const drawing = plan ? (
     <div className="grid size-full place-items-center p-5 [container-type:size]">
-      <RoomStage src={image.src} alt={image.alt} plan={plan} frame={frame} fit preferOriginal
+      <RoomStage tone="monochrome" src={image.src} alt={image.alt} plan={plan} frame={frame} fit preferOriginal
         selectedIds={selected} onSelect={setSelected} />
     </div>
-  ) : <BlueprintImage src={image.src} alt={image.alt} preferOriginal className="size-full object-contain p-5" />;
+  ) : <BlueprintImage mono src={image.src} alt={image.alt} preferOriginal className="size-full object-contain p-5" />;
   const picker = plan && pressableRooms(plan.rooms).length > 0 && (
-    <aside className="overflow-y-auto border-l border-border bg-[#f4efe6]">
+    <aside className="overflow-y-auto border-l border-border bg-surface">
       <RoomPicker compact plan={plan} selectedIds={selected} onSelect={setSelected} />
     </aside>
   );
@@ -53,13 +53,13 @@ export function UnitFloorPlan({ unit }: { unit: Unit }) {
           <button type="button" onClick={() => setExpanded(true)} className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 hover:bg-surface"><Maximize2 size={16} />Enlarge</button>
         </div>
       </header>
-      <div className={`${grid} h-[clamp(28rem,64svh,46rem)] overflow-hidden rounded-2xl border border-border bg-[#fffcf6]`}>
+      <div data-scroll-focus className={`${grid} h-[clamp(28rem,64svh,46rem)] overflow-hidden rounded-2xl border border-border bg-black`}>
         <ZoomPan label={image.alt} lowCost className="min-h-0 min-w-0">{drawing}</ZoomPan>
         {picker}
       </div>
       {expanded && (
         <dialog ref={dialog} onCancel={() => setExpanded(false)} aria-label={`Floor plan for ${unit.name}`} data-lenis-prevent
-          className="fixed inset-0 m-auto h-[94dvh] w-[96vw] max-h-none max-w-none flex-col overflow-hidden rounded-2xl bg-[#fffcf6] text-accent backdrop:bg-black/45 open:flex">
+          className="fixed inset-0 m-auto h-[94dvh] w-[96vw] max-h-none max-w-none flex-col overflow-hidden rounded-2xl bg-black text-accent backdrop:bg-black/45 open:flex">
           <header className="flex items-center justify-between border-b border-border px-6 py-3">
             <h2 className="font-serif-display text-3xl">{unit.name} · Floor plan</h2>
             <button type="button" aria-label="Close floor plan" autoFocus onClick={() => setExpanded(false)} className="grid size-11 place-items-center rounded-full border border-border"><X size={19} /></button>

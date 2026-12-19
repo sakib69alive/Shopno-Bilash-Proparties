@@ -63,10 +63,11 @@ export function LocationMap({ mapUrl, label }: { mapUrl?: string; label: string 
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
-                className="size-full border-0"
+                // Phones run the dark site: Google's embed can't be themed, so invert it and turn the hues back (red pin stays red) for a night map.
+                className="size-full border-0 max-lg:bg-[#131311] max-lg:[filter:invert(0.9)_hue-rotate(180deg)_saturate(0.55)_brightness(0.92)_contrast(0.95)]"
               />
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.5rem] ring-1 ring-black/10 ring-inset" />
-              <span className="pointer-events-none absolute top-3 left-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-white/92 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] backdrop-blur">
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.5rem] ring-1 ring-black/10 ring-inset max-lg:ring-white/10" />
+              <span className="pointer-events-none absolute top-3 left-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-white/92 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] backdrop-blur max-lg:border max-lg:border-white/10 max-lg:bg-[#131311]/85">
                 <span className="bg-accent text-accent-foreground flex size-7 shrink-0 items-center justify-center rounded-full">
                   <MapPin aria-hidden className="size-3.5" />
                 </span>

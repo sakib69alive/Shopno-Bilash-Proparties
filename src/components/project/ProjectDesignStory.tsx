@@ -10,7 +10,7 @@ import type { Project } from "@/content/projects";
  * neither a secondary image nor any feature data.
  */
 export function ProjectDesignStory({ project }: { project: Project }) {
-  const image = project.gallery[0] ?? null;
+  const image = project.views?.wide ?? project.gallery[0] ?? null;
   const features = project.features ?? [];
   if (!image && features.length === 0) return null;
 

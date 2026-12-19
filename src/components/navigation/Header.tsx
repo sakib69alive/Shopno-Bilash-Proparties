@@ -68,6 +68,9 @@ const MIN_SCROLL_DELTA = 6;
  */
 export function Header({ settings }: { settings: CompanySettings | null }) {
   const pathname = usePathname();
+  const detail = /^\/projects\/[^/]+(?:\/units\/[^/]+)?\/?$/.test(pathname);
+  const solidDark = detail || ["/policy", "/privacy", "/terms", "/disclaimer", "/cookies", "/sitemap"].includes(pathname);
+  const darkHeader = solidDark || pathname === "/landowners" || pathname === "/founder" || pathname === "/services" || pathname === "/" || pathname === "/contact" || pathname === "/projects" || pathname === "/properties";
   const headerRef = useRef<HTMLElement>(null);
   const [sampledTone, setSampledTone] = useState<"default" | "inverted">("default");
   // `compact` = past COMPACT_THRESHOLD (small logo, eligible to hide/reveal);
@@ -79,11 +82,11 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
   // open — geometry-only dark detection below can't "see" that it's
   // occluding whatever dark section happens to be at the same scroll
   // position, so this case overrides the sampled value directly instead.
-  const tone = mobileOpen ? "default" : sampledTone;
+  const tone = mobileOpen ? "default" : darkHeader ? "inverted" : sampledTone;
   // The logo sits at the far left, nav at the far right — over a split hero
   // (cream text side + dark photo side) they need different tones.
   const [sampledLogoTone, setSampledLogoTone] = useState<"default" | "inverted">("default");
-  const logoTone = mobileOpen ? "default" : sampledLogoTone;
+  const logoTone = mobileOpen ? "default" : darkHeader ? "inverted" : sampledLogoTone;
   const mobileNavId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -120,7 +123,8 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
 
       const scrollY = window.scrollY;
       const progress = Math.min(1, Math.max(0, scrollY / COMPACT_ENTER));
-      header.style.setProperty("--brand-height", (112 - 52 * progress) + "px");
+      header.style.setProperty("--brand-height", (84 - 30 * progress) + "px");
+      header.style.setProperty("--home-bar-opacity", String(progress));
       const delta = scrollY - lastScrollY;
 
       if (isCompact && scrollY <= COMPACT_EXIT) {
@@ -187,6 +191,7 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
     <>
       <header
         ref={headerRef}
+        style={solidDark ? { backgroundColor: "#0f0e0d" } : darkHeader ? { backgroundColor: "rgb(10 10 9 / var(--home-bar-opacity, 0))" } : undefined}
         className={cn(
           // `will-change-transform` pre-promotes this to its own GPU layer
           // before the first animation runs — without it, Chromium can
@@ -199,17 +204,20 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       >
         <Container>
           <div
-            className="flex h-[calc(var(--brand-height,112px)+12px)] items-start justify-between pt-1.5"
+            className="flex h-[calc(var(--brand-height,84px)+12px)] items-start justify-between pt-1.5"
           >
             <Logo
               src={settings?.logo}
               mode={settings?.logoMode}
               displayName={settings?.displayName}
               tone={logoTone}
-              className="sm:h-[var(--brand-height,112px)] motion-safe:transition-[height,opacity] motion-safe:duration-150"
+              // The lockup is drawn edge to edge, so at full bar height it touched the top of the window. At 75% of the bar
+              // (height = 0.75·bar) and dropped by 0.025·bar + 5px, its centre lines up with the nav row's centre (0.4·bar + 11px)
+              // at every scroll size. Only the logo moves; the nav and buttons keep their place.
+              className="sm:mt-[calc(var(--brand-height,84px)*0.025+5px)] sm:h-[calc(var(--brand-height,84px)*0.75)] motion-safe:transition-[height,opacity] motion-safe:duration-150"
             />
-            <div className="flex h-[52px] items-center gap-4 lg:mt-[calc((var(--brand-height,112px)-60px)/2.5+3px)] lg:gap-6">
-              <DesktopNav tone={tone} />
+            <div className="flex h-[52px] items-center gap-4 lg:mt-[calc((var(--brand-height,84px)-60px)/2.5+3px)] lg:gap-6">
+              <DesktopNav tone={tone} home={darkHeader} />
               <SavedTrigger tone={tone} />
               {settings?.showPublicSignInLink && (
                 <Link

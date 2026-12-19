@@ -75,7 +75,7 @@ export default async function AdminSettingsPage() {
               </div>
             ) : (
               <div className="border-border bg-surface flex size-16 items-center justify-center rounded-lg border p-2">
-                <Image src={settings.logo ?? "/logo.webp"} alt="" width={200} height={200} className="h-full w-full object-contain" />
+                <Image src={settings.logo ?? "/brand/sb-logo.svg"} alt="" width={200} height={200} className="h-full w-full object-contain" />
               </div>
             )}
             <Fact label="Display Mode" value={settings.logoMode === "name" ? "Company Name" : "Image"} />
@@ -126,6 +126,14 @@ export default async function AdminSettingsPage() {
           </div>
         </section>
 
+        <section id="home-slider" className="border-border bg-surface-raised flex scroll-mt-24 flex-col gap-4 rounded-lg border p-4">
+          <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Home page slider"}</AdminText></h2>
+          <div className="grid grid-cols-2 gap-4">
+            <Fact label="Moves by itself" value={(settings.homeSliderAutoplay ?? true) ? "On" : "Off"} />
+            <Fact label="Seconds per project" value={String(settings.homeSliderSeconds ?? 5)} />
+          </div>
+        </section>
+
         <Link
           href="/admin/settings/notifications"
           className="border-border hover:border-fg-subtle group flex items-center justify-between rounded-lg border p-4 transition-colors lg:col-span-2"
@@ -144,7 +152,7 @@ export default async function AdminSettingsPage() {
           href="/admin/settings/blueprint-ai"
           className="border-border hover:border-fg-subtle group flex items-center justify-between rounded-lg border p-4 transition-colors lg:col-span-2"
         >
-          <span className="text-body-sm text-fg"><AdminText>{"Blueprint AI — master prompts to draw or edit floor plans with an AI, and a plan checker"}</AdminText></span>
+          <span className="text-body-sm text-fg"><AdminText>{"Blueprint AI — project cover guide, floor plan prompts and plan checker"}</AdminText></span>
         </Link>
 
         {user.role === "super_admin" && (

@@ -9,10 +9,11 @@ import { buttonVariants } from "@/components/ui/Button";
 import { MoreMenu } from "./MoreMenu";
 
 export interface DesktopNavProps {
+  home?: boolean;
   tone?: "default" | "inverted";
 }
 
-export function DesktopNav({ tone = "default" }: DesktopNavProps) {
+export function DesktopNav({ tone = "default", home }: DesktopNavProps) {
   return (
     <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
       {PUBLIC_NAV_PRIMARY.map((item) => (
@@ -24,10 +25,7 @@ export function DesktopNav({ tone = "default" }: DesktopNavProps) {
         {PUBLIC_NAV_FOUNDER.label}
       </NavLink>
       <MoreMenu tone={tone} />
-      {/* Already carries its own solid fill, so it stays a consistent,
-          recognizable brand-green pill regardless of what tone the rest
-          of the header is currently reading as — same as the logo. */}
-      <Link href={PUBLIC_PRIMARY_CTA.href} className={buttonVariants({ size: "sm" })}>
+      <Link href={PUBLIC_PRIMARY_CTA.href} className={home ? "border border-white/60 px-5 py-2 text-sm text-white hover:bg-white/10" : buttonVariants({ size: "sm" })}>
         {PUBLIC_PRIMARY_CTA.label}
       </Link>
     </nav>

@@ -1,0 +1,85 @@
+.page { background: #0e0e0d; color: #f6efe3; }
+.wrap { width: min(88%, 1360px); margin-inline: auto; padding-block: clamp(52px, 6vw, 105px); scroll-margin-top: 70px; }
+.hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(520px, 43vw, 800px); padding-top: 88px; }
+.hero picture, .hero::after { position: absolute; inset: 0; z-index: -1; }
+.hero img, .photo img { object-fit: cover; }
+.hero picture { left: 22%; }
+.hero img { object-position: 32% 40%; }
+.hero img,
+.grid details:not([id="property-development"], [id="landowner-partnerships"]) .photo img {
+  filter: saturate(.52) sepia(.14);
+}
+.hero::after {
+  content: "";
+  background: linear-gradient(#0e0e0de6, transparent 32%, transparent 68%, #0e0e0d),
+    linear-gradient(90deg, #0e0e0d 22%, #0e0e0db0 35%, transparent 56%);
+}
+.hero p { font: 600 12px/1.5 var(--font-sans, sans-serif); text-transform: uppercase; letter-spacing: .2em; margin-bottom: 22px; }
+.page h1, .page h2, .page h3, .title {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+.page h1 { font-size: clamp(76px, 7.8vw, 144px); line-height: .94; }
+.page h2 { font-size: clamp(50px, 5vw, 90px); }
+.action, .more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 100px;
+  border: 1px solid #f6efe38c;
+  padding: 13px 23px;
+  font-size: 15px;
+  font-weight: 500;
+  margin-top: 32px;
+  transition: background .2s, color .2s;
+}
+.action:hover, .end .action, .more a:hover { background: #f6efe3; color: #151411; }
+.end .action:hover { background: white; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 60px 3vw; align-items: start; margin-top: 40px; }
+.grid details { scroll-margin-top: 110px; }
+.grid summary { cursor: pointer; list-style: none; }
+.grid summary::-webkit-details-marker { display: none; }
+.photo { position: relative; display: block; aspect-ratio: 1.68; overflow: hidden; border-radius: 17px; background: #23221e; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 9px; font-size: clamp(35px, 3.1vw, 56px); margin: 22px 0 12px; }
+.title svg { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid #ffffff4d; padding: 10px; stroke-width: 1.5; }
+.grid details[open] .title svg, .grid summary:hover .title svg { color: #111; background: #f6efe3; }
+.grid details[open] .title svg { transform: rotate(45deg); }
+.description, .more, .process p { font-size: 16px; line-height: 1.65; }
+.description { display: block; color: #c7c2b9; max-width: 54ch; }
+.more { padding-top: 15px; }
+.more ul { list-style: disc; padding-left: 20px; }
+.more a { font-size: 14px; padding: 11px 16px; margin: 18px 10px 0 0; }
+.process { background: #f5efe3; color: #181714; }
+.process ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; margin-top: 48px; }
+.process h3 { font-size: 40px; margin: 20px 0 10px; }
+.process p { color: #504c46; }
+.end { padding: clamp(75px, 9vw, 160px) 6%; text-align: center; text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  .photo img { transition: transform .65s ease; }
+  .title svg { transition: transform .25s, color .2s, background .2s; }
+  @media (hover:hover) { .grid summary:hover img { transform: scale(1.035); } }
+}
+@media (max-width:1023px) {
+  .hero { padding-top: 0; min-height: 440px; }
+  .process ol { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width:700px) {
+  .hero { min-height: clamp(420px, 120vw, 610px); align-items: end; }
+  .hero .wrap { padding-block: 0 26px; }
+  .hero picture { inset: 0 0 29%; }
+  .hero img { object-position: 40% 48%; }
+  .hero::after { background: linear-gradient(transparent 21%, #0e0e0d99 43%, #0e0e0d 71%); }
+  .hero p { margin-bottom: 14px; font-size: 11px; }
+  .page h1 { font-size: clamp(58px, 16vw, 89px); }
+  .action { margin-top: 24px; }
+  .grid { grid-template-columns: 1fr; gap: 40px; margin-top: 28px; }
+  .title { margin: 16px 0 8px; font-size: clamp(30px, 8.4vw, 42px); }
+  .title svg { width: 36px; height: 36px; padding: 8px; }
+  .description, .more, .process p { font-size: 15px; }
+  .process ol { grid-template-columns: 1fr; margin-top: 34px; gap: 26px; }
+  .process li { display: grid; grid-template-columns: 32px 1fr; gap: 8px 18px; }
+  .process h3 { font-size: 33px; margin: 0; }
+  .process p { grid-column: 2; }
+}

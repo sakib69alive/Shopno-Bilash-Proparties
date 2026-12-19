@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, Menu } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/navigation/Logo";
 import { useMobileChrome } from "./MobileChrome";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,7 @@ const BAR =
 
 // Solid, not glass: blurred translucency turns murky grey over dark sections. Instead the bar is plain page colour
 // and, once content scrolls under it, a long soft shadow fades in below it — no line, no hard edge.
-function BarGlass({ progress, clear, about }: { progress: number; clear: boolean; about: boolean }) {
+function BarGlass({ progress, clear }: { progress: number; clear: boolean }) {
   const opacity = clear ? progress : 1;
   return (
     <span
@@ -34,7 +35,7 @@ function BarGlass({ progress, clear, about }: { progress: number; clear: boolean
 }
 
 const ROUND_BUTTON =
-  "bg-surface text-fg flex size-10 items-center justify-center rounded-full transition-[transform,background-color] duration-150 active:scale-90 active:bg-border";
+  "bg-surface-raised text-fg flex size-10 items-center justify-center rounded-full transition-[transform,background-color] duration-150 active:scale-90 active:bg-border";
 
 // Over a hero photo the round buttons turn into white-tinted glass instead of the stone chip.
 const OVER_BUTTON = (over: boolean) => (over ? "bg-white/20 text-white active:bg-white/30" : "");
@@ -50,7 +51,7 @@ function parentPath(pathname: string): string {
 
 /**
  * Phone top bar — fixed, solid with a soft shadow once scrolled. The
- * home page gets the brand row (logo + greeting line); every other page gets
+ * home page gets the brand row (menu, logo and enquiry link); every other page gets
  * back, the logo and the page title. Replaces the desktop `Header`
  * below `lg`.
  */
@@ -70,7 +71,9 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
     function onScroll() {
       const hero = barOverlay ? document.querySelector("[data-bar-hero]") : null;
       let raw: number;
-      if (hero) {
+      if (pathname === "/") {
+        raw = window.scrollY / 96;
+      } else if (hero) {
         // Solid only once the hero photo has scrolled out from behind the bar.
         const barBottom = headerRef.current?.getBoundingClientRect().bottom ?? 68;
         raw = (barBottom + FADE_DISTANCE - hero.getBoundingClientRect().bottom) / FADE_DISTANCE;
@@ -83,13 +86,13 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [barOverlay]);
+  }, [barOverlay, pathname]);
 
   useEffect(() => {
     visits.current += 1;
   }, [pathname]);
 
-  const about = pathname === "/about";
+
   const lightControls = barOverlay && progress < 0.5;
   const home = pathname === "/";
   const title = home ? (settings?.displayName || "Shopno Bilash Properties") : getMobileTitle(pathname, routeTitleData);
@@ -99,26 +102,66 @@ export function TopBar({ settings, routeTitleData }: { settings: CompanySettings
     else router.push(parentPath(pathname));
   }
 
+  if (home) {
+    return (
+      <header ref={headerRef} className={cn(BAR, "justify-between text-[#faf4ea]")}
+        style={{
+          backgroundColor: `rgb(10 10 9 / ${progress})`,
+          // At the top the bar sits 1rem lower; it eases up into place as the page scrolls.
+          paddingTop: `calc(env(safe-area-inset-top) + ${(1 - progress).toFixed(3)}rem)`,
+          height: `calc(var(--m-topbar-h) + env(safe-area-inset-top) + ${(1 - progress).toFixed(3)}rem)`,
+        }}>
+        <button type="button" onClick={openMenu} aria-label="Open menu" aria-haspopup="dialog"
+          className="flex size-11 flex-col justify-center gap-1.5 pl-1">
+          <span className="h-px w-6 bg-current" />
+          <span className="h-px w-6 bg-current" />
+        </button>
+        <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName}
+          tone="inverted" className="absolute left-1/2 h-[clamp(2.875rem,12.75vw,3.5rem)] -translate-x-1/2 sm:h-14" />
+        <Link href="/contact" className="flex min-h-11 items-center gap-1 text-sm">
+          Enquire <ArrowUpRight size={15} aria-hidden />
+        </Link>
+      </header>
+    );
+  }
+
   return (
     <header ref={headerRef} className={BAR}>
-      <BarGlass progress={progress} clear={barOverlay} about={about} />
-      <div className="relative flex w-full items-center gap-3">
-        <button type="button" onClick={home ? openMenu : goBack} aria-label={home ? "Open menu" : "Go back"} className={cn(ROUND_BUTTON, OVER_BUTTON(lightControls), "shrink-0")}>
-          {home ? <Menu aria-hidden className="size-5" /> : <ChevronLeft aria-hidden className="size-5" />}
+      <BarGlass progress={progress} clear={barOverlay} />
+      <div className={cn("relative flex w-full items-center gap-3", pathname === "/properties" && "max-[370px]:gap-1.5 max-[370px]:[&>p]:text-base")}>
+        <button type="button" onClick={goBack} aria-label="Go back" className={cn(ROUND_BUTTON, OVER_BUTTON(lightControls), "shrink-0")}>
+          <ChevronLeft aria-hidden className="size-5" />
         </button>
-        {/* The logo keeps its own colours everywhere; over a photo it sits in a page-coloured pill so it stays readable (the pill blends into the solid bar, so nothing shifts). */}
-        <span className={cn("bg-bg -mx-1 shrink-0 rounded-full px-3 py-0.5", about && "flex max-w-[44%] px-4 py-1")}>
-          <Logo
-            src={settings?.logo}
-            mode={settings?.logoMode}
-            displayName={settings?.displayName}
-            className={cn("h-11 sm:h-11", about && "min-w-0 max-w-full")}
-          />
-        </span>
-        <span aria-hidden className={cn("h-8 w-px shrink-0", lightControls ? "bg-white/40" : "bg-border-strong")} />
-        <p className={cn("font-serif-display min-w-0 flex-1 text-[1.625rem] leading-[1.05] line-clamp-2 transition-colors duration-300", lightControls ? "text-white" : "text-fg")}>
+        <Logo
+          src={settings?.logo}
+          mode={settings?.logoMode}
+          displayName={settings?.displayName}
+          variant="icon"
+          tone="inverted"
+          className="h-8 drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)] sm:h-8"
+        />
+        <span aria-hidden className="h-7 w-px shrink-0 bg-white/20" />
+        <p className="font-display text-fg line-clamp-2 min-w-0 flex-1 text-[1.125rem] leading-tight font-bold tracking-[-0.02em]">
           {title}
         </p>
+
+        {/* The site's only navigation on phones: a quiet text button that opens the full-screen menu. */}
+        <button
+          type="button"
+          onClick={openMenu}
+          aria-label="Open menu"
+          aria-haspopup="dialog"
+          className={cn(
+            "flex h-10 shrink-0 items-center gap-2.5 rounded-full border pr-3.5 pl-4 text-[0.8125rem] font-semibold tracking-[0.08em] uppercase transition-colors duration-150",
+            lightControls ? "border-white/30 bg-black/20 text-white active:bg-black/40" : "border-border-strong text-fg active:bg-surface",
+          )}
+        >
+          Menu
+          <span aria-hidden className="flex w-4 flex-col gap-[5px]">
+            <span className="h-px w-full bg-current" />
+            <span className="h-px w-2/3 self-end bg-current" />
+          </span>
+        </button>
       </div>
     </header>
   );

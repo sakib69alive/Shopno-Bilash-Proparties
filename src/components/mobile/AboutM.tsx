@@ -3,14 +3,12 @@ import { BrandBackdrop } from "@/components/about/BrandBackdrop";
 import { ArrowRight, Eye, Gem, Hourglass, ShieldCheck, UserCheck, type LucideIcon } from "lucide-react";
 import { MilestoneEntry } from "@/components/about/MilestoneEntry";
 import { Reveal } from "@/components/ui/Reveal";
-import { closing, expertise, intro, process, storyFallback, values, vision } from "@/content/about";
+import { closing, expertise, intro, storyFallback, values, vision } from "@/content/about";
 import type { Statistic } from "@/content/home";
-import { services } from "@/content/services";
 import type { CompanyMilestone } from "@/types/companyMilestone";
 import { Accordion } from "./Accordion";
 import { BarOverlay } from "./MobileChrome";
 import { SectionHeading } from "./SectionHeading";
-import { StepRail } from "./StepRail";
 
 const VALUE_ICONS: Record<string, LucideIcon> = {
   Integrity: ShieldCheck,
@@ -40,7 +38,7 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
     <div className="flex flex-col gap-10 pb-8 lg:hidden">
       {/* ---------- Opening ---------- */}
       <BarOverlay />
-      <section data-bar-hero className="relative isolate flex min-h-dvh flex-col justify-end bg-accent px-[var(--gutter)] pt-[max(4rem,38svh)] pb-24 text-[#faf6e9]">
+      <section data-bar-hero className="relative isolate flex min-h-dvh flex-col justify-end bg-[#1f3d33] px-[var(--gutter)] pt-[calc(var(--m-topbar-h)+env(safe-area-inset-top)+4svh+min(72vw,41svh)*0.98+1.5rem)] pb-24 text-[#faf6e9]">
         <BrandBackdrop />
         <p className="hero-in text-label text-[#ead8b8] uppercase" style={{ animationDelay: "0ms" }}>
           {intro.eyebrow}
@@ -65,26 +63,20 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
               ))}
             </div>
           ) : (
-            <p className="font-serif-display text-[1.625rem] leading-[1.2] text-balance">{storyFallback}</p>
+            <p className="text-fg-muted text-base leading-relaxed">{storyFallback}</p>
           )}
         </div>
       </section>
 
       {/* ---------- Vision ---------- */}
       <Reveal as="section" className="px-[var(--gutter)]">
-        <div className="bg-accent text-accent-foreground relative overflow-hidden rounded-[var(--m-radius-hero)] p-6">
+        <div className="bg-surface-raised border-border border text-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-6">
           <div aria-hidden className="absolute -top-12 -right-12 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_35%,transparent),transparent)]" />
           <Rule className="relative mb-5" />
           <p className="text-[11px] font-semibold tracking-[0.3em] text-white/60 uppercase">Our vision</p>
-          <p className="font-serif-display relative mt-3 text-[2rem] leading-[1.1] text-balance">{vision}</p>
+          <p className="font-serif-display relative mt-3 text-[1.5rem] leading-[1.2] text-balance">{vision}</p>
         </div>
       </Reveal>
-
-      {/* ---------- Process ---------- */}
-      <section className="flex flex-col gap-4">
-        <SectionHeading title="How we work" description="Four steps, one accountable team" />
-        <StepRail steps={process} />
-      </section>
 
       {/* ---------- Values ---------- */}
       <section className="flex flex-col gap-4">
@@ -125,29 +117,6 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
         </div>
       </section>
 
-      {/* ---------- Ways to work with us ---------- */}
-      <section className="flex flex-col gap-4">
-        <SectionHeading title="Ways to work with us" description="Buyer, landowner, investor or partner" />
-        <div className="grid grid-cols-2 gap-3 px-[var(--gutter)]">
-          {services.map((service) => (
-            <Link
-              key={service.id}
-              href={service.ctaHref}
-              className="bg-surface-raised border-border flex min-h-36 flex-col justify-between rounded-[var(--m-radius-card)] border p-4 transition-transform active:scale-[0.97]"
-            >
-              <span className="font-serif-display text-fg-subtle text-2xl tabular-nums">{service.number}</span>
-              <span>
-                <span className="font-display block text-[0.9375rem] leading-snug font-semibold">{service.title}</span>
-                <span className="text-accent mt-2 flex items-center gap-1 text-xs font-semibold">
-                  {service.ctaLabel}
-                  <ArrowRight aria-hidden className="size-3.5" />
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* ---------- Real impact numbers (only those that are set) ---------- */}
       {impact.length > 0 && (
         <Reveal as="section" className="px-[var(--gutter)]">
@@ -168,7 +137,7 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
 
       {/* ---------- Closing ---------- */}
       <section className="px-[var(--gutter)]">
-        <div className="bg-fg relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
+        <div className="bg-surface-raised border-border border relative overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white">
           <div aria-hidden className="absolute -right-10 -bottom-10 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_28%,transparent),transparent)]" />
           <Rule className="relative mb-5" />
           <p className="font-serif-display relative text-[1.875rem] leading-[1.12] text-balance">{closing.statement}</p>
@@ -176,7 +145,7 @@ export function AboutM({ milestones, stats }: { milestones: CompanyMilestone[]; 
             href="/contact"
             className="bg-bg text-fg relative mt-6 flex h-14 items-center justify-between rounded-full pr-2 pl-6 text-[0.9375rem] font-semibold transition-transform active:scale-[0.98]"
           >
-            Talk to our team
+            <span>Talk to our team</span>
             <span className="bg-accent text-accent-foreground flex size-10 items-center justify-center rounded-full">
               <ArrowRight aria-hidden className="size-[18px]" />
             </span>

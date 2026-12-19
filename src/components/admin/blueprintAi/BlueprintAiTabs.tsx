@@ -2,16 +2,16 @@ import { AdminText } from "../AdminLanguage";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** Two tabs at the top of the Blueprint AI area: the AI prompts + checker, and the control panel for every project's plans. */
-export function BlueprintAiTabs({ active }: { active: "prompts" | "control" | "distribution" | "designer" }) {
+export function BlueprintAiTabs({ active }: { active: "prompts" | "control" | "distribution" | "designer" | "covers" }) {
   const tabs = [
     { key: "prompts", label: "Prompts & checker", href: "/admin/settings/blueprint-ai" },
+    { key: "covers", label: "Project covers", href: "/admin/settings/blueprint-ai/covers" },
     { key: "control", label: "Control panel", href: "/admin/settings/blueprint-ai/control" },
     { key: "distribution", label: "Distribution", href: "/admin/settings/blueprint-ai/distribution" },
     { key: "designer", label: "Floor plan designer", href: "/admin/settings/blueprint-ai/designer" },
   ] as const;
   return (
-    <nav aria-label="Blueprint AI" className="bg-surface border-border inline-flex w-fit gap-1 rounded-full border p-1">
+    <nav aria-label="Blueprint AI" className="bg-surface border-border inline-flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border p-1">
       {tabs.map((t) => (
         <Link
           key={t.key}

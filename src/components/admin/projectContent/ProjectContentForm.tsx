@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
 import { ProjectGalleryField } from "./ProjectGalleryField";
+import { CopyViewPrompt, CoverGuideButton } from "@/components/admin/blueprintAi/CoverGuide";
 import { MediaLinksFields } from "@/components/admin/shared/MediaLinksFields";
 import { AdminImageField } from "@/components/admin/settings/AdminImageField";
 import { BlueprintRoomsField } from "@/components/admin/plan/BlueprintRoomsField";
@@ -203,11 +204,46 @@ export function ProjectContentForm({ action, project, submitLabel, unitStats }: 
 
       <fieldset id="photos" className="border-border flex scroll-mt-24 flex-col gap-5 rounded-md border p-4">
         <legend className="text-label px-1.5"><AdminText>{"Photos"}</AdminText></legend>
+        <CoverGuideButton />
         <AdminImageField
+          projectCover
           label={project ? "Replace cover photo (optional)" : "Cover photo"}
           name="coverImage"
           currentSrc={project?.coverImage.src}
-          helperText="The main image on the Projects list and the top of the project page."
+          helperText="Projects list · 4:5 portrait on desktop and mobile. Aim for 2400 × 3000 px, up to 15 MB. Also used on the project page."
+        />
+        <div className="border-border flex flex-col gap-5 rounded-lg border border-dashed p-4">
+          <div>
+            <p className="text-sm font-semibold"><AdminText>{"Other screen sizes (optional)"}</AdminText></p>
+            <p className="text-body-sm text-fg-muted">
+              The same building as the cover, made for one place each, so nothing is cropped or enlarged. Leave any empty and that place uses the cover as before.
+            </p>
+          </div>
+          {([
+            ["phoneHero", "viewPhoneHero", "Phone hero", [9, 19.5], 1440, "Project page on phones, full screen behind the name. 9:19.5 · 1440 × 3120 px."],
+            ["desktop", "viewDesktop", "Computer photo", [4, 3], 2400, "Project page on computers, the big photo beside the name. 4:3 · 3200 × 2400 px."],
+            ["wide", "viewWide", "Design banner", [21, 9], 1440, "\u201cThe Design\u201d section on phones. 21:9 · 3360 × 1440 px. Empty = first gallery photo."],
+          ] as const).map(([key, field, label, ratio, minPx, help]) => (
+            <div key={key} className="flex flex-col gap-2">
+              <AdminImageField
+                cropRatio={[...ratio]}
+                minSharpPx={minPx}
+                label={project?.views?.[key] ? `Replace ${label.toLowerCase()} (optional)` : `${label} (optional)`}
+                name={field}
+                removeName={`remove${field[0].toUpperCase()}${field.slice(1)}`}
+                currentSrc={project?.views?.[key]?.src}
+                helperText={help}
+              />
+              <CopyViewPrompt view={key} />
+            </div>
+          ))}
+        </div>
+        <AdminImageField
+          label={project?.nightImage ? "Replace night photo (optional)" : "Night photo (optional)"}
+          name="nightImage"
+          removeName="removeNightImage"
+          currentSrc={project?.nightImage?.src}
+          helperText="The same view in the evening, with the lights on. On a computer, the home page project card changes to this photo when the mouse is over it. Leave empty to keep the card as it is."
         />
         <ProjectGalleryField images={project?.gallery ?? []} />
       </fieldset>

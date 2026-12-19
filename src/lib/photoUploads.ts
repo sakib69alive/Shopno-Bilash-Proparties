@@ -11,6 +11,36 @@ export function getUploadedFile(formData: FormData, name: string): File | null {
 }
 
 /**
+ * One optional single photo (e.g. a project's night render): replaced when a
+ * new file is chosen, dropped (and deleted from storage) when `removeName` is
+ * ticked, otherwise kept as it was.
+ */
+export async function resolveOptionalImage(
+  formData: FormData,
+  field: string,
+  removeName: string,
+  existing: ImageAsset | undefined,
+  alt: string,
+  subdir: string,
+): Promise<{ image?: ImageAsset; error?: string }> {
+  try {
+    const file = getUploadedFile(formData, field);
+    if (file) {
+      const saved = await saveUploadedFile(file, subdir);
+      if (existing) await deleteUploadedFile(existing.src);
+      return { image: { src: saved.url, alt } };
+    }
+    if (existing && formData.get(removeName)) {
+      await deleteUploadedFile(existing.src);
+      return { image: undefined };
+    }
+    return { image: existing };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Couldn't save that photo." };
+  }
+}
+
+/**
  * Cover + gallery photos for a Website CMS record (project or unit). The
  * cover is replaced only when a new file is chosen; gallery photos are
  * appended, and any whose `src` was ticked in "Current photos"

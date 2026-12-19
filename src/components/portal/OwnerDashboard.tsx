@@ -20,6 +20,7 @@ import {
 } from "@/components/portal/PreviewCard";
 import { formatBDT, formatDate } from "@/lib/format";
 import { resolveUnitPlan } from "@/lib/unitPlan";
+import { ownerSaleTotals } from "@/lib/ownerSaleTotals";
 import type { PortalPlanLook } from "@/lib/portalPlanLook";
 import type { Unit } from "@/types/unit";
 import type { Project } from "@/types/project";
@@ -130,13 +131,13 @@ export function OwnerDashboard({
     (n) => (n.status ?? (n.readAt ? "read" : "unread")) === "unread",
   ).length;
   const primaryUnit = units[0];
-  const averageProgress =
-    progress.length === 0
-      ? null
-      : Math.round(
-          progress.reduce((s, p) => s + (p.averageProgress ?? 0), 0) /
-            progress.filter((p) => p.averageProgress !== null).length || 0,
-        );
+  const reportedProgress = progress.flatMap((project) =>
+    project.averageProgress === null ? [] : [project.averageProgress],
+  );
+  const averageProgress = reportedProgress.length
+    ? Math.round(reportedProgress.reduce((sum, value) => sum + value, 0) / reportedProgress.length)
+    : null;
+  const purchaseTotals = ownerSaleTotals(saleSummaries);
   const percentPaid =
     outstanding.totalPayable > 0
       ? Math.round((outstanding.totalPaid / outstanding.totalPayable) * 100)
@@ -176,22 +177,17 @@ export function OwnerDashboard({
         totalOutstanding={outstanding.totalOutstanding}
         percentPaid={percentPaid}
         nextInstallment={nextInstallment}
-        built={progress.length === 0 ? null : (averageProgress ?? 0)}
-        currentStage={progress[0]?.currentStageName ?? undefined}
+        built={averageProgress}
+        currentStage={progress.length === 1 ? progress[0]?.currentStageName : undefined}
         flatHidden={saleSummaries.length > 0 && saleSummaries.every((x) => !x.visible)}
       flatPayments={
-        saleSummaries.filter((x) => x.visible).length === 0
+        purchaseTotals === null
           ? null
           : (() => {
               const shown = saleSummaries.filter((x) => x.visible);
-              const price = shown.reduce((a, x) => a + x.price, 0);
-              const paid = shown.reduce((a, x) => a + x.paid, 0);
               const last = shown.flatMap((x) => x.payments).sort((a, b) => b.date.localeCompare(a.date))[0];
               return {
-                price,
-                paid,
-                remaining: Math.max(0, price - paid),
-                percent: price > 0 ? Math.min(100, Math.round((paid / price) * 100)) : 0,
+                ...purchaseTotals,
                 last: last ? { amount: last.amount, date: last.date, method: last.method } : null,
                 next: (() => {
                   const open = shown.flatMap((x) => x.installments).filter((i) => i.status !== "paid").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
@@ -294,40 +290,36 @@ export function OwnerDashboard({
             <StatPanel
               href={`${base}/payments`}
               icon={Wallet}
-              eyebrow="Financial Position"
+              eyebrow="Payments"
               cta="View Payments"
             >
-              {outstanding.totalPayable === 0 ? (
-                <p className="text-body text-fg-subtle">
-                  No payment plan is active yet.
-                </p>
-              ) : (
-                <>
-                  <p className="text-display-m text-fg">
-                    <AnimatedNumber
-                      value={outstanding.totalOutstanding}
-                      prefix="৳"
-                    />
-                  </p>
+              {purchaseTotals && (
+                <div className={outstanding.totalPayable > 0 ? "mb-5 border-b border-border pb-5" : ""}>
+                  <p className="text-caption text-fg-muted">Property purchase balance</p>
+                  <p className="text-display-m text-fg">{formatBDT(purchaseTotals.remaining)}</p>
                   <p className="text-body-sm text-fg-muted mt-1.5">
-                    Remaining of {formatBDT(outstanding.totalPayable)} total
-                    {nextInstallment &&
-                      ` · Next due ${formatDate(new Date(nextInstallment.dueDate))}`}
+                    {formatBDT(purchaseTotals.paid)} paid across {purchaseTotals.count} {purchaseTotals.count === 1 ? "flat" : "flats"} with visible records
                   </p>
-                  <div className="mt-5">
-                    <AnimatedProgressLine percent={percentPaid} />
-                    <p className="text-caption text-fg-subtle mt-2">
-                      {percentPaid}% Paid
-                    </p>
-                  </div>
+                </div>
+              )}
+              {outstanding.totalPayable > 0 ? (
+                <>
+                  <p className="text-caption text-fg-muted">Shared construction costs remaining</p>
+                  <p className={purchaseTotals ? "text-h3 text-fg" : "text-display-m text-fg"}>{formatBDT(outstanding.totalOutstanding)}</p>
+                  <p className="text-body-sm text-fg-muted mt-1.5">
+                    {formatBDT(outstanding.totalPaid)} paid of {formatBDT(outstanding.totalPayable)}
+                  </p>
                   {nextInstallment && (
-                    <p className="text-caption text-warning mt-3">
-                      {STATUS_LABEL[nextInstallment.status]} ·{" "}
-                      {formatBDT(nextInstallment.amount)}
+                    <p className="text-caption text-fg-muted mt-3">
+                      Next construction payment {formatBDT(nextInstallment.amount)} · {formatDate(new Date(nextInstallment.dueDate))} · {STATUS_LABEL[nextInstallment.status]}
                     </p>
                   )}
                 </>
-              )}
+              ) : !purchaseTotals ? (
+                <p className="text-body text-fg-subtle">
+                  {saleSummaries.length ? "Contact the office for your property purchase statement." : "No payment plan is active yet."}
+                </p>
+              ) : null}
             </StatPanel>
           </Reveal>
 
@@ -338,22 +330,22 @@ export function OwnerDashboard({
               eyebrow="Construction Progress"
               cta="View Construction"
             >
-              {progress.length === 0 ? (
+              {averageProgress === null ? (
                 <p className="text-body text-fg-subtle">
                   No construction updates are available yet.
                 </p>
               ) : (
                 <>
                   <p className="text-display-m text-fg">
-                    <AnimatedNumber value={averageProgress ?? 0} suffix="%" />
+                    <AnimatedNumber value={averageProgress} suffix="%" />
                   </p>
                   <p className="text-body-sm text-fg-muted mt-1.5">
-                    {progress[0].currentStageName
-                      ? `${progress[0].currentStageName} — Currently Underway`
-                      : progress[0].projectName}
+                    {reportedProgress.length === 1
+                      ? progress.find((project) => project.averageProgress !== null)?.projectName
+                      : `Average across ${reportedProgress.length} projects with reported progress`}
                   </p>
                   <div className="mt-5">
-                    <AnimatedProgressLine percent={averageProgress ?? 0} />
+                    <AnimatedProgressLine percent={averageProgress} />
                   </div>
                 </>
               )}

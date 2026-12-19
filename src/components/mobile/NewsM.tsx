@@ -1,5 +1,6 @@
 "use client";
 
+import { formatContentDate } from "@/lib/format";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Newspaper } from "lucide-react";
@@ -30,7 +31,7 @@ export function NewsM({ articles }: { articles: NewsArticle[] }) {
           News &amp; updates
         </p>
         <h1 className="font-serif-display hero-in mt-3 text-[2.75rem] leading-[1.02] text-balance" style={{ animationDelay: "100ms" }}>
-          Stories from our projects and our company.
+          Project and company news.
         </h1>
         <span aria-hidden className="bg-premium hero-in mt-6 block h-px w-12" />
       </section>
@@ -39,7 +40,7 @@ export function NewsM({ articles }: { articles: NewsArticle[] }) {
         <div className="px-[var(--gutter)]">
           <EmptyCard
             icon={Newspaper}
-            title="More stories are coming"
+            title="No news yet"
             description="We'll share project updates and news here as they happen."
             action={{ label: "Explore projects", href: "/projects" }}
           />
@@ -63,7 +64,7 @@ export function NewsM({ articles }: { articles: NewsArticle[] }) {
                 {lead.featured ? "Featured" : "Latest"} · {lead.category}
               </span>
               <div className="absolute inset-x-5 bottom-5 text-white">
-                <p className="text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">{lead.date}</p>
+                <p className="text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">{formatContentDate(lead.date)}</p>
                 <h2 className="font-serif-display mt-2 text-[2rem] leading-[1.08] text-balance">{lead.title}</h2>
                 <p className="mt-3 line-clamp-2 text-[0.9375rem] leading-relaxed text-white/75">{lead.excerpt}</p>
                 <span className="bg-bg text-fg mt-5 inline-flex h-12 items-center gap-3 rounded-full pr-1.5 pl-5 text-sm font-semibold">
@@ -102,7 +103,7 @@ export function NewsM({ articles }: { articles: NewsArticle[] }) {
                       />
                       <div className="min-w-0 flex-1 py-1 pr-1">
                         <p className="text-caption text-fg-subtle uppercase">
-                          {article.category} · {article.date}
+                          {article.category} · {formatContentDate(article.date)}
                         </p>
                         <h3 className="font-display mt-1 line-clamp-3 text-[0.9375rem] leading-snug font-semibold">{article.title}</h3>
                       </div>

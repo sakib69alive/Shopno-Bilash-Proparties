@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LITE_MODE_SCRIPT } from "@/lib/perf/liteMode";
 import { Inter, Instrument_Serif, Manrope, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 
@@ -23,10 +24,14 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+// Not preloaded: it is ~106 KB and most pages have no Bangla text. The
+// browser still fetches it by itself (unicode-range) as soon as a page
+// shows Bangla characters.
 const notoSansBengali = Noto_Sans_Bengali({
   variable: "--font-noto-sans-bengali",
   subsets: ["bengali"],
   display: "swap",
+  preload: false,
 });
 
 // No production domain has been assigned yet — set NEXT_PUBLIC_SITE_URL
@@ -60,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
+      suppressHydrationWarning
       className={`${inter.variable} ${manrope.variable} ${instrumentSerif.variable} ${notoSansBengali.variable} antialiased`}
     >
       {/*
@@ -78,6 +84,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         never the page — this just enforces that at the root instead of
         chasing every current/future decorative element's exact math.
       */}
+      <head>
+        {/* Marks weak phones / slow networks before the first paint, so heavy effects never start on them. */}
+        <script dangerouslySetInnerHTML={{ __html: LITE_MODE_SCRIPT }} />
+      </head>
       <body className="bg-bg text-fg">
         <div className="flex min-h-screen flex-col overflow-x-clip">{children}</div>
       </body>

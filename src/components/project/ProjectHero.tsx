@@ -22,10 +22,11 @@ export function ProjectHero({ project }: { project: Project }) {
     <section data-overlay-hero data-bar-hero data-header-tone="dark" className="relative flex min-h-[100svh] flex-col overflow-hidden">
       <Media
         ratio="auto"
-        src={project.coverImage.src}
-        alt={project.coverImage.alt}
+        src={(project.views?.phoneHero ?? project.coverImage).src}
+        alt={(project.views?.phoneHero ?? project.coverImage).alt}
         priority
-        sizes="100vw"
+        // A 4:5 cover filling a tall phone screen is drawn ~1.8× the screen width (sides cropped), so ask for that size, not 100vw.
+        sizes={project.views?.phoneHero ? "100vw" : "(orientation: portrait) 180vw, 100vw"}
         containerClassName="absolute inset-0 h-full w-full"
         overlay
       />

@@ -450,8 +450,7 @@ export async function generateContributions(
   // Tell every owner who has an app account what they now owe and by when — it shows in their Payments page too.
   let notified = 0;
   let withoutApp = 0;
-  const daysLeft = Math.ceil((new Date(allocation.dueDate).getTime() - Date.now()) / 86_400_000);
-  const dueText = `${formatDate(new Date(allocation.dueDate))}${daysLeft > 0 ? ` (${daysLeft} day${daysLeft === 1 ? "" : "s"} from now)` : ""}`;
+  const dueText = formatDate(new Date(allocation.dueDate));
   for (const item of issued) {
     const repo = item.ownerType === "customer" ? customerRepository : item.ownerType === "shareholder" ? shareholderRepository : landownerRepository;
     const userId = (await repo.findById(item.ownerId))?.userId;

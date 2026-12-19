@@ -41,7 +41,7 @@ export default async function AdminAnalyticsPage() {
     <>
       <AdminPageHeader
         title={<AdminText>{"Analytics"}</AdminText>}
-        description={<AdminText>{"Real distributions across units, leads and customers — no web traffic tracking exists yet."}</AdminText>}
+        description={<AdminText>{"Real distributions across units, leads and customers. Website traffic is under Website Visitors."}</AdminText>}
       />
       <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
         <DistributionBar title="Units by Status" entries={breakdown.unitsByStatus} />

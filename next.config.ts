@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
   // allowlist.
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    // Next 16 re-encodes every photo at quality 75 by default, which visibly softened
+    // the site's architectural photography. 90 is the only allowed value, so every
+    // <Image>/getImageProps call (which asks for 75 unless told otherwise) is served at 90.
+    qualities: [90],
   },
   // Default Server Action body limit is 1MB — too small for a scanned
   // deed or agreement PDF (see src/lib/fileStorage.ts's own 15MB cap).

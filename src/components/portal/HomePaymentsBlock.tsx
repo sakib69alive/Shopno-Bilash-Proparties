@@ -66,7 +66,7 @@ function Chip({ status }: { status: LiveInstallmentStatus }) {
 function Bar({ percent, className }: { percent: number; className?: string }) {
   return (
     <div className={cn("bg-border h-1 overflow-hidden rounded-full", className)}>
-      <div className="bg-accent h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${Math.max(2, Math.min(100, percent))}%` }} />
+      <div className="bg-accent h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} />
     </div>
   );
 }
@@ -86,8 +86,8 @@ function NextLine({ pay }: { pay: FlatPay }) {
   }
   return (
     <span className="mt-2.5 flex items-center justify-between gap-3">
-      <span className="text-fg-muted text-xs">{pay.installments && pay.installments.length > 0 ? "Every installment is paid" : "No installment scheduled"}</span>
-      {pay.installments && pay.installments.length > 0 && <Chip status="paid" />}
+      <span className="text-fg-muted text-xs">{pay.remaining === 0 ? "Property balance settled" : "No unpaid installment on the posted schedule"}</span>
+      {pay.remaining === 0 && <Chip status="paid" />}
     </span>
   );
 }
@@ -157,7 +157,7 @@ function FlatDetail({ flat, base }: { flat: HomePaymentFlat; base: string }) {
  * link to the full payment list. A short note explains that the figures come
  * from the office's records and what to do if a payment is slow to appear.
  */
-export function HomePaymentsBlock({ base, flats, combined, contactPhone }: { base: string; flats: HomePaymentFlat[]; combined: FlatPay | null; contactPhone?: string }) {
+export function HomePaymentsBlock({ base, flats, combined, contactPhone }: { base: string; flats: HomePaymentFlat[]; combined: (FlatPay & { count: number }) | null; contactPhone?: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = flats.find((f) => f.id === openId);
   const several = flats.length > 1 && combined !== null;
@@ -165,13 +165,13 @@ export function HomePaymentsBlock({ base, flats, combined, contactPhone }: { bas
 
   return (
     <div className="py-7">
-      <p className={EYEBROW}>Payments</p>
+      <p className={EYEBROW}>Property payments</p>
 
       {several && combined ? (
         <>
           <p className="font-serif-display text-fg mt-3 text-[2.5rem] leading-none">{formatBDT(combined.paid)} paid</p>
           <p className="text-fg-muted mt-2 text-sm">
-            {formatBDT(combined.remaining)} remaining of {formatBDT(combined.price)} across {flats.length} flats
+            {formatBDT(combined.remaining)} purchase balance across {combined.count} {combined.count === 1 ? "flat" : "flats"} with visible records
           </p>
           <Bar percent={combined.percent} className="mt-4" />
 

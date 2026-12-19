@@ -17,7 +17,7 @@ export function FeaturedBandM({ project }: { project?: Project }) {
     <section className="px-[var(--gutter)] py-6 lg:hidden">
       <Reveal>
         <div
-          className={`bg-fg relative flex flex-col justify-end overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white ${project ? "min-h-[28rem]" : "min-h-[35rem]"}`}
+          className={`bg-surface-raised relative flex flex-col justify-end overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white ${project ? "min-h-[28rem]" : "min-h-[35rem]"}`}
         >
           {project ? (
             <>

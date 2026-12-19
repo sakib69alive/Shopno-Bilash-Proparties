@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { isLiteMode } from "@/lib/perf/liteMode";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Building2, Heart, House, KeyRound, Menu, type LucideIcon } from "lucide-react";
@@ -73,17 +74,16 @@ export function BottomTabBar() {
 
   // Smoked glass. The blur lives on its OWN child layer (not on the bar itself): backdrop-filter on the same element as
   // the border-radius/shadow/border is what Android Chrome mis-paints while scrolling. Weak devices (<=4 GB RAM or
-  // <=4 cores, or reduced-motion) skip the blur and keep the same tint, since live blur is the costliest effect here.
+  // <=4 cores, Data Saver, 2G/3G or reduced-motion — see lib/perf/liteMode.ts) skip the blur and keep the same tint, since live blur is the costliest effect here.
   const [lite, setLite] = useState(false);
   useEffect(() => {
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const weak = (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) || (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 4);
-    if (weak || window.matchMedia("(prefers-reduced-motion: reduce)").matches) setLite(true);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the <html data-lite> flag set before paint (lib/perf/liteMode.ts)
+    if (isLiteMode()) setLite(true);
   }, []);
   const glassLayer: CSSProperties = lite
-    ? { backgroundColor: "rgb(28 27 25 / 0.86)" }
+    ? { backgroundColor: "rgb(32 30 28 / 0.94)" }
     : {
-        backgroundColor: "rgb(28 27 25 / 0.42)",
+        backgroundColor: "rgb(32 30 28 / 0.72)",
         backdropFilter: "blur(22px) saturate(180%)",
         WebkitBackdropFilter: "blur(22px) saturate(180%)",
       };
@@ -100,8 +100,8 @@ export function BottomTabBar() {
       )}
     >
       <div
-        style={{ borderColor: "rgb(255 255 255 / 0.28)" }}
-        className="relative isolate flex h-16 items-center gap-1 rounded-full border p-1.5 shadow-[0_14px_34px_rgb(var(--shadow-color)/0.16),0_2px_6px_rgb(var(--shadow-color)/0.08)]"
+        style={{ borderColor: "rgb(255 255 255 / 0.09)" }}
+        className="relative isolate flex h-16 items-center gap-1 rounded-full border p-1.5 shadow-[0_18px_40px_rgb(0_0_0/0.55)]"
       >
         <div aria-hidden style={glassLayer} className="pointer-events-none absolute inset-0 -z-10 rounded-full" />
         {TABS.map(({ key, label, icon: Icon, href }) => {
@@ -130,7 +130,7 @@ export function BottomTabBar() {
             ITEM,
             active
               ? "bg-accent/90 text-accent-foreground grow-[2.4] px-3"
-              : "text-white grow active:bg-white/15",
+              : "text-[#a39c92] grow active:bg-white/10",
           );
 
           return href ? (

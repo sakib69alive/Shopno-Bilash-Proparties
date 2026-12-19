@@ -16,7 +16,7 @@ export interface CompanySettings extends AuditFields {
   /** Ordered project IDs for the public mobile homepage. Null or unset uses the default order. */
   homeFeaturedProjectIds?: ID[] | null;
   /**
-   * A custom uploaded logo, replacing the bundled `/logo.webp` everywhere
+   * A custom uploaded logo, replacing the bundled `/brand/sb-logo.svg` mark everywhere
    * the site shows a logo (public header/footer, login page, Admin
    * sidebar, Owner Portal). Independent of `logoMode` — uploading an
    * image doesn't switch to it automatically, the admin picks explicitly.
@@ -83,6 +83,10 @@ export interface CompanySettings extends AuditFields {
    * turn back off in one click if it ever looks like a problem.
    */
   showPublicSignInLink?: boolean;
+  /** Home page "Selected projects" slider moves to the next project on its own. Defaults to on when unset. */
+  homeSliderAutoplay?: boolean;
+  /** Seconds each project stays before the slider moves on (3–15). Defaults to 5 when unset. */
+  homeSliderSeconds?: number;
   /**
    * How floor plans look on the client app's Home screen by default: on blue with a drafting grid (`"grid"`, also the
    * default when unset) or plain blue (`"blue"`) or classic cream (`"cream"`). A client can override it for themselves in

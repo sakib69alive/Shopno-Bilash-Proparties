@@ -86,7 +86,7 @@ function Brand({
   compact?: boolean;
 }) {
   const showImage = letterhead.logoMode !== "name";
-  const logo = letterhead.logo || "/logo.webp";
+  const logo = letterhead.logo || "/brand/sb-icon.png"; // the company name is set in type beside it, so the bundled default is the window icon alone
   return (
     <div
       style={{

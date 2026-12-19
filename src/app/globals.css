@@ -109,6 +109,74 @@
 }
 :root[data-theme="light"] body:has(.public-site) { background-color: #f5eedd; }
 
+/* ---- Phone public site: "architect's gallery at night" (docs/brand/dark-theme-brief.md) ----
+   Below `lg` the public site is always dark, whatever the OS scheme. Desktop (lg+), Admin and the
+   client app are untouched. `:not(#_)` adds id-level specificity so this out-ranks the cream
+   defaults above and the Visual Editor's saved theme (src/lib/siteEdits.ts themeCss). */
+@media (max-width: 1023.98px) {
+  :root .public-site:not(#_) {
+    color-scheme: dark;
+    --color-bg: #0f0e0d;
+    --color-surface: #171615;
+    --color-surface-raised: #201e1c;
+    --color-fg: #ede8e0;
+    --color-fg-muted: #a39c92;
+    --color-fg-subtle: #6e6862;
+
+    --color-border: #2e2b28;
+    --color-border-strong: #45413c;
+
+    /* Primary actions are ivory with near-black text, never green. */
+    --color-accent: #ede8e0;
+    --color-accent-strong: #ffffff;
+    --color-accent-soft: #26241f;
+    --color-accent-foreground: #0f0e0d;
+
+    --color-premium: #c9b48a;
+    --color-premium-soft: #2a251b;
+
+    --color-success: #6fb28f;
+    --color-success-soft: #18241e;
+    --color-warning: #d6a13c;
+    --color-warning-soft: #2e2717;
+    --color-error: #e07a6b;
+    --color-error-soft: #2f1f1c;
+    --color-info: #7fb2d4;
+    --color-info-soft: #1a242c;
+
+    --color-disabled-bg: #2a2825;
+    --color-disabled-fg: #6e6862;
+    --color-overlay: rgb(0 0 0 / 72%);
+    --shadow-color: 0 0 0;
+    --color-stone: #77716b;
+
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+  body:has(.public-site) { background-color: #0f0e0d !important; }
+
+  /* Headlines speak the logo's language: bold geometric grotesk instead of the soft serif. */
+  .public-site .font-serif-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .public-site .font-serif-display em,
+  .public-site .font-serif-display i {
+    font-style: normal;
+    color: var(--color-fg-muted);
+  }
+}
+
+/* Wide-spaced uppercase label, like "P R O P E R T I E S" in the logo. */
+@utility eyebrow-wide {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+}
+
 @media (min-width: 1024px) {
   :root {
     --space-section-sm: 80px;
@@ -805,4 +873,39 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [style*="sheet-rise"] { animation: none !important; }
+}
+
+/* Project and unit details share the mobile palette on wide screens. */
+@media (min-width: 1024px) {
+  .public-site main:has([data-listing-detail]) {
+    color-scheme: dark;
+    --color-bg: #0f0e0d;
+    --color-surface: #191918;
+    --color-surface-raised: #232321;
+    --color-fg: #f6f0e5;
+    --color-fg-muted: #c8c4bc;
+    --color-fg-subtle: #aaa69f;
+    --color-border: #343432;
+    --color-border-strong: #53534f;
+    --color-accent: #f6f0e5;
+    --color-accent-strong: #fff;
+    --color-accent-foreground: #10100f;
+    --color-accent-soft: #292926;
+    color: var(--color-fg);
+    background-color: var(--color-bg);
+  }
+}
+
+/* Lite mode (weak phones, Data Saver, 2G/3G, reduce motion) — set before first paint by lib/perf/liteMode.ts.
+   Live glass blur re-renders everything behind it on every scroll frame, and slow photo zooms keep the GPU busy;
+   both are the usual reason a site that feels smooth on a developer's computer stutters on a budget phone. */
+html[data-lite] *,
+html[data-lite] *::before,
+html[data-lite] *::after {
+  /* "blur(0)" rather than "none": the CSS minifier drops a bare "none !important" pair here. */
+  backdrop-filter: blur(0) !important;
+}
+html[data-lite] img,
+html[data-lite] picture {
+  animation: none !important;
 }

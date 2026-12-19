@@ -9,6 +9,8 @@ export interface IconTileProps {
   /** Pages this tile leads to; offered as buttons in the sheet that opens on tap. */
   links?: { label: string; href: string }[];
   className?: string;
+  /** A number switches the card to the "board" look (see IconTileCard). */
+  number?: number;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface IconTileProps {
  * short preview; tapping it opens a sheet with the full text, since the grid
  * leaves room for only a few lines. Without a description it is a plain card.
  */
-export function IconTile({ icon: Icon, title, description, links, className }: IconTileProps) {
+export function IconTile({ icon: Icon, title, description, links, className, number }: IconTileProps) {
   if (!description) {
     return (
       <div className={cn("bg-surface-raised border-border flex flex-col gap-3 rounded-[var(--m-radius-card)] border p-4", className)}>
@@ -36,6 +38,7 @@ export function IconTile({ icon: Icon, title, description, links, className }: I
       description={description}
       links={links}
       className={className}
+      number={number}
     />
   );
 }

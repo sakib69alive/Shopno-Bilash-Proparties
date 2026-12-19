@@ -12,7 +12,7 @@ export function UnitDescription({ unit }: { unit: Unit }) {
   return (
     <Section spacing="sm" className="py-10!">
       <Container>
-        <div className="grid items-start gap-12 rounded-2xl bg-[#eef0e6] p-[clamp(2rem,4vw,4.5rem)] has-[ul]:grid-cols-[3fr_2fr]">
+        <div className="grid items-start gap-12 rounded-2xl bg-surface p-[clamp(2rem,4vw,4.5rem)] has-[ul]:grid-cols-[3fr_2fr]">
           <Reveal>
             <h2 className="font-serif-display text-5xl text-accent">About this property</h2>
             <p className="text-body-lg text-fg-muted mt-8 max-w-xl">{unit.description}</p>

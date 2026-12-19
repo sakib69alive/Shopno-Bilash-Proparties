@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { formatBDT, formatDate } from "@/lib/format";
 import { INSTALLMENT_STATUS_LABEL } from "@/lib/installmentStatus";
+import { ownerSaleTotals } from "@/lib/ownerSaleTotals";
 import type { OwnerSaleSummary } from "@/features/ownerPortal/queries";
 
 /**
@@ -10,39 +11,34 @@ import type { OwnerSaleSummary } from "@/features/ownerPortal/queries";
  * jumps to that flat's full details further down.
  */
 export function FlatsPaymentsOverview({ summaries }: { summaries: OwnerSaleSummary[] }) {
-  const shown = summaries.filter((s) => s.visible);
+  const totals = ownerSaleTotals(summaries);
   if (summaries.length < 2) return null;
 
-  const price = shown.reduce((a, s) => a + s.price, 0);
-  const paid = shown.reduce((a, s) => a + s.paid, 0);
-  const remaining = Math.max(0, price - paid);
-  const percent = price > 0 ? Math.min(100, Math.round((paid / price) * 100)) : 0;
-
   return (
-    <section aria-label="All your flats">
-      <p className="text-label text-fg-subtle uppercase">All your flats</p>
-      <div className="border-border bg-surface-raised mt-4 rounded-2xl border p-5 shadow-sm">
+    <section aria-label="Property purchase payments">
+      <p className="text-label text-fg-subtle uppercase">Property purchase payments</p>
+      {totals && <div className="border-border bg-surface-raised mt-4 rounded-2xl border p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:grid sm:grid-cols-3">
           <div className="flex items-baseline justify-between gap-3 sm:block">
             <p className="text-caption text-fg-subtle uppercase">Total price</p>
-            <p className="text-h4 text-fg sm:mt-1">{formatBDT(price)}</p>
+            <p className="text-h4 text-fg sm:mt-1">{formatBDT(totals.price)}</p>
           </div>
           <div className="flex items-baseline justify-between gap-3 sm:block">
             <p className="text-caption text-fg-subtle uppercase">Paid</p>
-            <p className="text-h4 text-fg sm:mt-1">{formatBDT(paid)}</p>
+            <p className="text-h4 text-fg sm:mt-1">{formatBDT(totals.paid)}</p>
           </div>
           <div className="flex items-baseline justify-between gap-3 sm:block">
             <p className="text-caption text-fg-subtle uppercase">Remaining</p>
-            <p className="text-h4 text-fg sm:mt-1">{formatBDT(remaining)}</p>
+            <p className="text-h4 text-fg sm:mt-1">{formatBDT(totals.remaining)}</p>
           </div>
         </div>
         <div className="bg-border mt-5 h-1.5 overflow-hidden rounded-full">
-          <div className="bg-accent h-full rounded-full" style={{ width: `${Math.max(paid > 0 ? 2 : 0, percent)}%` }} />
+          <div className="bg-accent h-full rounded-full" style={{ width: `${totals.percent}%` }} />
         </div>
         <p className="text-caption text-fg-subtle mt-2">
-          {percent}% paid across {shown.length} flats
+          {totals.percent}% paid by price across {totals.count} {totals.count === 1 ? "flat" : "flats"} with visible records
         </p>
-      </div>
+      </div>}
 
       <ul className="border-border bg-surface-raised divide-border mt-4 divide-y overflow-hidden rounded-2xl border shadow-sm">
         {summaries.map((s) => {
@@ -76,11 +72,11 @@ export function FlatsPaymentsOverview({ summaries }: { summaries: OwnerSaleSumma
                       <span>
                         {formatBDT(s.paid)} of {formatBDT(s.price)} · {s.percentPaid}%
                       </span>
-                      {next && (
+                      {next ? (
                         <span>
                           Next {formatBDT(next.remaining)} · {formatDate(new Date(next.dueDate))} · {INSTALLMENT_STATUS_LABEL[next.status]}
                         </span>
-                      )}
+                      ) : s.remaining > 0 ? <span>No unpaid installment on the posted schedule</span> : null}
                     </span>
                   </>
                 )}

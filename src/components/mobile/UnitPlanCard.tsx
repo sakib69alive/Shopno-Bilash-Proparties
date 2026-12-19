@@ -9,6 +9,10 @@ import { ZoomPan } from "@/components/plan/ZoomPan";
 import { unitPlanView } from "@/lib/planRooms";
 import type { Unit } from "@/content/units";
 
+/** Dark drafting sheet: graphite with a faint 8px minor / 40px major grid, so the ivory linework reads like a printed architect's plan. */
+const SHEET =
+  "bg-[#131311] [background-image:linear-gradient(rgb(237_232_224/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(237_232_224/0.07)_1px,transparent_1px),linear-gradient(rgb(237_232_224/0.03)_1px,transparent_1px),linear-gradient(90deg,rgb(237_232_224/0.03)_1px,transparent_1px)] [background-size:40px_40px,40px_40px,8px_8px,8px_8px] [background-position:-1px_-1px]";
+
 /**
  * Phone floor-plan card: the key numbers stacked on the left, the plan on
  * the right as a pannable strip (swipe to see the rest), tap to open it
@@ -66,22 +70,28 @@ export function UnitPlanCard({ unit }: { unit: Unit }) {
       </div>
 
       <div className={withRooms ? "mt-4 px-5" : "mt-4 flex gap-4 pb-5 pl-5"}>
-        <dl className={withRooms ? "grid grid-cols-3 gap-x-4 gap-y-4" : "flex w-[30%] shrink-0 flex-col gap-4"}>
+        <dl className={withRooms ? "grid grid-cols-3 gap-x-4 gap-y-4" : "flex w-[34%] shrink-0 flex-col gap-4"}>
           {facts.map((fact) => (
-            <div key={fact.label}>
+            <div key={fact.label} className={withRooms && fact.label === "Price" ? "col-span-2" : undefined}>
               <dt className="text-body-sm text-fg-subtle">{fact.label}</dt>
-              <dd className="font-display mt-0.5 text-[1.375rem] leading-tight font-medium break-words">{fact.value}</dd>
+              <dd className={`font-display mt-0.5 leading-tight font-medium ${withRooms ? "text-xl whitespace-nowrap" : "text-lg"}`}>{fact.value}</dd>
             </div>
           ))}
         </dl>
 
         {unit.floorPlan && view.plan && (
           // Rooms marked and/or a flat outline: the plan fits the card; each room is a button that lifts it off the plan.
-          <div className="mt-5 pb-5">
-            <div className="border-border relative overflow-hidden rounded-2xl border bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] p-2 [background-size:20px_20px]">
-              <RoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} />
-            </div>
-            {view.plan.rooms.length > 0 && <RoomPicker plan={view.plan} selectedIds={roomIds} onSelect={setRoomIds} className="mt-4" onEnlarge={() => setOpen(true)} />}
+          <div className="mt-5 pb-5 [--gutter:1.25rem]">
+            <figure className={`relative overflow-hidden rounded-2xl border border-[#2c2a26] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.4)] ${SHEET}`}>
+              <figcaption className="flex items-center justify-between border-b border-[#2c2a26] px-3.5 py-2 text-[0.625rem] font-semibold tracking-[0.18em] text-[#8f8a80] uppercase">
+                <span>Plan · {unit.name}</span>
+                <span>Not to scale</span>
+              </figcaption>
+              <div className="p-4">
+                <RoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} tone="night" />
+              </div>
+            </figure>
+            {view.plan.rooms.length > 0 && <RoomPicker plan={view.plan} selectedIds={roomIds} onSelect={setRoomIds} className="mt-5" onEnlarge={() => setOpen(true)} />}
           </div>
         )}
 
@@ -117,16 +127,16 @@ export function UnitPlanCard({ unit }: { unit: Unit }) {
       )}
 
       {unit.floorPlan && view.plan && open && (
-        <div role="dialog" aria-modal="true" aria-label="Floor plan" data-no-swipe className="bg-bg fixed inset-0 z-[70] flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div role="dialog" aria-modal="true" aria-label="Floor plan" data-no-swipe className="bg-bg fixed inset-0 z-[70] flex flex-col p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [--gutter:0.75rem]">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display text-xl font-bold">Floor plan</p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="border-border bg-surface-raised flex size-11 items-center justify-center rounded-full border">
               <X aria-hidden className="size-5" />
             </button>
           </div>
-          <ZoomPan label={unit.floorPlan.alt} className="border-border min-h-0 flex-1 rounded-2xl border bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:20px_20px]">
+          <ZoomPan label={unit.floorPlan.alt} className={`min-h-0 flex-1 rounded-2xl border border-[#2c2a26] ${SHEET}`}>
             <div className="flex size-full items-center justify-center p-3">
-              <RoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} />
+              <RoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} tone="night" />
             </div>
           </ZoomPan>
           {view.plan.rooms.length > 0 && <RoomPicker plan={view.plan} selectedIds={roomIds} onSelect={setRoomIds} className="mt-3 shrink-0" />}

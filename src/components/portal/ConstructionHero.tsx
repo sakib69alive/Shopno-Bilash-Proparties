@@ -31,7 +31,7 @@ export function ConstructionHero({ scopeLevel, scopeLabel, progress, currentStag
       <div>
         <p className="text-caption text-fg-subtle uppercase">{heading}</p>
         {progress === null ? (
-          <p className="text-h3 text-fg-muted mt-2">Progress will appear here once construction begins.</p>
+          <p className="text-h3 text-fg-muted mt-2">No construction progress has been published yet.</p>
         ) : (
           <p className="text-display-xl text-fg mt-1">
             <AnimatedNumber value={progress} suffix="%" />

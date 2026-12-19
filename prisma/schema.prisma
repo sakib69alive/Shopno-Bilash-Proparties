@@ -432,3 +432,45 @@ model FinanceCalculation {
 
   @@index([ownerId, updatedAt])
 }
+
+// One row per public page view (Admin → Visitors). `visitorId` is a random
+// id the browser keeps in localStorage (no IP address is stored), `sessionId`
+// groups one visit's page views, and `source` is how that visit arrived:
+// qr / search / social / campaign / referral / direct. `qrCode` is the label
+// baked into a printed QR code (/q/<label>), so each flyer or billboard can be
+// counted separately. Country/city come from the host's IP-geo headers.
+model SiteVisit {
+  id           String   @id
+  visitorId    String
+  sessionId    String
+  path         String
+  source       String
+  qrCode       String   @default("")
+  referrerHost String   @default("")
+  campaign     String   @default("")
+  country      String   @default("")
+  city         String   @default("")
+  device       String   @default("")
+  browser      String   @default("")
+  isLanding    Boolean  @default(false)
+  occurredAt   DateTime @default(now())
+
+  @@index([occurredAt])
+}
+
+// Real visitors' page speed (Admin → Website speed): Core Web Vitals reported
+// by each visitor's own browser — LCP/FCP/TTFB in milliseconds, INP in
+// milliseconds, CLS as a unitless score. `lite` is whether that browser was
+// in lite mode (weak phone / slow network). No IP or visitor id is stored.
+model SpeedSample {
+  id         String   @id
+  path       String
+  metric     String
+  value      Float
+  device     String   @default("")
+  connection String   @default("")
+  lite       Boolean  @default(false)
+  occurredAt DateTime @default(now())
+
+  @@index([occurredAt])
+}

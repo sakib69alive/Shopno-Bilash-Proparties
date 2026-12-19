@@ -25,7 +25,7 @@ export function FeaturedDevelopment({ project }: { project?: Project }) {
     <>
       <FeaturedBandM project={project} />
       <DesktopOnly>
-    <section data-header-tone="dark" className="bg-fg relative overflow-hidden py-24 sm:py-32 lg:py-40">
+    <section data-header-tone="dark" className="bg-fg max-lg:bg-surface-raised max-lg:border-border max-lg:border-y relative overflow-hidden py-24 sm:py-32 lg:py-40">
       <svg
         aria-hidden
         className="pointer-events-none absolute inset-0 hidden h-full w-full opacity-[0.06] sm:block"

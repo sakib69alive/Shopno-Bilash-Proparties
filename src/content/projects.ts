@@ -67,6 +67,20 @@ export interface NearbyPlace {
   distance?: string;
 }
 
+/**
+ * Optional cover versions made for one placement each, so no page has to crop
+ * or enlarge the 4:5 cover. Made from the house prompt per ratio
+ * (see `COVER_VIEWS` in components/admin/blueprintAi/CoverGuide.tsx).
+ */
+export interface ProjectViews {
+  /** Phone full-screen hero on the project page, 9:19.5. Falls back to the cover. */
+  phoneHero?: ProjectImage;
+  /** Desktop project page main photo, 4:3. Falls back to the cover. */
+  desktop?: ProjectImage;
+  /** "The Design" banner on phones, 21:9. Falls back to the first gallery photo. */
+  wide?: ProjectImage;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -82,6 +96,10 @@ export interface Project {
   /** Architectural idea / design philosophy statement — the Design Story section's lead line. */
   concept?: string;
   coverImage: ProjectImage;
+  /** Optional evening / night render of the same view. Desktop home cards cross-fade to it on hover; nothing shows it when unset. */
+  nightImage?: ProjectImage;
+  /** Optional per-placement versions of the cover (same building, re-framed). Each falls back when unset. */
+  views?: ProjectViews;
   gallery: ProjectImage[];
   /** Building blueprints uploaded from Admin → Website → Projects. Each kind is optional; shown garage → floor → roof. */
   blueprints?: ProjectBlueprint[];

@@ -135,7 +135,7 @@ export function AdminPhoneChrome({ user, incompleteHrefs, settings }: AdminPhone
           scrolled && "shadow-[0_10px_24px_-10px_rgb(var(--shadow-color)/0.16)]",
         )}
       >
-        <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} tone={theme === "dark" ? "inverted" : "default"} className="h-10 sm:h-10" />
+        <Logo src={settings?.logo} mode={settings?.logoMode} displayName={settings?.displayName} tone={theme === "dark" ? "inverted" : "default"} variant="icon" className="h-10 sm:h-10" />
         <span aria-hidden className="bg-border-strong h-7 w-px shrink-0" />
         <p className="font-serif-display text-fg min-w-0 flex-1 truncate text-[1.375rem] leading-[1.05]">{titleFor(pathname)}</p>
         <button

@@ -43,6 +43,9 @@ import {
   Smartphone,
   Banknote,
   HardDrive,
+  Eye,
+  QrCode,
+  Gauge,
 } from "lucide-react";
 import type { Permission } from "./permissions";
 
@@ -237,6 +240,9 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Reports", href: "/admin/finance/reports", permission: "reports.view", icon: BarChart3 },
       { label: "Sales Overview", href: "/admin/sales/dashboard", permission: "sales.view", icon: LayoutDashboard },
       { label: "Sales Reports", href: "/admin/sales/reports", permission: "reports.view", icon: Receipt },
+      { label: "Website Visitors", href: "/admin/visitors", permission: "reports.view", icon: Eye },
+      { label: "QR Codes", href: "/admin/visitors/qr", permission: "reports.view", icon: QrCode },
+      { label: "Website Speed", href: "/admin/visitors/speed", permission: "reports.view", icon: Gauge },
       { label: "Analytics", href: "/admin/analytics", permission: "reports.view", icon: LineChart },
       { label: "Activity Feed", href: "/admin/activity", permission: "reports.view", icon: History },
     ],

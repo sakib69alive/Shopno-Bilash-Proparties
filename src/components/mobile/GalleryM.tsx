@@ -52,7 +52,7 @@ export function GalleryM({ items, projects }: { items: GalleryItem[]; projects: 
           Gallery
         </p>
         <h1 className="font-serif-display hero-in mt-3 text-[2.75rem] leading-[1.02] text-balance" style={{ animationDelay: "100ms" }}>
-          A visual record of our work.
+          Photos of our work.
         </h1>
         <span aria-hidden className="bg-premium hero-in mt-6 block h-px w-12" />
         {items.length > 0 && (

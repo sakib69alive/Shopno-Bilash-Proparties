@@ -1,58 +1,79 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, Plus, Map, Layers } from "lucide-react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { PartnershipHero } from "@/components/partnership/PartnershipHero";
-import { PartnershipEnquiry } from "@/components/partnership/PartnershipEnquiry";
-import { capabilities, documentsNeeded, investment, jvProcess, trust, twoPaths } from "@/content/partnership";
+import { EnquiryLink, PartnershipEnquiry, PartnershipProvider } from "@/components/partnership/PartnershipEnquiry";
+import { capabilities, documentsNeeded, investment, jvProcess, trust } from "@/content/partnership";
 import { projectContentRepository } from "@/features/projectContent/repository";
 import s from "@/components/partnership/Partners.module.css";
 
 export const metadata: Metadata = {
   title: "Landowners & Investment Partnerships",
   description: "Explore land joint ventures and project-specific development partnerships with Shopno Bilash Properties.",
+  alternates: { canonical: "/landowners" },
 };
 
 export default async function LandownersPage() {
   const projects = (await projectContentRepository.list())
     .filter(p => !["completed", "handed-over", "sold-out"].includes(p.status)).slice(0, 2);
   return (
-    <div className={s.page}>
-      <PartnershipHero />
-      <section id="paths" aria-label="Partnership options" className={s.paths}>
-        {Object.values(twoPaths).map((path, i) => (
-          <article key={path.anchor}>
-            {i === 0 ? <Map aria-hidden /> : <Layers aria-hidden />}
-            <div><p className={s.label}>{path.label}</p><h2>{path.title}</h2>
-              <p>{path.description}</p>
-              <a className={s.link} href={'#' + path.anchor}>{i === 0 ? "Joint venture process" : "Investment terms"} <ArrowUpRight size={17} /></a>
+    <PartnershipProvider>
+      <div className={s.page} data-header-tone="dark">
+        <PartnershipHero />
+        <div id="paths">
+          <section id="process" className={s.split}>
+            <div className={s.sticky}>
+              <p className={s.label}>Land joint ventures</p>
+              <h2>From site review<br />to <em>handover.</em></h2>
+              <p className={s.copy}>You bring the land. We assess what can be built, agree on how to share the development and manage the work through handover.</p>
+              <EnquiryLink kind="landowner">Discuss your land</EnquiryLink>
             </div>
-          </article>
-        ))}
-      </section>
-      <section id="process" className={s.spread}>
-        <div>
-          <p className={s.label}>Land joint ventures</p><h2>From evaluation<br />to handover.</h2>
-          <Image className={s.study} src="/partnership/contours.webp" alt="Layered paper contours and a brass scale on a drafting table" width={1536} height={1024} sizes="(max-width: 760px) 92vw, 40vw" />
+            <ol className={s.steps}>
+              {jvProcess.map((step,i) => <li key={step.title}>
+                <span aria-hidden>{String(i+1).padStart(2,"0")}</span>
+                <div><h3>{step.title}</h3><p>{step.description}</p></div>
+              </li>)}
+            </ol>
+          </section>
         </div>
-        <div><ol className={s.steps}>{jvProcess.map((step,i) => <li key={step.title}>
-          <span>{String(i+1).padStart(2,"0")}</span><div><h3>{step.title}</h3><p>{step.description}</p></div>
-        </li>)}</ol><Link className={s.link} href="/contact?type=land-jv">Discuss your land <ArrowUpRight size={17} /></Link></div>
-      </section>
-      <section className={s.capabilities}><h2>What we bring</h2><div>{capabilities.map(item => <article key={item.title}><h3>{item.title}</h3><p>{item.description}</p></article>)}</div></section>
-      <section id="investment" className={s.invest}>
-        <div><p className={s.label}>For investors &amp; partners</p><h2>Investing in a development.</h2><Link className={s.link} href="/contact?type=investment">Discuss an opportunity <ArrowUpRight size={17} /></Link></div>
-        <ul>{investment.points.map(point => <li key={point}>{point}</li>)}</ul>
-      </section>
-      {projects.length > 0 && <section className={s.projects}><div><h2>Current projects</h2><Link className={s.link} href="/projects">View all projects <ArrowUpRight size={17} /></Link></div>
-        <div>{projects.map(p => <Link key={p.id} href={'/projects/' + p.slug}><div><h3>{p.name}</h3><p>{p.location}</p></div><ArrowUpRight size={20} /></Link>)}</div>
-      </section>}
-      <section className={s.prepare}><div><p className={s.label}>Working together</p><h2>Partnership principles</h2>
-        {trust.map(item => <details key={item.title}><summary>{item.title}<Plus size={17} /></summary><p>{item.description}</p></details>)}</div>
-        <div><p className={s.label}>Before you enquire</p><h2>What to prepare</h2>
-        {Object.values(documentsNeeded).map(group => <details key={group.title}><summary>{group.title}<Plus size={17} /></summary><ul>{group.items.map(item => <li key={item}><Check size={16} />{item}</li>)}</ul></details>)}</div>
-      </section>
-      <div className={s.enquiry}><PartnershipEnquiry /></div>
-    </div>
+        <section id="investment" className={s.dark}>
+          <div className={s.split}>
+            <div>
+              <p className={s.label}>Investors &amp; development partners</p>
+              <h2>Partner on<br />a <em>project.</em></h2>
+              <EnquiryLink kind="investor">Discuss an opportunity</EnquiryLink>
+            </div>
+            <ul className={s.terms}>
+              {investment.points.map(point => <li key={point}>{point}</li>)}
+            </ul>
+          </div>
+          {!!projects.length && <div className={s.projects}>
+            <div><h3>Current projects</h3><Link href="/projects">View all projects <ArrowUpRight size={17} aria-hidden /></Link></div>
+            {projects.map(p => <Link key={p.id} href={'/projects/' + p.slug}>
+              <div><h3>{p.name}</h3><p>{p.location}</p></div><ArrowUpRight aria-hidden size={22} />
+            </Link>)}
+          </div>}
+        </section>
+        <section className={s.split}>
+          <div>
+            <p className={s.label}>Working together</p>
+            <h2>What to <em>prepare.</em></h2>
+            <p className={s.copy}>Start with the location and approximate size of your plot, or the project you have in mind. Supporting documents can be reviewed with our team at a later stage.</p>
+          </div>
+          <div className={s.questions}>
+            {Object.values(documentsNeeded).map(group => <details key={group.title}>
+              <summary>{group.title}<Plus aria-hidden /></summary>
+              <ul>{group.items.map(item => <li key={item}><Check size={16} aria-hidden />{item}</li>)}</ul>
+            </details>)}
+            {[{title:"What we manage",items:capabilities},{title:"Partnership principles",items:trust}].map(group =>
+              <details key={group.title}>
+                <summary>{group.title}<Plus aria-hidden /></summary>
+                {group.items.map(item => <p key={item.title}><strong>{item.title}</strong>{item.description}</p>)}
+              </details>)}
+          </div>
+        </section>
+        <PartnershipEnquiry />
+      </div>
+    </PartnershipProvider>
   );
 }

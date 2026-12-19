@@ -28,7 +28,7 @@ export function TabRail({ tabs, value, onValueChange, label, className }: TabRai
     <div
       role="tablist"
       aria-label={label}
-      className={cn("no-scrollbar border-border flex gap-7 overflow-x-auto border-b px-[var(--gutter)]", className)}
+      className={cn("no-scrollbar border-border flex gap-7 overflow-x-auto border-b px-[var(--gutter)] [mask-image:linear-gradient(to_right,black_calc(100%-1.75rem),transparent)]", className)}
     >
       {tabs.map((tab) => {
         const active = tab.value === value;

@@ -87,7 +87,7 @@ export async function makeVectorPadPdf(l: StudioLetterhead): Promise<jsPDF> {
   const headTop = 8 + 36;
   let textX = PAD;
   if (l.logoMode !== "name") {
-    const logo = await loadLogo(l.logo || "/logo.webp");
+    const logo = await loadLogo(l.logo || "/brand/sb-icon.png");
     if (logo) {
       const h = 66;
       const w = (logo.w / logo.h) * h;

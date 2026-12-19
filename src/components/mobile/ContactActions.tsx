@@ -52,7 +52,11 @@ export function ContactActions({ variant = "wide", whatsappMessage, className }:
           href={whatsappHref(whatsapp, whatsappMessage)}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-accent-soft text-accent text-button flex h-12 items-center justify-center gap-2 rounded-full transition-transform active:scale-[0.97]"
+          // Brand green like the other main buttons; when "Call" sits beside it, Call is the solid one and this stays quiet.
+          className={cn(
+            phone ? "border-accent text-accent border" : "bg-accent text-accent-foreground",
+            "text-button flex h-12 items-center justify-center gap-2 rounded-full transition-transform active:scale-[0.97]",
+          )}
         >
           <MessageCircle aria-hidden className="size-5" />
           WhatsApp

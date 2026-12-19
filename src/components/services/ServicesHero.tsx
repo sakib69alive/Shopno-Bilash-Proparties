@@ -9,7 +9,7 @@ export function ServicesHero() {
         <div>
           <p className="mb-5 flex items-center gap-3 text-label uppercase tracking-widest before:h-px before:w-10 before:bg-[#aa9168]">{hero.eyebrow}</p>
           <h1 className="font-serif-display text-[clamp(4.1rem,7.5vw,8.8rem)] leading-[.94] tracking-tight">
-            What we <em className="block font-normal text-[#556c56]">actually do.</em>
+            Our <em className="block font-normal text-[#556c56]">services</em>
           </h1>
           <p className="mt-7 max-w-md text-base leading-relaxed text-fg-muted lg:text-lg">{hero.supporting}</p>
         </div>

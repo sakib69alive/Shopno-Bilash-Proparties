@@ -191,7 +191,7 @@ export function LandownersM({ projects }: { projects: Project[] }) {
           key={side}
           className={cn(
             "page-enter relative mt-4 overflow-hidden rounded-[var(--m-radius-hero)] p-6 text-white",
-            side === "landowner" ? "bg-accent" : "bg-fg",
+            "bg-surface-raised border border-border",
           )}
         >
           <div aria-hidden className="absolute -top-12 -right-12 size-52 [background:radial-gradient(closest-side,color-mix(in_srgb,var(--color-premium)_35%,transparent),transparent)]" />

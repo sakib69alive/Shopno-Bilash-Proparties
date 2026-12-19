@@ -47,6 +47,10 @@ yarn-error.log*
 # deeds, agreements), never committed; keep the folder itself tracked
 /public/uploads/*
 !/public/uploads/.gitkeep
+# Generated demo floor-plan / building SVGs (no customer data) used by the
+# demo Website CMS content - must ship with the build, since Netlify has no
+# persistent disk for /public/uploads.
+!/public/uploads/demo/
 
 # vercel
 .vercel

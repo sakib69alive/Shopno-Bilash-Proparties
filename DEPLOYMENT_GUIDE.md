@@ -8,8 +8,8 @@ Self-contained guide to finish going live, in case you're doing the rest without
 
 - URL: `https://yourdomain.com/login` → click the **Staff** tab
 - Email: `admin@shopnobilash.test`
-- Password: `ShopnoBilash@2026`
-- **Change this password immediately after your first real login** (once signed in, look for a profile/settings page to set your own password — never share this default one).
+- Password: the one you were given privately (it is deliberately NOT written in this file, because this file is stored on GitHub)
+- **Change the first password immediately after your first real login** (Admin → Settings → your account) and never write a real password in any file that is committed to the repository.
 
 Owner/Customer login is the same `/login` page, **Property Owner** tab, using a phone number + 4-digit PIN (each owner sets their own PIN on first login).
 

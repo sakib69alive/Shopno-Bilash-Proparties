@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText, useAdminLanguage } from "./AdminLanguage";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -26,11 +28,24 @@ export interface AdminSidebarNavProps {
  * being a broken/dead link.
  */
 export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incompleteHrefs }: AdminSidebarNavProps) {
+  const { t } = useAdminLanguage();
   const pathname = usePathname();
   const incompleteSet = new Set(incompleteHrefs);
+  const navRef = useRef<HTMLElement>(null);
+
+  // The item for the page you are on, including its sub-pages (a budget's own page keeps "Budgets & cost splits" lit). The longest matching address wins, so "/admin/sales/payments" is chosen over "/admin/sales" and "/admin" never lights up for everything.
+  const activeHref = groups
+    .flatMap((g) => g.items)
+    .filter((item) => !item.comingSoon && (pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"))))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+  // Keep the highlighted item visible when the menu is longer than the screen.
+  useEffect(() => {
+    navRef.current?.querySelector<HTMLElement>("a[aria-current=page]")?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   return (
-    <nav aria-label="Admin" className="flex flex-col gap-6">
+    <nav ref={navRef} aria-label={t("Admin")} className="flex flex-col gap-6">
       {groups.map((group) => {
         const visibleItems = group.items.filter((item) => !item.permission || hasPermission(role, item.permission));
         if (visibleItems.length === 0) return null;
@@ -38,12 +53,12 @@ export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incomplet
         return (
           <div key={group.label}>
             {!collapsed && (
-              <p className="text-label text-fg-subtle/70 mb-1.5 px-3 uppercase">{group.label}</p>
+              <p className="text-label text-fg-subtle/70 mb-1.5 px-3 uppercase">{t(group.label)}</p>
             )}
             <ul className="flex flex-col gap-0.5">
               {visibleItems.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active = item.href === activeHref;
                 const incomplete = !item.comingSoon && incompleteSet.has(item.href);
 
                 const row = (
@@ -55,7 +70,7 @@ export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incomplet
                   >
                     {Icon && (
                       <span className="relative shrink-0">
-                        <Icon aria-hidden className={cn("size-4.5", active && "text-accent")} />
+                        <Icon aria-hidden className={cn("size-4.5", active && "text-accent-foreground")} />
                         {incomplete && (
                           <span
                             aria-hidden
@@ -65,18 +80,18 @@ export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incomplet
                       </span>
                     )}
                     {!collapsed && (
-                      <span className={cn("text-nav flex-1 truncate", active && "font-medium")}>{item.label}</span>
+                      <span className={cn("text-nav flex-1 truncate", active && "font-semibold")}>{t(item.label)}</span>
                     )}
                     {!collapsed && incomplete && (
                       <span
-                        aria-label="Missing information"
-                        title="Missing information"
+                        aria-label={t("Missing information")}
+                        title={t("Missing information")}
                         className="bg-error size-1.5 shrink-0 rounded-full"
                       />
                     )}
                     {!collapsed && item.comingSoon && (
                       <span className="text-caption text-fg-subtle bg-surface shrink-0 rounded px-1.5 py-0.5">
-                        Soon
+                        <AdminText>{"Soon"}</AdminText>
                       </span>
                     )}
                   </span>
@@ -109,7 +124,7 @@ export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incomplet
                     className={cn(
                       "block rounded-r-md border-l-2 transition-colors",
                       active
-                        ? "border-accent bg-accent-soft text-accent"
+                        ? "border-accent-strong bg-accent text-accent-foreground shadow-sm"
                         : "text-fg-muted hover:bg-surface hover:text-fg border-transparent",
                     )}
                   >
@@ -120,7 +135,7 @@ export function AdminSidebarNav({ groups, role, collapsed, onNavigate, incomplet
                 return (
                   <li key={item.label}>
                     {collapsed ? (
-                      <Tooltip label={item.label} side="right">
+                      <Tooltip label={t(item.label)} side="right">
                         {link}
                       </Tooltip>
                     ) : (

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ProjectLocation } from "@/components/project/ProjectLocation";
+import { DesktopOnly } from "@/components/mobile/DesktopOnly";
+import { UnitDetailM } from "@/components/mobile/UnitDetailM";
 import { Gallery } from "@/components/ui/Gallery";
-import { UnitAvailabilityPrice } from "@/components/property/UnitAvailabilityPrice";
 import { UnitDescription } from "@/components/property/UnitDescription";
 import { UnitEnquiryCTA } from "@/components/property/UnitEnquiryCTA";
+import { demoUnitPlanRooms } from "@/content/demoUnitPlanRooms";
 import { UnitFloorPlan } from "@/components/property/UnitFloorPlan";
+import { MediaExperience } from "@/components/media/MediaExperience";
 import { UnitHero } from "@/components/property/UnitHero";
 import { UnitProjectContext } from "@/components/property/UnitProjectContext";
 import { UnitRelated } from "@/components/property/UnitRelated";
@@ -40,27 +44,35 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function UnitDetailsPage({ params }: PageProps) {
   const { slug, unitSlug } = await params;
-  const [project, unit, allUnits] = await Promise.all([
+  const [project, foundUnit, allUnits] = await Promise.all([
     findProjectContentBySlug(slug),
     findUnitContentBySlug(slug, unitSlug),
     unitContentRepository.list(),
   ]);
 
-  if (!project || !unit) notFound();
+  if (!project || !foundUnit) notFound();
+  const demoRooms = demoUnitPlanRooms(foundUnit);
+  const unit = demoRooms ? { ...foundUnit, floorPlanRooms: demoRooms } : foundUnit;
 
   const otherUnits = allUnits.filter((u) => u.projectSlug === slug && u.id !== unit.id);
 
   return (
     <>
-      <UnitHero unit={unit} project={project} />
-      <Gallery images={unit.gallery} label="Interior & Exterior" />
-      <UnitSpecifications unit={unit} />
-      <UnitFloorPlan unit={unit} />
-      <UnitDescription unit={unit} />
-      <UnitProjectContext project={project} />
-      <UnitAvailabilityPrice unit={unit} />
-      <UnitEnquiryCTA unit={unit} projectName={project.name} />
-      <UnitRelated units={otherUnits} projectSlug={slug} />
+      <UnitDetailM unit={unit} project={project} otherUnits={otherUnits}>
+        {project.mapUrl && <ProjectLocation project={project} />}
+      </UnitDetailM>
+      <DesktopOnly>
+        <UnitHero unit={unit} project={project} planHref={unit.floorPlan ? "#unit-layout" : undefined} />
+        <UnitSpecifications unit={unit} />
+        {unit.floorPlan && <div id="unit-layout" className="scroll-mt-24"><UnitFloorPlan unit={unit} /></div>}
+        <UnitDescription unit={unit} />
+        <Gallery images={unit.gallery} label="Inside the property" projectLayout />
+        <MediaExperience videoUrl={unit.videoUrl} tour360Url={unit.tour360Url} title={unit.name} />
+        <UnitProjectContext project={project} />
+        {project.mapUrl && <ProjectLocation project={project} />}
+        <UnitRelated units={otherUnits} projectSlug={slug} />
+        <UnitEnquiryCTA unit={unit} projectName={project.name} />
+      </DesktopOnly>
     </>
   );
 }

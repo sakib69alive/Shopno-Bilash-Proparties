@@ -7,7 +7,7 @@ import type { Statistic } from "@/content/home";
 /** Reuses <StatCounter> from the homepage — same honest null-placeholder behavior, a different cut of stats. Admin-editable now (Admin → Settings → "Our Impact" stats), not static copy. */
 export function Impact({ stats }: { stats: Statistic[] }) {
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="md" background="surface">
       <Container>
         <Reveal as="p" className="text-label text-fg-subtle mb-10 uppercase">
           Our Impact

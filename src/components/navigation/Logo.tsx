@@ -17,27 +17,40 @@ export interface LogoProps {
    * `data-header-tone` detection). In "name" mode this flips the text color
    * the same way the nav links beside it do. In "image" mode — only for the
    * bundled default mark, transparent-background art with no self-contained
-   * contrast — this picks the dark-ink variant (`/logo.webp`, for light
-   * backdrops) or the light-ink variant (`/logo-inverted.webp`, for dark
+   * contrast — this picks the dark-ink variant (`/brand/sb-*.svg`, for light
+   * backdrops) or the light-ink variant (`/brand/sb-*-white.svg`, for dark
    * backdrops/scrims) so the mark stays legible either way instead of
    * sitting in an awkward opaque white box.
    */
   tone?: "default" | "inverted";
+  /**
+   * "full" (default) is the wide lockup: building mark beside the company
+   * name. "icon" is the building mark alone, for narrow bars (phone top bars, the
+   * menu sheet, the admin sidebar) where the name would be too small to read
+   * or is already written beside it. A custom uploaded logo has no separate
+   * icon, so it's shown as-is in both.
+   */
+  variant?: "full" | "icon";
 }
 
-// Intrinsic size of the bundled logo marks — kept explicit so next/image
-// never has to guess an aspect ratio (and never causes layout shift). A
-// custom uploaded logo is rendered at the same box regardless of its own
-// real aspect ratio (object-contain), so this stays accurate enough either way.
-const LOGO_WIDTH = 1200;
-const LOGO_HEIGHT = 756;
+// Intrinsic size of the bundled marks (their SVG viewBoxes in public/brand),
+// kept explicit so next/image never has to guess an aspect ratio and never
+// causes layout shift. They're vector, so they stay crisp at any size.
+// Bumped whenever the artwork changes, so browsers drop a cached copy of the old mark.
+const V = "?v=5";
+
+const MARKS = {
+  full: { width: 1226, height: 452, default: `/brand/sb-logo.svg${V}`, inverted: `/brand/sb-logo-white.svg${V}` },
+  icon: { width: 270, height: 456, default: `/brand/sb-icon.svg${V}`, inverted: `/brand/sb-icon-white.svg${V}` },
+} as const;
 
 const DEFAULT_NAME = "Shopno Bilash Properties";
 
 /** The site's one logo mark, used at whatever height each call site sizes it to — always links home (or wherever `href` says). */
-export function Logo({ className, href = "/", src, mode = "image", displayName, tone = "default" }: LogoProps) {
+export function Logo({ className, href = "/", src, mode = "image", displayName, tone = "default", variant = "full" }: LogoProps) {
   const name = displayName || DEFAULT_NAME;
-  const defaultSrc = tone === "inverted" ? "/logo-inverted.webp" : "/logo.webp";
+  const mark = MARKS[variant];
+  const defaultSrc = mark[tone];
 
   return (
     <Link
@@ -58,8 +71,8 @@ export function Logo({ className, href = "/", src, mode = "image", displayName, 
         <Image
           src={src || defaultSrc}
           alt={name}
-          width={LOGO_WIDTH}
-          height={LOGO_HEIGHT}
+          width={mark.width}
+          height={mark.height}
           priority
           // Next's image optimizer flattens transparency onto an opaque
           // white background when it re-encodes an image (confirmed: the

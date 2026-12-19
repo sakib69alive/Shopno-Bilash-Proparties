@@ -1,5 +1,6 @@
 "use client";
 
+import { formatContentDate } from "@/lib/format";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -79,7 +80,7 @@ export function StoryDiscovery({ articles }: { articles: NewsArticle[] }) {
                   />
                   <div className="lg:col-span-5">
                     <p className="text-label text-fg-subtle uppercase">
-                      {lead.category} · {lead.date}
+                      {lead.category} · {formatContentDate(lead.date)}
                     </p>
                     <h2 className="text-h1 mt-3 group-hover:text-accent transition-colors duration-200">
                       {lead.title}
@@ -101,7 +102,7 @@ export function StoryDiscovery({ articles }: { articles: NewsArticle[] }) {
                     >
                       <span>
                         <span className="text-label text-fg-subtle uppercase">
-                          {article.category} · {article.date}
+                          {article.category} · {formatContentDate(article.date)}
                         </span>
                         <span className="text-h3 mt-1 block transition-colors duration-200 group-hover:text-accent">
                           {article.title}

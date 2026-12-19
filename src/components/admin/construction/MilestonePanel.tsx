@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { PersistForm } from "@/components/ui/PersistForm";
 import { useActionState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -23,7 +25,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="sm" loading={pending}>
-      Add Milestone
+      <AdminText>{"Add Milestone"}</AdminText>
     </Button>
   );
 }
@@ -56,11 +58,11 @@ export function MilestonePanel({ projectId, milestones, phases, canManage }: Mil
   return (
     <div className="flex flex-col gap-4">
       {canManage && (
-        <form action={formAction} className="border-border flex flex-col gap-3 rounded-md border p-3">
+        <PersistForm state={state} action={formAction} className="border-border flex flex-col gap-3 rounded-md border p-3">
           {state.error && (
             <div role="alert" className="bg-error-soft text-error flex items-start gap-2 rounded-md px-3 py-2">
               <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              <p className="text-caption">{state.error}</p>
+              <p className="text-caption"><AdminText>{state.error ?? ""}</AdminText></p>
             </div>
           )}
           <input type="hidden" name="projectId" value={projectId} />
@@ -78,7 +80,7 @@ export function MilestonePanel({ projectId, milestones, phases, canManage }: Mil
           <div>
             <SubmitButton />
           </div>
-        </form>
+        </PersistForm>
       )}
 
       {sorted.length === 0 ? (
@@ -117,7 +119,7 @@ export function MilestonePanel({ projectId, milestones, phases, canManage }: Mil
                     onClick={() => handleDelete(m.id, m.name)}
                     className="text-caption text-fg-subtle hover:text-error px-2"
                   >
-                    Delete
+                    <AdminText>{"Delete"}</AdminText>
                   </button>
                 </div>
               )}

@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
-import { Achievements } from "@/components/home/Achievements";
-import { CompanyStatement } from "@/components/home/CompanyStatement";
-import { FeaturedDevelopment } from "@/components/home/FeaturedDevelopment";
-import { Hero } from "@/components/home/Hero";
-import { NextExploration } from "@/components/home/NextExploration";
-import { OurApproach } from "@/components/home/OurApproach";
-import { PortfolioStrip } from "@/components/home/PortfolioStrip";
-import { Trust } from "@/components/home/Trust";
-import { WhatWeDo } from "@/components/home/WhatWeDo";
+import { HomeLanding } from "@/components/home/HomeLanding";
+import { projectContentRepository } from "@/features/projectContent/repository";
+import { getHomeFeaturedProjects } from "@/features/projectContent/homeFeatured";
+import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: { url: "/", images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Shopno Bilash Properties" }], },
 };
 
-export default function Home() {
-  return (
-    <>
-      <Hero />
-      <CompanyStatement />
-      <OurApproach />
-      <WhatWeDo />
-      <PortfolioStrip />
-      <FeaturedDevelopment />
-      <Achievements />
-      <Trust />
-      <NextExploration />
-    </>
-  );
+export default async function Home() {
+  const [projects, settings] = await Promise.all([
+    projectContentRepository.list(),
+    companySettingsRepository.findById(COMPANY_SETTINGS_ID),
+  ]);
+  const featuredProjects = getHomeFeaturedProjects(projects, settings?.homeFeaturedProjectIds);
+  const companyName = settings?.displayName || "Shopno Bilash Properties";
+
+  const slider = { autoplay: settings?.homeSliderAutoplay ?? true, seconds: settings?.homeSliderSeconds ?? 5 };
+
+  return <HomeLanding projects={projects} featuredProjects={featuredProjects} companyName={companyName} slider={slider} />;
 }

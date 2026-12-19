@@ -10,7 +10,7 @@
 
 :root {
   /* ---- Color primitives (light theme) ---- */
-  --color-bg: #faf8f4; /* primary background — warm ivory */
+  --color-bg: #faf8f4; /* primary background — warm ivory (Admin and client app; the public website has its own cream, see .public-site) */
   --color-surface: #f1eee6; /* secondary background — light stone */
   --color-surface-raised: #ffffff; /* cards/panels sitting above surface */
   --color-fg: #1c1b19; /* primary text — deep charcoal */
@@ -84,6 +84,97 @@
   :root {
     --gutter: 40px;
   }
+
+}
+
+/* The public website only: warmer cream. Admin and the client app keep the original :root colours above. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .public-site {
+    --color-bg: #f5eedd;
+    --color-surface: #ece3cf;
+    --color-surface-raised: #fbf6e8; /* cards: lighter cream, never stark white */
+  }
+}
+:root[data-theme="light"] .public-site {
+  --color-bg: #f5eedd;
+  --color-surface: #ece3cf;
+  --color-surface-raised: #fbf6e8;
+}
+.public-site {
+  background-color: var(--color-bg);
+}
+/* Page behind the public site (overscroll, gaps) matches its cream too. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) body:has(.public-site) { background-color: #f5eedd; }
+}
+:root[data-theme="light"] body:has(.public-site) { background-color: #f5eedd; }
+
+/* ---- Phone public site: "architect's gallery at night" (docs/brand/dark-theme-brief.md) ----
+   Below `lg` the public site is always dark, whatever the OS scheme. Desktop (lg+), Admin and the
+   client app are untouched. `:not(#_)` adds id-level specificity so this out-ranks the cream
+   defaults above and the Visual Editor's saved theme (src/lib/siteEdits.ts themeCss). */
+@media (max-width: 1023.98px) {
+  :root .public-site:not(#_) {
+    color-scheme: dark;
+    --color-bg: #0f0e0d;
+    --color-surface: #171615;
+    --color-surface-raised: #201e1c;
+    --color-fg: #ede8e0;
+    --color-fg-muted: #a39c92;
+    --color-fg-subtle: #6e6862;
+
+    --color-border: #2e2b28;
+    --color-border-strong: #45413c;
+
+    /* Primary actions are ivory with near-black text, never green. */
+    --color-accent: #ede8e0;
+    --color-accent-strong: #ffffff;
+    --color-accent-soft: #26241f;
+    --color-accent-foreground: #0f0e0d;
+
+    --color-premium: #c9b48a;
+    --color-premium-soft: #2a251b;
+
+    --color-success: #6fb28f;
+    --color-success-soft: #18241e;
+    --color-warning: #d6a13c;
+    --color-warning-soft: #2e2717;
+    --color-error: #e07a6b;
+    --color-error-soft: #2f1f1c;
+    --color-info: #7fb2d4;
+    --color-info-soft: #1a242c;
+
+    --color-disabled-bg: #2a2825;
+    --color-disabled-fg: #6e6862;
+    --color-overlay: rgb(0 0 0 / 72%);
+    --shadow-color: 0 0 0;
+    --color-stone: #77716b;
+
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+  body:has(.public-site) { background-color: #0f0e0d !important; }
+
+  /* Headlines speak the logo's language: bold geometric grotesk instead of the soft serif. */
+  .public-site .font-serif-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .public-site .font-serif-display em,
+  .public-site .font-serif-display i {
+    font-style: normal;
+    color: var(--color-fg-muted);
+  }
+}
+
+/* Wide-spaced uppercase label, like "P R O P E R T I E S" in the logo. */
+@utility eyebrow-wide {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
 }
 
 @media (min-width: 1024px) {
@@ -92,6 +183,19 @@
     --space-section: 128px;
     --space-section-lg: 200px;
   }
+}
+
+/* ---- Mobile shell tokens (src/components/mobile/) ----
+   Scoped to the phone-first components, not the site-wide scale: the radii
+   below are deliberately larger than --radius-lg, which DESIGN_SYSTEM.md §6
+   keeps restrained for the desktop look. Only components under
+   components/mobile/ reference them, and everything from `lg` up keeps the
+   original geometry. */
+:root {
+  --m-radius-card: 20px;
+  --m-radius-hero: 28px;
+  --m-topbar-h: 4.25rem;
+  --m-bar-h: 4.75rem;
 }
 
 /* ---- Dark theme ----
@@ -209,6 +313,9 @@
     system-ui, sans-serif;
   --font-display: var(--font-manrope), var(--font-noto-sans-bengali),
     ui-sans-serif, system-ui, sans-serif;
+  /* Hero and lead lines only (docs/mobile-first-plan.md) — everything else stays Manrope/Inter. */
+  --font-serif-display: var(--font-instrument-serif), var(--font-noto-sans-bengali),
+    ui-serif, Georgia, serif;
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -606,4 +713,199 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ---- Mobile shell utilities ---- */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility font-serif-display {
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Route-change entrance on phones ----
+   A 200ms plain fade instead of the 400ms rise: with the curtain gone below
+   `lg` (SitePageLoader), this is the only transition between pages. */
+@layer utilities {
+  @keyframes page-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    .page-enter {
+      animation: page-fade 200ms var(--ease-standard);
+    }
+  }
+}
+
+/* ---- Bottom tab bar: the active tab's name fades in (opacity only — no layout animation) ---- */
+@layer utilities {
+  @keyframes tab-label-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .tab-label-in {
+    animation: tab-label-in 220ms var(--ease-standard) 60ms both;
+  }
+}
+
+
+/* ---- Owner portal home: moving between flats — the old one is replaced by the new one sliding/fading in from the side swiped toward ---- */
+@layer utilities {
+  @keyframes flat-swap {
+    from {
+      opacity: 0;
+      transform: translateX(var(--swap-from, 24px));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  .flat-swap {
+    animation: flat-swap 340ms var(--ease-standard) both;
+  }
+}
+
+/* ---- Admin on phones & tablets (below `lg`) ----
+   iOS Safari zooms the whole page whenever a field under 16px is focused, which
+   makes every admin form jump around — so fields are 16px here. Desktop is untouched. */
+@media (max-width: 1023.98px) {
+  [data-admin-shell] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  [data-admin-shell] select,
+  [data-admin-shell] textarea {
+    font-size: 16px;
+  }
+  /* Two KPI cards sit side by side on a phone, so the big numbers step down a size. */
+  [data-admin-shell] .text-stat-admin {
+    font-size: 1.25rem;
+  }
+}
+
+
+/* ---- Room plan (press "Kitchen" → the room lifts off the plan) ---- */
+@layer utilities {
+  @keyframes room-lift {
+    from {
+      transform: scale(1);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1.065);
+      opacity: 1;
+    }
+  }
+  /* `both` keeps the lifted end state; the origin is set per room (its centre) inline. */
+  .room-lift {
+    animation: room-lift 420ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  }
+  @keyframes room-tag-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(var(--tag-y, -34px) + 10px)) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, var(--tag-y, -34px)) scale(1);
+    }
+  }
+  .room-tag-in {
+    animation: room-tag-in 300ms 120ms var(--ease-standard) both;
+  }
+}
+
+/* ---- Admin dark theme (black & white) ----
+   Switched from the admin header/menu; `AdminTheme` puts data-admin-theme="dark" on <html> only while
+   the admin is open, so the public site and owner portal never change. Neutral greys, no green/cream tint. */
+:root[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b0b0c;
+  --color-surface: #141416;
+  --color-surface-raised: #1a1a1d;
+  --color-fg: #f4f4f5;
+  --color-fg-muted: #a1a1a6;
+  --color-fg-subtle: #76767c;
+
+  --color-border: #26262a;
+  --color-border-strong: #38383d;
+
+  --color-accent: #f4f4f5;
+  --color-accent-strong: #ffffff;
+  --color-accent-soft: #232326;
+  --color-accent-foreground: #0b0b0c;
+
+  --color-premium: #d8d8dc;
+  --color-premium-soft: #1d1d20;
+
+  --color-success: #4e9d77;
+  --color-success-soft: #14231b;
+  --color-warning: #d6a13c;
+  --color-warning-soft: #261f10;
+  --color-error: #e0786a;
+  --color-error-soft: #2a1814;
+  --color-info: #6fa8cc;
+  --color-info-soft: #131f29;
+
+  --color-disabled-bg: #1f1f22;
+  --color-disabled-fg: #66666b;
+
+  --color-overlay: rgb(0 0 0 / 75%);
+  --shadow-color: 0 0 0;
+}
+
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="sheet-rise"] { animation: none !important; }
+}
+
+/* Project and unit details share the mobile palette on wide screens. */
+@media (min-width: 1024px) {
+  .public-site main:has([data-listing-detail]) {
+    color-scheme: dark;
+    --color-bg: #0f0e0d;
+    --color-surface: #191918;
+    --color-surface-raised: #232321;
+    --color-fg: #f6f0e5;
+    --color-fg-muted: #c8c4bc;
+    --color-fg-subtle: #aaa69f;
+    --color-border: #343432;
+    --color-border-strong: #53534f;
+    --color-accent: #f6f0e5;
+    --color-accent-strong: #fff;
+    --color-accent-foreground: #10100f;
+    --color-accent-soft: #292926;
+    color: var(--color-fg);
+    background-color: var(--color-bg);
+  }
+}
+
+/* Lite mode (weak phones, Data Saver, 2G/3G, reduce motion) — set before first paint by lib/perf/liteMode.ts.
+   Live glass blur re-renders everything behind it on every scroll frame, and slow photo zooms keep the GPU busy;
+   both are the usual reason a site that feels smooth on a developer's computer stutters on a budget phone. */
+html[data-lite] *,
+html[data-lite] *::before,
+html[data-lite] *::after {
+  /* "blur(0)" rather than "none": the CSS minifier drops a bare "none !important" pair here. */
+  backdrop-filter: blur(0) !important;
+}
+html[data-lite] img,
+html[data-lite] picture {
+  animation: none !important;
 }

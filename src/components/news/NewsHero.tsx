@@ -27,10 +27,10 @@ export function NewsHero() {
           </Reveal>
           <h1 className="flex flex-col">
             <Reveal as="span" className="text-display-xl">
-              What&rsquo;s happening,
+              Company news
             </Reveal>
             <Reveal as="span" delay={100} className="text-display-xl text-fg-subtle">
-              as it happens.
+              and project updates.
             </Reveal>
           </h1>
           <Reveal delay={220}>

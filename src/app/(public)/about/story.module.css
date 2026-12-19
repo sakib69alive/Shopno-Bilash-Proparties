@@ -1,0 +1,112 @@
+.page {
+  --edge: clamp(22px, 7vw, 150px);
+  --space: clamp(4rem, 8vw, 10rem);
+  --paper: #f6efe3;
+  --ink: #0a0a09;
+  color: var(--paper);
+  background: var(--ink);
+  overflow: clip;
+}
+.page :is(h1,h2,h3,dd) {
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: .99;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.page h1 { font-size: clamp(4rem, 8.6vw, 10rem); }
+.page h2, .stats dd { font-size: clamp(3rem, 5.7vw, 7rem); }
+.page h3 { font-size: clamp(2rem, 2.7vw, 3.6rem); }
+.page p {
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.24vw, 1.25rem);
+  text-wrap: pretty;
+  margin-top: 1.2rem;
+}
+.page .label, .steps span {
+  margin: 0 0 1.5rem;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.hero, .vision {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  padding: 9rem var(--edge) clamp(3rem, 9svh, 8rem);
+  min-height: max(40rem, 100svh);
+}
+.hero picture, .vision img { position: absolute; inset: 0; z-index: -2; }
+.hero img, .vision img { object-fit: cover; }
+.hero img { object-position: 58% 10%; }
+.hero::before, .vision::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #090807bf, transparent 34%, #09080733 65%, #090807ba),
+              linear-gradient(90deg, #090807f5, #090807a8 38%, transparent 79%);
+}
+.hero p { max-width: 44ch; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: .8rem 1.4rem;
+  gap: 1.4rem;
+  margin-top: 2rem;
+  border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+  font-size: .96rem;
+  font-weight: 500;
+}
+.link svg { width: 19px; height: 19px; stroke-width: 1.5; }
+.link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.intro, .split, .close, .stats { padding: var(--space) var(--edge); }
+.intro, .close { text-align: center; }
+.intro { scroll-margin-top: 4rem; }
+.intro img { margin: 0 auto 2rem; }
+.intro p { max-width: 58ch; margin-inline: auto; color: #d1cbc2; }
+.vision { min-height: clamp(30rem, 73svh, 58rem); }
+.vision::before { background: linear-gradient(25deg, #080806e8, #08080661 47%, transparent 75%); }
+.split {
+  display: grid;
+  grid-template-columns: .93fr 1.07fr;
+  gap: 9vw;
+  align-items: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+.split + .split { padding-top: 0; }
+.steps { display: grid; gap: clamp(2rem, 3.3vw, 4rem); }
+.steps li { display: flex; gap: 1.5rem; }
+.steps span { margin-top: .55rem; color: #6c5a46; }
+.steps p { color: #504b44; margin-top: .7rem; }
+.steps summary { cursor: pointer; margin-top: 1rem; }
+.stats, .close div { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.stats div { display: flex; flex-direction: column-reverse; text-align: center; gap: .8rem; flex: 1 1 12rem; }
+.close .link { border-radius: 999px; padding-inline: 1.65rem; min-height: 52px; }
+.close .link:first-child { color: var(--ink); background: var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+  .link svg { transition: transform .25s ease; }
+  .link:hover svg { transform: translate(3px, -3px); }
+  .hero .link:hover svg { transform: translateY(3px); }
+}
+@media (max-width: 799px) {
+  .hero { min-height: max(36rem, 100svh); padding-bottom: 3rem; }
+  .hero img { object-position: center top; }
+  .vision img { object-position: 46% center; }
+  .hero::before { background: linear-gradient(#090807a8, #0908070a 21%, #09080780 43%, #090807ec 78%, var(--ink)); }
+  .page h1 { font-size: clamp(3rem, 15vw, 6.75rem); }
+  .page h2 { font-size: clamp(2.6rem, 11vw, 4.6rem); }
+  .intro br { display: none; }
+  .split { grid-template-columns: 1fr; gap: 2.75rem; }
+  .steps li { gap: 1rem; }
+  .vision { padding-bottom: 3rem; }
+  .vision::before { background: linear-gradient(transparent 20%, #090807da); }
+  .close div { margin-top: 2rem; gap: .75rem; }
+  .close .link { margin: 0; width: min(100%, 20rem); }
+}

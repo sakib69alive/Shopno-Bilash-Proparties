@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { PersistForm } from "@/components/ui/PersistForm";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertTriangle } from "lucide-react";
@@ -24,7 +26,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="sm" loading={pending}>
-      Record Update
+      <AdminText>{"Record Update"}</AdminText>
     </Button>
   );
 }
@@ -38,11 +40,11 @@ export function ActivityLogPanel({ projectId, phaseId, entries, contractors, can
   return (
     <div className="flex flex-col gap-4">
       {canManage && (
-        <form action={formAction} className="border-border flex flex-col gap-3 rounded-md border p-3">
+        <PersistForm state={state} action={formAction} className="border-border flex flex-col gap-3 rounded-md border p-3">
           {state.error && (
             <div role="alert" className="bg-error-soft text-error flex items-start gap-2 rounded-md px-3 py-2">
               <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              <p className="text-caption">{state.error}</p>
+              <p className="text-caption"><AdminText>{state.error ?? ""}</AdminText></p>
             </div>
           )}
           <input type="hidden" name="projectId" value={projectId} />
@@ -61,7 +63,7 @@ export function ActivityLogPanel({ projectId, phaseId, entries, contractors, can
           <div>
             <SubmitButton />
           </div>
-        </form>
+        </PersistForm>
       )}
 
       {sorted.length === 0 ? (

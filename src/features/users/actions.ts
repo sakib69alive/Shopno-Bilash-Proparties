@@ -86,8 +86,8 @@ export async function createUser(_prevState: UserFormState, formData: FormData):
     return { error: "You don't have permission to grant that role." };
   }
 
-  if (!fields.password || fields.password.length < 8) {
-    return { error: "Set a password of at least 8 characters." };
+  if (!fields.password || fields.password.length < 10) {
+    return { error: "Set a password of at least 10 characters." };
   }
 
   const id = randomUUID();
@@ -130,6 +130,16 @@ export async function updateUser(id: string, _prevState: UserFormState, formData
   const existing = await userRepository.findById(id);
   if (!existing) return { error: "This user no longer exists." };
 
+  // An apex-role account (Super Admin / Managing Director) may only be touched — password,
+  // email, status or role — by someone who already holds `roles.manage`, or by the account's
+  // own holder. Without this, `users.manage` alone (which Managing Director has, but is
+  // deliberately NOT given `roles.manage` — see APEX_ROLES above) would let that role silently
+  // take over or demote a Super Admin by editing its credentials/role/status while never
+  // tripping the role-escalation check below, which only looks at the *new* role requested.
+  if (APEX_ROLES.includes(existing.role) && actor.id !== id && !hasPermission(actor.role, "roles.manage")) {
+    return { error: "You don't have permission to modify a Super Admin or Managing Director account." };
+  }
+
   if (APEX_ROLES.includes(fields.role) && existing.role !== fields.role && !hasPermission(actor.role, "roles.manage")) {
     return { error: "You don't have permission to grant that role." };
   }
@@ -140,7 +150,7 @@ export async function updateUser(id: string, _prevState: UserFormState, formData
   }
 
   if (fields.password) {
-    if (fields.password.length < 8) return { error: "The new password must be at least 8 characters." };
+    if (fields.password.length < 10) return { error: "The new password must be at least 10 characters." };
     const passwordHash = await hashPassword(fields.password);
     await prisma.credential.update({ where: { userId: id }, data: { passwordHash, email: fields.email } });
   } else if (fields.email !== existing.email) {

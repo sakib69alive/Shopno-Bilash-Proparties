@@ -1,0 +1,11 @@
+.legal {
+  --color-surface: #0f0e0d;
+  --color-fg: #fff;
+  --color-fg-muted: #dedbd6;
+  --color-fg-subtle: #b4b1ad;
+  --color-border: #333230;
+  --color-border-strong: #555451;
+  --color-accent: #fff;
+  color: var(--color-fg);
+  background: var(--color-surface);
+}

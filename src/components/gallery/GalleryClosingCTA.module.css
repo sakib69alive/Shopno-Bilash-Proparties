@@ -1,0 +1,38 @@
+.section {
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+  background: var(--color-bg);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+}
+
+.copy {
+  align-self: center;
+  padding: clamp(2rem, 4.5vw, 5rem);
+}
+
+.copy h2 {
+  max-width: 17ch;
+  color: var(--color-accent);
+  font-size: clamp(2.6rem, 4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+
+.photo {
+  min-height: clamp(17rem, 24vw, 23rem);
+}

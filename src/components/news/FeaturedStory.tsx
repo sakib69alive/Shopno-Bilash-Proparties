@@ -1,3 +1,4 @@
+import { formatContentDate } from "@/lib/format";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -19,14 +20,13 @@ export function FeaturedStory({ article }: { article: NewsArticle }) {
               overlay
               src={article.coverImage.src}
               alt={article.coverImage.alt}
-              priority
               sizes="100vw"
               className="transition-transform duration-500 ease-[var(--ease-standard)] group-hover:scale-[1.02]"
               caption={<span className="text-label uppercase">{article.category}</span>}
             />
             <div className="mt-8 max-w-3xl">
               <p className="text-label text-fg-subtle uppercase">
-                {article.category} · {article.date}
+                {article.category} · {formatContentDate(article.date)}
               </p>
               <h1 className="text-display-l mt-4 text-balance transition-colors duration-200 group-hover:text-accent">
                 {article.title}

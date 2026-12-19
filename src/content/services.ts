@@ -11,9 +11,9 @@ import { capabilities } from "./home";
 
 export const hero = {
   eyebrow: "Services",
-  headline: "What we actually do.",
+  headline: "Our services",
   supporting:
-    "Six ways of working with Shopno Bilash Properties — as a buyer, a landowner, an investor, or simply someone who wants to see how a development gets made.",
+    "For buyers, landowners and investors: development, construction, sales and project management.",
 };
 
 export interface ServiceDetail {
@@ -48,8 +48,8 @@ const details: ServiceDetail[] = [
       "Project-specific progress updates",
     ],
     whoFor: "Buyers and partners who want real visibility into how a project is actually progressing.",
-    ctaLabel: "See Construction in Progress",
-    ctaHref: "/projects",
+    ctaLabel: "Discuss construction",
+    ctaHref: "/contact?type=construction",
     featured: false,
   },
   {
@@ -81,7 +81,7 @@ const details: ServiceDetail[] = [
     handles: [
       "Project-specific investment structures",
       "Terms agreed in writing before work begins",
-      "A direct conversation, not a fixed pitch",
+      "Project details shared individually on request",
     ],
     whoFor: "Investors and development partners interested in a specific, real project.",
     ctaLabel: "Explore Investment Opportunities",
@@ -97,7 +97,7 @@ const details: ServiceDetail[] = [
     ],
     whoFor: "Everyone we work with — it's how every other service here actually gets delivered.",
     ctaLabel: "Talk to Our Team",
-    ctaHref: "/contact?type=general",
+    ctaHref: "/contact?type=construction",
     featured: false,
   },
 ];

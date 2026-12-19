@@ -1,0 +1,76 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 83% 62%, #466250, #27463b 43%, #142e27 82%);
+}
+
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#d2c8a615 1px, transparent 1px),
+    linear-gradient(90deg, #d2c8a615 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(100deg, transparent 19%, black 73%);
+}
+
+.stack {
+  position: absolute;
+  width: min(50vw, 78vh);
+  aspect-ratio: 1.23;
+  left: 51%;
+  top: 55%;
+  transform: translateY(-50%) rotate(-8deg);
+}
+
+.sheet,
+.underlay {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #f0e6cb90;
+  box-shadow: 0 2rem 3rem -1.25rem #091b16a8;
+}
+
+.underlay {
+  transform: translate(3%, 5%) rotate(12deg);
+  background: #a9b9aa url("/simba-demo/real-ground-floor.svg") center / 90% 88% no-repeat;
+  background-blend-mode: soft-light;
+}
+
+.sheet {
+  padding: 5%;
+  background: linear-gradient(130deg, #fcf8ec, #e5ddc9);
+}
+
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border: 1px solid #8c8c744a;
+}
+
+.plan {
+  height: 100%;
+  background: url("/simba-demo/real-typical-floor.svg") center / contain no-repeat;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 63.99rem) {
+  .stack {
+    left: 50%;
+    top: calc(4svh + var(--m-topbar-h, 4.25rem) + env(safe-area-inset-top));
+    width: min(72vw, 41svh);
+    transform: translateX(-50%) rotate(-8deg);
+  }
+}
+
+@media (max-width: 63.99rem) and (max-height: 40rem) {
+  .stack {
+    top: calc(1svh + var(--m-topbar-h, 4.25rem) + env(safe-area-inset-top));
+    left: 74%;
+    width: 28svh;
+  }
+}

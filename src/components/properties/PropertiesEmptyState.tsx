@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  */
 export function PropertiesEmptyState() {
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="lg" background="surface" className="max-lg:mt-4 max-lg:py-10!">
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
           <div>

@@ -121,6 +121,8 @@ export interface Purchase extends AuditFields {
   /** A separate PO/reference number, distinct from the supplier's own invoice number. */
   referenceNumber?: string;
   paymentStatus: PaymentStatus;
+  /** How it was paid (cash, bank, bKash…). Set by the Daily khata page; absent on older rows, which then count as "not specified" in cash/bank totals. */
+  paymentMethod?: import("@/types/finance/base").TransactionPaymentMethod;
   /** Absent on rows created before this field existed = "ordered". */
   status?: PurchaseStatus;
   /** Optional tag to the construction phase this purchase was for — the traceability model Chapter 2 Prompt 5's cost tracking reads directly, no separate valuation math. */

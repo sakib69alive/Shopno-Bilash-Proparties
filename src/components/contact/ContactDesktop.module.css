@@ -1,0 +1,71 @@
+.layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 2.8vw, 3rem);
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: 4.25rem clamp(2rem, 4vw, 5rem) 1.75rem;
+  background: var(--color-bg);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  align-content: end;
+  isolation: isolate;
+  min-height: clamp(34rem, 43vw, 42rem);
+  padding: clamp(1.75rem, 3.2vw, 3.25rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-accent);
+  color: #fff9ed;
+}
+
+.hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 14%, rgb(15 29 24 / .76) 52%, #12271f 100%);
+  content: "";
+}
+
+.hero h1 {
+  max-width: 12ch;
+  font-size: clamp(3.25rem, 4.65vw, 5.5rem);
+  line-height: .96;
+  letter-spacing: -.035em;
+}
+
+.hero img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(1.5rem, 2.6vw, 3rem);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-bg) 60%, #fffdf8);
+}
+
+.panel button[type="submit"] { width: 100%; }
+
+.closing {
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: 0 clamp(2rem, 4vw, 5rem) 2.75rem;
+}
+
+.closing p {
+  margin: 0;
+  padding: 1.4rem clamp(1.5rem, 3vw, 3rem);
+  border-radius: .75rem;
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+  font-size: clamp(1.45rem, 2.5vw, 2.35rem);
+  line-height: 1.15;
+}

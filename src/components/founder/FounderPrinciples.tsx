@@ -1,4 +1,4 @@
-import { BadgeCheck, Milestone } from "lucide-react";
+
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
@@ -20,18 +20,18 @@ export function FounderPrinciples({ profile }: FounderPrinciplesProps) {
   if (!hasPrinciples && !hasHighlights) return null;
 
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="sm" className="bg-bg lg:py-14!">
       <Container>
-        <div className={hasPrinciples && hasHighlights ? "grid gap-12 lg:grid-cols-2 lg:gap-16" : ""}>
+        <div className={hasPrinciples && hasHighlights ? "grid gap-6 lg:grid-cols-2" : ""}>
           {hasPrinciples && (
-            <div>
-              <Reveal as="p" className="text-label text-premium mb-8 uppercase">
+            <div className="rounded-xl border border-[#e3d9c2] bg-[#fbf8f0] p-[clamp(2rem,3vw,4rem)]">
+              <Reveal as="p" className="font-serif-display text-4xl text-accent mb-4 pb-5 border-b border-[#b79a63]/50">
                 Leadership Principles
               </Reveal>
-              <ul className="flex flex-col gap-5">
+              <ul className="divide-y divide-[#e3d9c2]">
                 {profile.principles.map((principle, i) => (
-                  <Reveal key={principle} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3">
-                    <BadgeCheck aria-hidden className="text-premium mt-0.5 size-5 shrink-0" />
+                  <Reveal key={principle} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3 py-4">
+                    <span aria-hidden className="mt-0.5 w-7 shrink-0 font-serif-display text-xl leading-none text-[#b79a63]">{String(i + 1).padStart(2, "0")}</span>
                     {principle}
                   </Reveal>
                 ))}
@@ -40,14 +40,14 @@ export function FounderPrinciples({ profile }: FounderPrinciplesProps) {
           )}
 
           {hasHighlights && (
-            <div>
-              <Reveal as="p" className="text-label text-premium mb-8 uppercase">
+            <div className="rounded-xl border border-[#e3d9c2] bg-[#fbf8f0] p-[clamp(2rem,3vw,4rem)]">
+              <Reveal as="p" className="font-serif-display text-4xl text-accent mb-4 pb-5 border-b border-[#b79a63]/50">
                 Milestones
               </Reveal>
-              <ul className="flex flex-col gap-5">
+              <ul className="divide-y divide-[#e3d9c2]">
                 {profile.highlights.map((highlight, i) => (
-                  <Reveal key={highlight} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3">
-                    <Milestone aria-hidden className="text-fg-muted mt-0.5 size-5 shrink-0" />
+                  <Reveal key={highlight} delay={i * 60} as="li" className="text-body text-fg flex items-start gap-3 py-4">
+                    <span aria-hidden className="mt-1 size-2 shrink-0 rotate-45 bg-[#b79a63]" />
                     {highlight}
                   </Reveal>
                 ))}

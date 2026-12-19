@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { cn } from "@/lib/utils";
+import { useMobileChrome } from "@/components/mobile/MobileChrome";
 import { useHeaderVariant } from "./HeaderVariantContext";
 
 /**
@@ -14,9 +15,22 @@ import { useHeaderVariant } from "./HeaderVariantContext";
  */
 export function PageContent({ children }: { children: ReactNode }) {
   const variant = useHeaderVariant();
+  const { barOverlay } = useMobileChrome();
 
   return (
-    <main className={cn("flex-1", variant === "solid" && "pt-16")}>
+    // Below `lg` the phone top bar is a solid bar, not a transparent header over
+    // a hero, so every page clears it whichever header variant it asks for.
+    <main
+      className={cn(
+        "flex-1 lg:pt-0",
+        !barOverlay && "pt-[calc(var(--m-topbar-h)+env(safe-area-inset-top))]",
+        // The variant is only known after hydration, so the server HTML always starts
+        // as "solid" — that briefly pushed full-bleed heroes down 64px, then snapped
+        // back. A hero marked `data-overlay-hero` cancels the padding in pure CSS, so
+        // it is right from the very first paint.
+        variant === "solid" && "lg:pt-16 lg:has-[[data-overlay-hero]]:pt-0!",
+      )}
+    >
       <PageTransition>{children}</PageTransition>
     </main>
   );

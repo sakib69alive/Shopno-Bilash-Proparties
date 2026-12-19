@@ -17,7 +17,10 @@ const TABS: Tab[] = [
   { segment: "", label: "Dashboard" },
   { segment: "units", label: "Units", permission: "unit.view" },
   { segment: "owners", label: "Owners" },
+  { segment: "distribute", label: "Distribute", permission: "unit.view" },
   { segment: "parking", label: "Parking" },
+  { segment: "floor-plans", label: "Floor plans", permission: "project.update" },
+  { segment: "building-3d", label: "3D building", permission: "unit.view" },
   { segment: "construction", label: "Construction", permission: "construction.view" },
   { segment: "payments", label: "Payments", permission: "finance.view" },
   { segment: "materials", label: "Materials", permission: "procurement.view" },
@@ -39,7 +42,7 @@ export function ProjectWorkspaceTabs({ projectId, role }: ProjectWorkspaceTabsPr
   const visibleTabs = TABS.filter((tab) => !tab.permission || hasPermission(role, tab.permission));
 
   return (
-    <nav aria-label="Project sections" className="border-border -mb-px flex gap-5 overflow-x-auto border-b">
+    <nav aria-label="Project sections" className="border-border -mb-px flex gap-5 overflow-x-auto scrollbar-none border-b">
       {visibleTabs.map((tab) => {
         const href = tab.segment ? `${base}/${tab.segment}` : base;
         // "settings" redirects straight to "edit" — treat that as still-active so the tab strip doesn't go blank on landing.

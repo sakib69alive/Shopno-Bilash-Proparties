@@ -12,7 +12,6 @@ const STATIC_ROUTES = [
   "/projects",
   "/properties",
   "/services",
-  "/construction",
   "/landowners",
   "/gallery",
   "/news",

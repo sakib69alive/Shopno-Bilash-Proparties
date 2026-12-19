@@ -19,7 +19,7 @@ export function UnitSpecifications({ unit }: { unit: Unit }) {
   ].filter((f): f is { label: string; value: string } => f !== null);
 
   return (
-    <Section spacing="md" background="surface">
+    <Section spacing="sm" className="py-5!">
       <Container>
         <Divider />
         <div className="flex flex-wrap">
@@ -27,10 +27,10 @@ export function UnitSpecifications({ unit }: { unit: Unit }) {
             <Reveal
               key={spec.label}
               delay={i * 40}
-              className="border-border w-1/2 border-r py-8 pr-6 sm:w-1/3 lg:w-auto lg:flex-1 lg:border-r lg:last:border-r-0"
+              className="border-border flex-1 border-r px-4 py-5 first:pl-0 last:border-r-0"
             >
               <p className="text-label text-fg-subtle mb-2 uppercase">{spec.label}</p>
-              <p className="text-h3">{spec.value}</p>
+              <p className="font-serif-display text-[clamp(1.35rem,2vw,2.15rem)] leading-tight text-accent">{spec.value}</p>
             </Reveal>
           ))}
         </div>

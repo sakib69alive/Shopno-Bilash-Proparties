@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { Divider } from "@/components/ui/Divider";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { pathways } from "@/content/services";
@@ -13,21 +12,20 @@ import { pathways } from "@/content/services";
  */
 export function ServicesPathways() {
   return (
-    <Section spacing="lg" background="surface">
+    <Section spacing="md">
       <Container>
-        <Reveal as="p" className="text-label text-fg-subtle mb-10 uppercase">
+        <Reveal as="p" className="font-serif-display text-5xl text-accent mb-8">
           Not Sure Where to Start?
         </Reveal>
 
-        <div>
-          <Divider />
+        <div className="grid grid-cols-2 gap-4">
           {pathways.map((pathway, i) => (
             <Reveal key={pathway.prompt} delay={i * 60}>
               <Link
                 href={pathway.href}
-                className="group flex items-center justify-between gap-6 py-7 transition-[padding] duration-300 ease-[var(--ease-standard)] hover:pl-3"
+                className="group flex h-full flex-col items-start justify-between gap-4 rounded-xl border border-border bg-[#f2efe5] px-7 py-6 transition-colors hover:bg-[#e8eddf]"
               >
-                <span className="text-h4 sm:text-h3">{pathway.prompt}</span>
+                <span className="font-serif-display text-3xl text-accent">{pathway.prompt}</span>
                 <span className="text-button text-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
                   {pathway.label}
                   <ArrowRight
@@ -36,7 +34,7 @@ export function ServicesPathways() {
                   />
                 </span>
               </Link>
-              <Divider />
+
             </Reveal>
           ))}
         </div>

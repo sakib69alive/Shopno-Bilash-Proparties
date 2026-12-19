@@ -18,9 +18,9 @@ export async function ServicesRelatedProject() {
   if (!project) return null;
 
   return (
-    <Section spacing="lg">
+    <Section spacing="sm">
       <Container>
-        <Reveal as="p" className="text-label text-fg-subtle mb-10 uppercase">
+        <Reveal as="p" className="font-serif-display text-5xl text-accent mb-6">
           A Development in Progress
         </Reveal>
         <Reveal delay={80}>

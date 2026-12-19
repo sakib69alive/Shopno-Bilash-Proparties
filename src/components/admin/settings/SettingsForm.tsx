@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { PersistForm } from "@/components/ui/PersistForm";
 import Image from "next/image";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
@@ -8,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
+import { MONOCHROME_PLAN_OPTION } from "@/lib/portalPlanLook";
 import type { CompanySettings } from "@/types/settings";
 import type { SettingsFormState } from "@/features/settings/actions";
 
@@ -25,7 +28,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" loading={pending}>
-      Save Changes
+      <AdminText>{"Save Changes"}</AdminText>
     </Button>
   );
 }
@@ -34,15 +37,15 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex max-w-2xl flex-col gap-5">
+    <PersistForm state={state} action={formAction} className="flex max-w-2xl flex-col gap-5">
       {state.error && (
         <div role="alert" className="bg-error-soft text-error flex items-start gap-2.5 rounded-md px-3.5 py-3">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <p className="text-body-sm">{state.error}</p>
+          <p className="text-body-sm"><AdminText>{state.error ?? ""}</AdminText></p>
         </div>
       )}
 
-      <h2 className="text-label text-fg-subtle uppercase">Logo</h2>
+      <h2 id="logo" className="text-label text-fg-subtle scroll-mt-24 uppercase"><AdminText>{"Logo"}</AdminText></h2>
       <p className="text-caption text-fg-subtle -mt-3">
         Shown everywhere the site has a logo — header, footer, login page, Admin sidebar, Owner Portal.
       </p>
@@ -74,13 +77,13 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         </div>
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Company</h2>
+      <h2 id="company" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase"><AdminText>{"Company"}</AdminText></h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Legal Name" name="legalName" required defaultValue={settings.legalName} />
         <Input label="Display Name" name="displayName" required defaultValue={settings.displayName} />
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Contact</h2>
+      <h2 id="contact" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase"><AdminText>{"Contact"}</AdminText></h2>
       <p className="text-caption text-fg-subtle -mt-3">Shown in the public site&rsquo;s footer, under &ldquo;Contact&rdquo; — each field is hidden there individually while empty, nothing is ever shown as a placeholder.</p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Address (optional)" name="address" defaultValue={settings.address} />
@@ -104,7 +107,7 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         </div>
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Social Media</h2>
+      <h2 id="social" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase"><AdminText>{"Social Media"}</AdminText></h2>
       <p className="text-caption text-fg-subtle -mt-3">
         Full profile URLs (e.g. https://instagram.com/yourpage). Shown as an icon in the public footer&rsquo;s &ldquo;Follow&rdquo;
         column — only for the platforms you fill in here, never an invented or dead link.
@@ -120,7 +123,7 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         <Input label="LinkedIn (optional)" name="socialLinkedin" type="url" defaultValue={settings.socialLinkedin} placeholder="https://linkedin.com/company/…" />
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Regional & Defaults</h2>
+      <h2 className="text-label text-fg-subtle mt-2 uppercase"><AdminText>{"Regional & Defaults"}</AdminText></h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Date Format (optional)" name="dateFormat" defaultValue={settings.dateFormat} placeholder="e.g. DD MMM YYYY" />
         <Input label="Time Zone (optional)" name="timeZone" defaultValue={settings.timeZone} placeholder="e.g. Asia/Dhaka" />
@@ -140,7 +143,7 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         />
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Public &ldquo;Our Impact&rdquo; Stats</h2>
+      <h2 id="impact" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase">Public &ldquo;Our Impact&rdquo; Stats</h2>
       <p className="text-caption text-fg-subtle -mt-3">Shown on the public About page. Leave any of these empty and the site shows a placeholder instead of a made-up number.</p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Ongoing Developments" name="impactOngoingDevelopments" type="number" defaultValue={settings.impactOngoingDevelopments} />
@@ -149,7 +152,59 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
         <Input label="Landowner Partnerships" name="impactLandownerPartnerships" type="number" defaultValue={settings.impactLandownerPartnerships} />
       </div>
 
-      <h2 className="text-label text-fg-subtle mt-2 uppercase">Security</h2>
+      <h2 id="client-look" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase">Client app look</h2>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-body-sm text-fg font-medium">Floor-plan look on the client&rsquo;s Home screen</legend>
+        <p className="text-caption text-fg-subtle">
+          What your clients see by default. Each client can switch it for themselves in the app under Profile → Appearance, and their own pick wins. This only changes the
+          client app&rsquo;s Home screen — the My Property pages always show the blue sheet, and nothing on the public website or in Admin changes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {(
+            [
+              { value: "cream", title: "Cream paper", note: "The plan on a clean, plain cream background.", swatch: "bg-[#efe7d6]" },
+              { value: "blue", title: "Blue", note: "The plan as white lines on a clean, plain blue background.", swatch: "bg-[#1d5aa6]" },
+              {
+                value: "grid",
+                title: "Blue grid (default)",
+                note: "The same blue with a fine drafting grid, like a real blueprint.",
+                swatch: "bg-[#1d5aa6] [background-image:linear-gradient(rgb(255_255_255/0.28)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.28)_1px,transparent_1px)] [background-size:10px_10px]",
+              },
+              MONOCHROME_PLAN_OPTION,
+            ] as const
+          ).map((option) => (
+            <label key={option.value} className="border-border-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors">
+              <input type="radio" name="portalHomeLook" value={option.value} defaultChecked={(settings.portalHomeLook ?? "grid") === option.value} className="accent-accent mt-1" />
+              <span className={`${option.swatch} border-border size-9 shrink-0 rounded-md border`} aria-hidden />
+              <span>
+                <span className="text-body-sm text-fg block font-medium">{option.title}</span>
+                <span className="text-caption text-fg-muted block">{option.note}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <h2 id="home-slider" className="text-label text-fg-subtle mt-2 scroll-mt-24 uppercase"><AdminText>{"Home page slider"}</AdminText></h2>
+      <Switch
+        name="homeSliderAutoplay"
+        label="Move the Selected projects slider by itself"
+        description="On (default): on the home page, phone and computer, the project photos change to the next one every few seconds. It stops while a visitor touches or points at it. Off: it only moves when the visitor swipes or taps the arrows."
+        defaultChecked={settings.homeSliderAutoplay ?? true}
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Input
+          label="Seconds per project"
+          name="homeSliderSeconds"
+          type="number"
+          min={3}
+          max={15}
+          defaultValue={settings.homeSliderSeconds ?? 5}
+          helperText="Between 3 and 15 seconds."
+        />
+      </div>
+
+      <h2 className="text-label text-fg-subtle mt-2 uppercase"><AdminText>{"Security"}</AdminText></h2>
       <Switch
         name="requireOwnerPin"
         label="Require PIN for Property Owner login"
@@ -166,6 +221,6 @@ export function SettingsForm({ action, settings }: SettingsFormProps) {
       <div className="flex items-center gap-3">
         <SubmitButton />
       </div>
-    </form>
+    </PersistForm>
   );
 }

@@ -1,3 +1,4 @@
+import { AdminText } from "@/components/admin/AdminLanguage";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,8 +12,10 @@ import { DashboardSection } from "@/components/admin/dashboard/DashboardSection"
 import { KpiCard } from "@/components/admin/dashboard/KpiCard";
 import { GenerateContributionsButton } from "@/components/admin/finance/GenerateContributionsButton";
 import { AllocationPreviewTable } from "@/components/admin/finance/AllocationPreviewTable";
-import { EditableAllocationPreviewTable } from "@/components/admin/finance/EditableAllocationPreviewTable";
 import { GoalInstallmentPlanForm } from "@/components/admin/finance/GoalInstallmentPlanForm";
+import { CustomGoalInstallmentForm } from "@/components/admin/finance/CustomGoalInstallmentForm";
+import { getCustomInstallmentData } from "@/features/costAllocations/customInstallmentData";
+import { prisma } from "@/lib/db";
 import { TierAllocationBuilder } from "@/components/admin/finance/TierAllocationBuilder";
 import { GoalLifecycleActions } from "@/components/admin/finance/GoalLifecycleActions";
 import { ContributionsList, type ContributionRow } from "@/components/admin/finance/ContributionsList";
@@ -38,6 +41,8 @@ import { recordContributionPayment, previewContributions, type AllocationPreview
 import { projectRepository } from "@/features/projects/repository";
 import { unitRepository } from "@/features/units/repository";
 import { parkingRepository } from "@/features/parking/repository";
+import { floorRepository } from "@/features/floors/repository";
+import { SplitPlanner } from "@/components/admin/finance/SplitPlanner";
 import { landownerAllocationRepository } from "@/features/landowners/repository";
 import { resolveDocumentOwner } from "@/features/documents/resolveOwner";
 import { canAccessProject } from "@/lib/projectScope";
@@ -45,6 +50,7 @@ import type { GoalInstallment, UnitTier } from "@/types/finance/costAllocation";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ notified?: string; withoutApp?: string }>;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -56,8 +62,9 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function CostAllocationDetailPage({ params }: PageProps) {
+export default async function CostAllocationDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params;
+  const { notified, withoutApp } = await searchParams;
 
   const user = await getCurrentUser();
   if (!user || !hasPermission(user.role, "finance.view")) {
@@ -81,11 +88,12 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
   let project,
     contributionRows: ContributionRow[],
     draftPreview: AllocationPreview | { error: string } | null = null,
-    editableUnits: { id: string; unitNumber: string; ownerLabel: string; ownerHref?: string; sizeSqft: number }[] = [],
+    editableUnits: { id: string; unitNumber: string; ownerLabel: string; ownerHref?: string; sizeSqft: number; floorLabel: string; floorNumber: number }[] = [],
     editableParking: { id: string; parkingNumber: string; ownerLabel: string }[] = [],
     tiers: UnitTier[] = [],
     installments: GoalInstallment[] | undefined,
-    goalStats;
+    goalStats,
+    extraRows: { ownerName: string; paid: number; base: number; extra: number }[] = [];
   try {
     project = await projectRepository.findById(allocation.projectId);
 
@@ -125,7 +133,8 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
                   .filter((p) => p.installmentObligationId === obligation.id)
                   .reduce((s, p) => s + p.amount.amount, 0);
                 const obligationState = computeInstallmentObligationState(obligation, installment, paid);
-                return { id: obligation.id, label: installment.label, dueDate: installment.dueDate, outstanding: obligationState.outstanding };
+                const flats = obligation.unitIds?.map((id) => unitsById.get(id)?.unitNumber).filter(Boolean).join(", ");
+                return { id: obligation.id, label: flats ? `${installment.label} · ${flats}` : installment.label, dueDate: installment.dueDate, outstanding: obligationState.outstanding };
               })
             : undefined;
 
@@ -152,10 +161,24 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
       }),
     );
 
+    // Budget raised "on top": who was given more or less than the normal share.
+    if (allocation.originalAmount) {
+      extraRows = contributions
+        .filter((c) => c.baseAmount && c.payableAmount.amount !== c.baseAmount.amount)
+        .map((c) => ({
+          ownerName: contributionRows.find((r) => r.contributionId === c.id)?.ownerName ?? "—",
+          paid: c.payableAmount.amount,
+          base: c.baseAmount!.amount,
+          extra: c.payableAmount.amount - c.baseAmount!.amount,
+        }))
+        .sort((a, b) => b.extra - a.extra);
+    }
+
     if (allocation.status === "draft") {
       const method = resolveAllocationMethod(allocation.allocationMethod);
       if (method === "fixed-unit" || method === "custom" || method === "tier") {
         const projectUnits = allUnits.filter((u) => u.projectId === allocation.projectId);
+        const floorsById = new Map((await floorRepository.list()).map((fl) => [fl.id, fl]));
         const resolvedUnits = await Promise.all(
           projectUnits.map(async (unit) => {
             let ownerLabel = "Unowned (excluded)";
@@ -176,12 +199,12 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
                 ownerHref = resolved.href;
               }
             }
-            return { id: unit.id, unitNumber: unit.unitNumber, ownerLabel, ownerHref, sizeSqft: unit.sizeSqft, owned: ownerLabel !== "Unowned (excluded)" };
+            return { id: unit.id, unitNumber: unit.unitNumber, ownerLabel, ownerHref, sizeSqft: unit.sizeSqft, floorLabel: floorsById.get(unit.floorId)?.label ?? "Flats", floorNumber: floorsById.get(unit.floorId)?.floorNumber ?? 0, owned: ownerLabel !== "Unowned (excluded)" };
           }),
         );
         editableUnits = resolvedUnits.filter((u) => u.owned);
 
-        if (allocation.includeParkingInAllocation) {
+        if (allocation.includeParkingInAllocation || method === "custom" || method === "fixed-unit") {
           const projectParking = (await parkingRepository.list()).filter((p) => p.projectId === allocation.projectId && p.ownerType && p.ownerId);
           editableParking = await Promise.all(
             projectParking.map(async (p) => ({
@@ -209,6 +232,9 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
   }
 
   const canManage = hasPermission(user.role, "finance.manage");
+  const canSchedule = canManage && allocation.status === "generated" && !allocation.archivedAt && !allocation.completedAt;
+  const customSchedule = canSchedule ? await getCustomInstallmentData(prisma, user, allocation.id) : null;
+  const memberNames = new Map(contributionRows.map((row) => [row.contributionId, row.ownerName]));
   const boundPaymentAction = recordContributionPayment.bind(null, allocation.id);
   const goalStatus = deriveGoalCollectionStatus(allocation, goalStats.collectionPercent);
   const method = resolveAllocationMethod(allocation.allocationMethod);
@@ -233,11 +259,29 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
       />
 
       <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-2">
-        <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4">
-          <h2 className="text-label text-fg-subtle uppercase">Allocation</h2>
+        {notified !== undefined && (
+          <div role="status" className="bg-success-soft text-success text-body-sm rounded-md px-4 py-3 lg:col-span-2">
+            <AdminText>{"Saved. "}</AdminText>{notified}<AdminText>{" client"}</AdminText>{notified === "1" ? "" : "s"} {notified === "1" ? "has" : "have"} been sent the amount and due date in their app.
+            {Number(withoutApp) > 0 &&
+              ` ${withoutApp} owner${withoutApp === "1" ? " has" : "s have"} no app access yet — copy their link from the Customers list and send it on WhatsApp.`}
+          </div>
+        )}
+        {allocation.status === "draft" && (
+          <div className="bg-accent-soft text-fg rounded-xl px-4 py-4 lg:col-span-2">
+            <p className="text-body">
+              Collect <span className="font-semibold">{formatBDT(allocation.totalAmount.amount)}</span> <AdminText>{"for"}</AdminText>{" "}
+              <span className="font-semibold">{allocation.title}</span>
+              {project ? <> in {project.name}</> : null}, to be paid by{" "}
+              <span className="font-semibold">{formatDate(new Date(allocation.dueDate))}</span>.
+            </p>
+            <p className="text-body-sm text-fg-muted mt-1"><AdminText>{"Choose who pays below. Nothing is sent to anyone until you press Save."}</AdminText></p>
+          </div>
+        )}
+        <section className={"border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4" + (allocation.status === "draft" ? " hidden" : "")}>
+          <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Allocation"}</AdminText></h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-caption text-fg-subtle uppercase">Project</p>
+              <p className="text-caption text-fg-subtle uppercase"><AdminText>{"Project"}</AdminText></p>
               {project ? (
                 <Link href={`/admin/projects/${project.id}`} className="text-body-sm text-accent hover:text-accent-strong mt-0.5 block transition-colors">
                   {project.name}
@@ -273,17 +317,18 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
         </section>
 
         {allocation.status === "draft" && canManage && method !== "tier" && (
-          <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4">
-            <h2 className="text-label text-fg-subtle uppercase">Generate Contributions</h2>
+          <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4 lg:col-span-2">
+            <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Who pays how much?"}</AdminText></h2>
             {method === "fixed-unit" || method === "custom" ? (
               editableUnits.length === 0 ? (
-                <p className="text-body-sm text-fg-subtle">No owned units found in this project — nothing to allocate.</p>
+                <p className="text-body-sm text-fg-subtle"><AdminText>{"No owned units found in this project — nothing to allocate."}</AdminText></p>
               ) : (
-                <EditableAllocationPreviewTable
+                <SplitPlanner
                   costAllocationId={allocation.id}
                   totalAmount={allocation.totalAmount.amount}
                   units={editableUnits}
                   parkingSpaces={editableParking}
+                  defaultBasis={method === "fixed-unit" ? "equal" : "sqft"}
                 />
               )
             ) : draftPreview && "error" in draftPreview ? (
@@ -303,9 +348,9 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
       {allocation.status === "draft" && canManage && method === "tier" && (
         <div className="p-4 sm:p-6 pt-0">
           <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4">
-            <h2 className="text-label text-fg-subtle uppercase">Generate Contributions — Tiered Groups</h2>
+            <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Generate Contributions — Tiered Groups"}</AdminText></h2>
             {editableUnits.length === 0 ? (
-              <p className="text-body-sm text-fg-subtle">No owned units found in this project — nothing to allocate.</p>
+              <p className="text-body-sm text-fg-subtle"><AdminText>{"No owned units found in this project — nothing to allocate."}</AdminText></p>
             ) : (
               <TierAllocationBuilder
                 costAllocationId={allocation.id}
@@ -340,11 +385,56 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
             </DashboardSection>
           </div>
 
-          <div className="p-4 sm:p-6 pt-0">
-            <h2 className="text-label text-fg-subtle mb-3 uppercase">Installment Plan</h2>
+          {allocation.originalAmount && (
+            <div className="p-4 sm:p-6 pt-0">
+              <DashboardSection title="Budget — planned vs. now">
+                <KpiCard label="Budget as planned" value={allocation.originalAmount.amount} formatValue={formatBDT} />
+                <KpiCard
+                  label={allocation.totalAmount.amount >= allocation.originalAmount.amount ? "Extra on top" : "Taken off"}
+                  value={Math.abs(allocation.totalAmount.amount - allocation.originalAmount.amount)}
+                  formatValue={formatBDT}
+                  status={allocation.totalAmount.amount > allocation.originalAmount.amount ? "warning" : "success"}
+                />
+                <KpiCard label="New total" value={allocation.totalAmount.amount} formatValue={formatBDT} />
+                <KpiCard label="Average per owner" value={contributionRows.length > 0 ? Math.round(allocation.totalAmount.amount / contributionRows.length) : 0} formatValue={formatBDT} />
+              </DashboardSection>
+              {extraRows.length > 0 && (
+                <div className="border-border bg-surface-raised mt-4 rounded-lg border p-4">
+                  <h3 className="text-label text-fg-subtle mb-2 uppercase"><AdminText>{"Who paid more or less than the normal share"}</AdminText></h3>
+                  <ul className="flex flex-col gap-1.5">
+                    {extraRows.map((r) => {
+                      const avg = contributionRows.length > 0 ? Math.round(allocation.totalAmount.amount / contributionRows.length) : 0;
+                      return (
+                        <li key={r.ownerName + r.paid} className="bg-surface flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg px-3 py-2">
+                          <span className="text-body-sm font-semibold">{r.ownerName}</span>
+                          <span className="text-body-sm tabular-nums">
+                            pays {formatBDT(r.paid)} <span className="text-fg-subtle">(normal {formatBDT(r.base)})</span>{" "}
+                            <span className={r.extra > 0 ? "text-warning font-semibold" : "text-success font-semibold"}>
+                              {r.extra > 0 ? "+" : "−"}
+                              {formatBDT(Math.abs(r.extra))}
+                            </span>{" "}
+                            <span className="text-fg-subtle">· {r.paid >= avg ? "above" : "below"} the {formatBDT(avg)} average by {formatBDT(Math.abs(r.paid - avg))}</span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="text-body-sm text-fg-muted mt-3">
+                    Together they paid {formatBDT(extraRows.reduce((sum, r) => sum + r.extra, 0))} {extraRows.reduce((sum, r) => sum + r.extra, 0) >= 0 ? "extra" : "less"} — that is exactly what the budget moved by.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div id="installment-plan" className="scroll-mt-24 p-4 sm:p-6 pt-0">
+            <h2 className="text-label text-fg-subtle mb-3 uppercase"><AdminText>{"Installment Plan"}</AdminText></h2>
             {installments && installments.length === 0 ? (
-              canManage ? (
-                <GoalInstallmentPlanForm costAllocationId={allocation.id} />
+              canSchedule ? (
+                <details className="border-border mb-3 rounded-lg border p-3">
+                  <summary className="cursor-pointer text-sm font-medium"><AdminText>{"Split everyone’s contribution on one schedule"}</AdminText></summary>
+                  <div className="mt-3"><GoalInstallmentPlanForm costAllocationId={allocation.id} /></div>
+                </details>
               ) : (
                 <EmptyState title="No installment plan yet" description="This goal is payable as one lump sum until a plan is created." />
               )
@@ -354,19 +444,27 @@ export default async function CostAllocationDetailPage({ params }: PageProps) {
                   <div key={installment.id} className="border-border bg-surface-raised flex items-center justify-between rounded-lg border p-3">
                     <div>
                       <p className="text-body-sm text-fg font-medium">{installment.label}</p>
-                      <p className="text-caption text-fg-subtle">Due {formatDate(new Date(installment.dueDate))}</p>
+                      <p className="text-caption text-fg-subtle"><AdminText>{"Due "}</AdminText>{formatDate(new Date(installment.dueDate))}</p>
                     </div>
                     <p className="text-body-sm text-fg-muted">
-                      {installment.amountMode === "percentage" ? `${installment.amountValue}%` : formatBDT(installment.amountValue)}
+                      {installment.customAllocation ? `${formatBDT(installment.amountValue, 2)} total`
+                        : installment.amountMode === "percentage" ? `${installment.amountValue}%` : formatBDT(installment.amountValue)}
                     </p>
                   </div>
                 ))}
               </div>
             )}
+            {customSchedule && "members" in customSchedule && customSchedule.members && (
+              <div className="mt-3">
+                <CustomGoalInstallmentForm allocationId={allocation.id} defaultDueDate={allocation.dueDate.slice(0, 10)}
+                  members={customSchedule.members.map((member) => ({ ...member, name: memberNames.get(member.id) ?? "Member" }))}
+                  budget={customSchedule.budget} />
+              </div>
+            )}
           </div>
 
           <div className="p-4 sm:p-6 pt-0">
-            <h2 className="text-label text-fg-subtle mb-3 uppercase">Owner Contributions</h2>
+            <h2 className="text-label text-fg-subtle mb-3 uppercase"><AdminText>{"Owner Contributions"}</AdminText></h2>
             <ContributionsList
               costAllocationId={allocation.id}
               rows={contributionRows}

@@ -1,3 +1,5 @@
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { useAdminTheme } from "@/components/admin/AdminTheme";
 import { ADMIN_NAV_GROUPS } from "@/config/navigation";
 import type { RoleName } from "@/config/roles";
 import type { CompanySettings } from "@/types/settings";
@@ -12,8 +14,8 @@ export interface AdminSidebarProps {
 
 /**
  * Persistent desktop sidebar (`lg` and up) — hidden entirely below that;
- * `AdminMobileSidebar` covers narrower viewports via a drawer instead of
- * this shrinking. No collapse-to-rail toggle — this stack's environment
+ * `AdminPhoneChrome` (top bar, tab capsule, menu sheet) covers narrower
+ * viewports instead of this shrinking. No collapse-to-rail toggle — this stack's environment
  * has a reproducible compositor bug where toggling the sidebar width
  * leaves it visually stuck, and a full-width, always-labelled sidebar is
  * simpler and more reliable anyway (`AdminSidebarNav`'s `collapsed` mode
@@ -35,6 +37,7 @@ export interface AdminSidebarProps {
  * staying reachable like a footer should.
  */
 export function AdminSidebar({ role, incompleteHrefs, settings }: AdminSidebarProps) {
+  const { theme } = useAdminTheme();
   const scrollableGroups = ADMIN_NAV_GROUPS.filter((group) => group.label !== "Help");
   const helpGroup = ADMIN_NAV_GROUPS.filter((group) => group.label === "Help");
 
@@ -43,12 +46,14 @@ export function AdminSidebar({ role, incompleteHrefs, settings }: AdminSidebarPr
       <div className="border-border flex h-16 shrink-0 items-center gap-2 border-b px-4">
         <Logo
           href="/admin"
+          tone={theme === "dark" ? "inverted" : "default"}
           src={settings?.logo}
           mode={settings?.logoMode}
           displayName={settings?.displayName}
+          variant="icon"
           className="h-11 sm:h-11"
         />
-        <span className="text-caption text-fg-subtle">Admin</span>
+        <span className="text-caption text-fg-subtle"><AdminText>{"Admin"}</AdminText></span>
       </div>
 
       <div className="thin-scrollbar flex-1 overflow-y-auto px-3 py-4">

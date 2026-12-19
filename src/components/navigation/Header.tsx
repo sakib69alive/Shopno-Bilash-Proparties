@@ -9,7 +9,6 @@ import { DesktopNav } from "./DesktopNav";
 import { Logo } from "./Logo";
 import { MenuButton } from "./MenuButton";
 import { MobileNav } from "./MobileNav";
-import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { SavedTrigger } from "@/components/saved/SavedTrigger";
 import { cn } from "@/lib/utils";
 import type { CompanySettings } from "@/types/settings";
@@ -19,6 +18,8 @@ import type { CompanySettings } from "@/types/settings";
 // logo doesn't need this: it carries its own contrast already, and the CTA
 // pill has its own solid fill regardless of tone).
 const SAMPLE_X_FROM_RIGHT = 100;
+// Same idea for the logo, measured from the left edge (roughly its centre).
+const SAMPLE_X_LOGO = 130;
 
 // Hysteresis around the compact/large switch, rather than one single
 // threshold — Lenis (the site's smooth-scroll) settles in sub-pixel steps
@@ -67,19 +68,25 @@ const MIN_SCROLL_DELTA = 6;
  */
 export function Header({ settings }: { settings: CompanySettings | null }) {
   const pathname = usePathname();
+  const detail = /^\/projects\/[^/]+(?:\/units\/[^/]+)?\/?$/.test(pathname);
+  const solidDark = detail || ["/policy", "/privacy", "/terms", "/disclaimer", "/cookies", "/sitemap"].includes(pathname);
+  const darkHeader = solidDark || pathname === "/landowners" || pathname === "/founder" || pathname === "/services" || pathname === "/" || pathname === "/contact" || pathname === "/projects" || pathname === "/properties";
   const headerRef = useRef<HTMLElement>(null);
   const [sampledTone, setSampledTone] = useState<"default" | "inverted">("default");
   // `compact` = past COMPACT_THRESHOLD (small logo, eligible to hide/reveal);
   // `hidden` only ever applies once compact — the large top-of-page state is
   // never hidden, so there's always a way back to a visible header.
-  const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   // MobileNav is its own solid light sheet drawn above everything once
   // open — geometry-only dark detection below can't "see" that it's
   // occluding whatever dark section happens to be at the same scroll
   // position, so this case overrides the sampled value directly instead.
-  const tone = mobileOpen ? "default" : sampledTone;
+  const tone = mobileOpen ? "default" : darkHeader ? "inverted" : sampledTone;
+  // The logo sits at the far left, nav at the far right — over a split hero
+  // (cream text side + dark photo side) they need different tones.
+  const [sampledLogoTone, setSampledLogoTone] = useState<"default" | "inverted">("default");
+  const logoTone = mobileOpen ? "default" : darkHeader ? "inverted" : sampledLogoTone;
   const mobileNavId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -97,21 +104,27 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
 
     function sample() {
       const header = headerRef.current;
-      if (!header) return;
+      // Below `lg` the phone shell (components/mobile/) replaces this
+      // header and the layout hides it with `display: none` — nothing to
+      // sample, so skip the work (and the state updates) there.
+      if (!header || header.getClientRects().length === 0) return;
       const x = Math.max(0, window.innerWidth - SAMPLE_X_FROM_RIGHT);
       const y = header.getBoundingClientRect().height / 2;
 
-      let dark = false;
-      for (const el of document.querySelectorAll<HTMLElement>('[data-header-tone="dark"]')) {
-        const r = el.getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-          dark = true;
-          break;
+      const isDarkAt = (px: number) => {
+        for (const el of document.querySelectorAll<HTMLElement>('[data-header-tone="dark"]')) {
+          const r = el.getBoundingClientRect();
+          if (px >= r.left && px <= r.right && y >= r.top && y <= r.bottom) return true;
         }
-      }
-      setSampledTone(dark ? "inverted" : "default");
+        return false;
+      };
+      setSampledTone(isDarkAt(x) ? "inverted" : "default");
+      setSampledLogoTone(isDarkAt(SAMPLE_X_LOGO) ? "inverted" : "default");
 
       const scrollY = window.scrollY;
+      const progress = Math.min(1, Math.max(0, scrollY / COMPACT_ENTER));
+      header.style.setProperty("--brand-height", (84 - 30 * progress) + "px");
+      header.style.setProperty("--home-bar-opacity", String(progress));
       const delta = scrollY - lastScrollY;
 
       if (isCompact && scrollY <= COMPACT_EXIT) {
@@ -121,10 +134,8 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       }
 
       if (!isCompact) {
-        setCompact(false);
         setHidden(false);
       } else {
-        setCompact(true);
         if (Math.abs(delta) > MIN_SCROLL_DELTA) {
           setHidden(delta > 0);
         }
@@ -180,6 +191,7 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
     <>
       <header
         ref={headerRef}
+        style={solidDark ? { backgroundColor: "#0f0e0d" } : darkHeader ? { backgroundColor: "rgb(10 10 9 / var(--home-bar-opacity, 0))" } : undefined}
         className={cn(
           // `will-change-transform` pre-promotes this to its own GPU layer
           // before the first animation runs — without it, Chromium can
@@ -192,21 +204,20 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
       >
         <Container>
           <div
-            className={cn(
-              "flex items-center justify-between",
-              compact ? "h-16" : "h-24 sm:h-32 lg:h-36",
-            )}
+            className="flex h-[calc(var(--brand-height,84px)+12px)] items-start justify-between pt-1.5"
           >
             <Logo
               src={settings?.logo}
               mode={settings?.logoMode}
               displayName={settings?.displayName}
-              tone={tone}
-              className={compact ? undefined : "h-20 sm:h-28 lg:h-32"}
+              tone={logoTone}
+              // The lockup is drawn edge to edge, so at full bar height it touched the top of the window. At 75% of the bar
+              // (height = 0.75·bar) and dropped by 0.025·bar + 5px, its centre lines up with the nav row's centre (0.4·bar + 11px)
+              // at every scroll size. Only the logo moves; the nav and buttons keep their place.
+              className="sm:mt-[calc(var(--brand-height,84px)*0.025+5px)] sm:h-[calc(var(--brand-height,84px)*0.75)] motion-safe:transition-[height,opacity] motion-safe:duration-150"
             />
-            <div className="flex items-center gap-4 lg:gap-6">
-              <DesktopNav tone={tone} />
-              <SearchTrigger tone={tone} variant="full" />
+            <div className="flex h-[52px] items-center gap-4 lg:mt-[calc((var(--brand-height,84px)-60px)/2.5+3px)] lg:gap-6">
+              <DesktopNav tone={tone} home={darkHeader} />
               <SavedTrigger tone={tone} />
               {settings?.showPublicSignInLink && (
                 <Link

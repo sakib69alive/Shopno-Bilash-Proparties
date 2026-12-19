@@ -7,6 +7,7 @@ import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 import { saveUploadedFile, deleteUploadedFile } from "@/lib/fileStorage";
+import { isPortalPlanLook } from "@/lib/portalPlanLook";
 import type { CompanySettings } from "@/types/settings";
 
 export interface SettingsFormState {
@@ -55,6 +56,11 @@ export async function updateCompanySettings(_prevState: SettingsFormState, formD
   const impactLandownerPartnershipsRaw = String(formData.get("impactLandownerPartnerships") ?? "").trim();
   const requireOwnerPin = formData.get("requireOwnerPin") === "on";
   const showPublicSignInLink = formData.get("showPublicSignInLink") === "on";
+  const homeSliderAutoplay = formData.get("homeSliderAutoplay") === "on";
+  const homeSliderSecondsRaw = Number(formData.get("homeSliderSeconds"));
+  const homeSliderSeconds = Number.isFinite(homeSliderSecondsRaw) && homeSliderSecondsRaw > 0 ? Math.min(15, Math.max(3, Math.round(homeSliderSecondsRaw))) : 5;
+  const lookRaw = formData.get("portalHomeLook");
+  const portalHomeLook = isPortalPlanLook(lookRaw) ? lookRaw : "grid";
 
   if (!legalName || legalName.length < 2) return { error: "Enter a legal name." };
   if (!displayName || displayName.length < 2) return { error: "Enter a display name." };
@@ -113,6 +119,9 @@ export async function updateCompanySettings(_prevState: SettingsFormState, formD
     impactLandownerPartnerships: Number.isFinite(impactLandownerPartnerships) ? impactLandownerPartnerships : undefined,
     requireOwnerPin,
     showPublicSignInLink,
+    homeSliderAutoplay,
+    homeSliderSeconds,
+    portalHomeLook,
     updatedBy: user.id,
     updatedAt: new Date().toISOString(),
   });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
+import { STAFF_ROLES } from "@/config/roles";
 import { projectRepository } from "@/features/projects/repository";
 
 /**
@@ -18,7 +19,8 @@ export async function GET() {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  if (!hasPermission(user.role, "project.view")) {
+  // Client roles also hold `project.view` (for their own portal) — this internal list, drafts included, is staff only.
+  if (!STAFF_ROLES.includes(user.role) || !hasPermission(user.role, "project.view")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

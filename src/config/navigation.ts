@@ -36,6 +36,16 @@ import {
   Milestone,
   ScrollText,
   DatabaseBackup,
+  Sparkles,
+  Megaphone,
+  UserPlus,
+  Globe,
+  Smartphone,
+  Banknote,
+  HardDrive,
+  Eye,
+  QrCode,
+  Gauge,
 } from "lucide-react";
 import type { Permission } from "./permissions";
 
@@ -81,7 +91,6 @@ export const PUBLIC_NAV_PRIMARY: NavItem[] = [
  * nothing here goes dead, it just isn't a top-level desktop item anymore.
  */
 export const PUBLIC_NAV_MORE: NavItem[] = [
-  { label: "Construction", href: "/construction" },
   { label: "Landowners & JV", href: "/landowners" },
   // Same page as "Landowners & JV" — Step 12 built one unified partnership
   // page with two audiences, deep-linked to its investment section.
@@ -142,25 +151,52 @@ export const SHAREHOLDER_NAV: OwnerNavItem[] = buildOwnerNav("/portal/shareholde
 export const LANDOWNER_NAV: OwnerNavItem[] = buildOwnerNav("/portal/landowner");
 
 /**
- * Admin sidebar, grouped (Admin Step 2 brief §5). Every route beyond
- * `/admin` itself is marked `comingSoon` — ARCHITECTURE.md §2 documents
- * these as the eventual URL structure, but only `/admin` exists on disk
- * today (confirmed in the Step 1 audit), so rendering them as live links
- * would be a broken-link regression, not "future-ready navigation."
- * `href` values still follow the ARCHITECTURE.md §2 paths exactly, so
- * wiring up a real page later is just removing `comingSoon` — the link
- * never needs to change. Items with no real permission domain yet
- * (Employees, Notifications, Website/CMS, Analytics) are intentionally
- * left ungated rather than inventing a new permission for a page that
- * doesn't exist.
+ * Admin sidebar, grouped by what the admin is trying to DO rather than by
+ * which module the code lives in — the first group holds the jobs done most
+ * often (a client paid, send a notice, split a new budget, add a client) so
+ * none of them has to be hunted down under Sales / Reports / Finance. Every
+ * route still lives at its original URL; only the grouping and wording here
+ * changed. Items with no real permission domain are left ungated.
  */
 export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+    items: [
+      { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+      { label: "Public page", href: "/admin/public-page", icon: Globe },
+      { label: "Visual editor", href: "/admin/visual", icon: Globe, permission: "content.view" },
+      { label: "Client page", href: "/admin/client-page", icon: Smartphone },
+      { label: "Money page", href: "/admin/money-page", icon: Banknote, permission: "finance.view" },
+      { label: "Khoroch page", href: "/admin/khoroch-page", icon: PiggyBank, permission: "finance.view" },
+      { label: "Materials page", href: "/admin/materials-page", icon: Boxes, permission: "procurement.view" },
+    ],
   },
   {
-    label: "Development",
+    label: "Do it now",
+    items: [
+      { label: "Today (ajker hishab)", href: "/admin/today", permission: "finance.view", icon: PiggyBank },
+      { label: "Daily khata", href: "/admin/daily", permission: "finance.manage", icon: Banknote },
+      { label: "Record a payment", href: "/admin/sales/payments/new", permission: "finance.manage", icon: Wallet },
+      { label: "Send a notice / receipt", href: "/admin/statements", permission: "reports.view", icon: Megaphone },
+      { label: "New budget split", href: "/admin/finance/cost-allocations/new", permission: "finance.manage", icon: SplitSquareVertical },
+      { label: "Add a client", href: "/admin/customers/new", permission: "customer.create", icon: UserPlus },
+    ],
+  },
+  {
+    label: "Clients & partners",
+    items: [
+      { label: "Clients overview", href: "/admin/clients", permission: "customer.view", icon: Users },
+      { label: "Customers", href: "/admin/customers", permission: "customer.view", icon: Users },
+      { label: "Shareholders", href: "/admin/shareholders", permission: "shareholder.view", icon: HandCoins },
+      { label: "Landowners", href: "/admin/landowners", permission: "landowner.view", icon: MapPinned },
+      { label: "Leads / Enquiries", href: "/admin/leads", permission: "lead.view", icon: MessageSquareText },
+      { label: "Bookings", href: "/admin/sales/bookings", permission: "sales.view", icon: CalendarClock },
+      { label: "Sales", href: "/admin/sales", permission: "sales.view", icon: Receipt },
+      { label: "Installments", href: "/admin/sales/installments", permission: "sales.view", icon: CalendarClock },
+    ],
+  },
+  {
+    label: "Projects",
     items: [
       { label: "Projects", href: "/admin/projects", permission: "project.view", icon: Building2 },
       { label: "Properties / Units", href: "/admin/properties", permission: "unit.view", icon: Home },
@@ -170,23 +206,18 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Sales",
+    label: "Money",
     items: [
-      { label: "Dashboard", href: "/admin/sales/dashboard", permission: "sales.view", icon: LayoutDashboard },
-      { label: "Customers", href: "/admin/customers", permission: "customer.view", icon: Users },
-      { label: "Bookings", href: "/admin/sales/bookings", permission: "sales.view", icon: CalendarClock },
-      { label: "Sales", href: "/admin/sales", permission: "sales.view", icon: Receipt },
-      { label: "Payments", href: "/admin/sales/payments", permission: "finance.view", icon: Wallet },
-      { label: "Installments", href: "/admin/sales/installments", permission: "sales.view", icon: CalendarClock },
+      { label: "Payments received", href: "/admin/sales/payments", permission: "finance.view", icon: Wallet },
+      { label: "Budgets & cost splits", href: "/admin/finance/cost-allocations", permission: "finance.view", icon: SplitSquareVertical },
+      { label: "Project Finance", href: "/admin/finance/project-costs", permission: "finance.view", icon: Landmark },
+      { label: "Expenses", href: "/admin/finance/expenses", permission: "finance.view", icon: PiggyBank },
+      { label: "Accounts", href: "/admin/finance/accounts", permission: "finance.view", icon: CreditCard },
     ],
   },
   {
-    label: "Finance",
+    label: "Materials",
     items: [
-      { label: "Expenses", href: "/admin/finance/expenses", permission: "finance.view", icon: PiggyBank },
-      { label: "Project Finance", href: "/admin/finance/project-costs", permission: "finance.view", icon: Landmark },
-      { label: "Cost Allocations", href: "/admin/finance/cost-allocations", permission: "finance.view", icon: SplitSquareVertical },
-      { label: "Accounts", href: "/admin/finance/accounts", permission: "finance.view", icon: CreditCard },
       { label: "Vendors", href: "/admin/procurement", permission: "procurement.view", icon: Truck },
       { label: "Purchases", href: "/admin/procurement/purchases", permission: "procurement.view", icon: ShoppingCart },
       { label: "Materials", href: "/admin/procurement/materials", permission: "procurement.view", icon: Boxes },
@@ -194,55 +225,52 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Partners",
+    label: "Messages & follow-up",
     items: [
-      { label: "Shareholders", href: "/admin/shareholders", permission: "shareholder.view", icon: HandCoins },
-      { label: "Landowners", href: "/admin/landowners", permission: "landowner.view", icon: MapPinned },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      { label: "Employees", href: "/admin/users", permission: "users.view", icon: UserCog },
-      { label: "Leads / Enquiries", href: "/admin/leads", permission: "lead.view", icon: MessageSquareText },
-      { label: "Documents", href: "/admin/documents", permission: "documents.view", icon: FileText },
       { label: "Notifications", href: "/admin/notifications", permission: "notifications.view", icon: Bell },
-      { label: "Activity Feed", href: "/admin/activity", permission: "reports.view", icon: History },
-      { label: "Alerts", href: "/admin/alerts", permission: "alerts.view", icon: AlertTriangle },
       { label: "Reminders", href: "/admin/reminders", permission: "reminders.view", icon: CalendarClock },
+      { label: "Alerts", href: "/admin/alerts", permission: "alerts.view", icon: AlertTriangle },
       { label: "Approvals", href: "/admin/approvals", permission: "approvals.view", icon: ShieldCheck },
-    ],
-  },
-  {
-    label: "Website",
-    items: [
-      { label: "Projects", href: "/admin/content/projects", permission: "content.view", icon: Building2 },
-      { label: "Properties", href: "/admin/content/properties", permission: "content.view", icon: Home },
-      { label: "News", href: "/admin/content/news", permission: "content.view", icon: Newspaper },
-      { label: "Gallery", href: "/admin/content/gallery", permission: "content.view", icon: Images },
-      { label: "Pages", href: "/admin/content/pages", permission: "content.view", icon: FileStack },
-      { label: "Founder Profile", href: "/admin/content/founder", permission: "content.view", icon: UserCog },
-      { label: "Team & Partners", href: "/admin/content/team", permission: "content.view", icon: Users },
-      { label: "Our Story", href: "/admin/content/story", permission: "content.view", icon: Milestone },
-      { label: "Company Policy", href: "/admin/content/policy", permission: "content.view", icon: ScrollText },
+      { label: "Documents", href: "/admin/documents", permission: "documents.view", icon: FileText },
     ],
   },
   {
     label: "Reports",
     items: [
       { label: "Reports", href: "/admin/finance/reports", permission: "reports.view", icon: BarChart3 },
+      { label: "Sales Overview", href: "/admin/sales/dashboard", permission: "sales.view", icon: LayoutDashboard },
       { label: "Sales Reports", href: "/admin/sales/reports", permission: "reports.view", icon: Receipt },
+      { label: "Website Visitors", href: "/admin/visitors", permission: "reports.view", icon: Eye },
+      { label: "QR Codes", href: "/admin/visitors/qr", permission: "reports.view", icon: QrCode },
+      { label: "Website Speed", href: "/admin/visitors/speed", permission: "reports.view", icon: Gauge },
       { label: "Analytics", href: "/admin/analytics", permission: "reports.view", icon: LineChart },
+      { label: "Activity Feed", href: "/admin/activity", permission: "reports.view", icon: History },
     ],
   },
   {
-    label: "System",
+    label: "Website",
+    items: [
+      { label: "News", href: "/admin/content/news", permission: "content.view", icon: Newspaper },
+      { label: "Gallery", href: "/admin/content/gallery", permission: "content.view", icon: Images },
+      { label: "Projects", href: "/admin/content/projects", permission: "content.view", icon: Building2 },
+      { label: "Properties", href: "/admin/content/properties", permission: "content.view", icon: Home },
+      { label: "Founder Profile", href: "/admin/content/founder", permission: "content.view", icon: UserCog },
+      { label: "Team & Partners", href: "/admin/content/team", permission: "content.view", icon: Users },
+      { label: "Our Story", href: "/admin/content/story", permission: "content.view", icon: Milestone },
+      { label: "Pages", href: "/admin/content/pages", permission: "content.view", icon: FileStack },
+      { label: "Company Policy", href: "/admin/content/policy", permission: "content.view", icon: ScrollText },
+    ],
+  },
+  {
+    label: "Settings & staff",
     items: [
       { label: "Settings", href: "/admin/settings", permission: "settings.manage", icon: Settings },
-      { label: "Users", href: "/admin/users", permission: "users.view", icon: Users },
+      { label: "Staff & Users", href: "/admin/users", permission: "users.view", icon: UserCog },
       { label: "Roles / Permissions", href: "/admin/roles", permission: "roles.manage", icon: ShieldCheck },
       { label: "Audit Log", href: "/admin/audit", permission: "audit.view", icon: History },
       { label: "Backup & Restore", href: "/admin/settings/backup", permission: "settings.manage", icon: DatabaseBackup },
+      { label: "Storage", href: "/admin/storage", permission: "settings.manage", icon: HardDrive },
+      { label: "Blueprint AI", href: "/admin/settings/blueprint-ai", permission: "settings.manage", icon: Sparkles },
     ],
   },
   {

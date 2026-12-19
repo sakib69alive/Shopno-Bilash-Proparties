@@ -1,0 +1,103 @@
+.page {
+  --edge: clamp(20px, 6vw, 110px);
+  --space: clamp(4rem, 8vw, 9rem);
+  --paper: #f6efe3;
+  --ink: #0a0a09;
+  background: var(--ink);
+  color: var(--paper);
+}
+.page :is(h1,h2,h3) {
+  font-family: var(--font-serif-display);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: .98;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.page h2 { font-size: clamp(2.9rem, 12vw, 5.8rem); }
+.page :is(a,button):active { opacity: .75; }
+.page :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.story { padding: var(--space) var(--edge); text-align: center; scroll-margin-top: 4rem; }
+.story img { margin: 0 auto 2rem; }
+.story h2 { max-width: 16ch; margin: auto; }
+.story p {
+  max-width: 55ch;
+  margin-block: 1.5rem;
+  line-height: 1.7;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  text-wrap: pretty;
+  margin-inline: auto;
+  color: #c9c4bb;
+}
+.page :is(.story,.land,.contact) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  gap: .875rem;
+  font-weight: 500;
+}
+.page :is(.story,.land,.contact) svg { width: 1.25em; stroke-width: 1.4; }
+.nextSteps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-inline: auto;
+  width: min(104rem, 100% - 2 * var(--edge));
+  padding-block: clamp(2.5rem, 4.25vw, 5rem);
+  scroll-margin-top: 5rem;
+}
+.nextSteps .label {
+  margin-bottom: .85rem;
+  color: #beb8ad;
+  font-size: .72rem;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.page .nextSteps h2 {
+  font-size: clamp(2.3rem, 3.65vw, 4.25rem);
+  line-height: 1.08;
+}
+.land h2 + p {
+  max-width: 42ch;
+  margin-block: 1rem 1.4rem;
+  color: #d0ccc4;
+  font-size: clamp(1rem, 1.15vw, 1.1rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.outline {
+  padding: .6rem 1.3rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+}
+.outline:hover { background: white; }
+.contact ul { margin: .6rem 0 0; padding: 0; list-style: none; }
+.page .contact a {
+  display: flex;
+  justify-content: space-between;
+  padding-block: .4rem;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+}
+.contact svg { color: #beb8ad; }
+.contact a:hover svg { color: white; }
+@media (min-width: 40rem) {
+  .page h2 { font-size: clamp(3.5rem, 6.2vw, 6.8rem); }
+}
+@media (min-width: 52rem) {
+  .nextSteps { grid-template-columns: 1.15fr 1fr; gap: 0; }
+  .land { padding-right: 4vw; }
+  .contact { border-left: 1px solid #f6efe32e; padding-left: 6vw; }
+}
+@media (width < 52rem) {
+  .contact { border-top: 1px solid #f6efe32e; padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page a svg { transition: transform .25s ease; }
+  .page a:hover svg { transform: translate(2px,-2px); }
+}
+
+/* Phones: carry the page's near-black down through the gap above the rounded footer, so no lighter strip shows. */
+@media (width < 64rem) {
+  .page { box-shadow: 0 4rem 0 0 rgb(10 10 9); }
+}

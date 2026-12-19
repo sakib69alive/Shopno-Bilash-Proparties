@@ -7,25 +7,27 @@ import type { Unit } from "@/content/units";
 export function UnitDescription({ unit }: { unit: Unit }) {
   const features = unit.features ?? [];
 
+  if (!unit.description && features.length === 0) return null;
+
   return (
-    <Section spacing="lg">
+    <Section spacing="sm" className="py-10!">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-20">
+        <div className="grid items-start gap-12 rounded-2xl bg-surface p-[clamp(2rem,4vw,4.5rem)] has-[ul]:grid-cols-[3fr_2fr]">
           <Reveal>
-            <p className="text-display-m max-w-xl text-balance">{unit.shortDescription}</p>
+            <h2 className="font-serif-display text-5xl text-accent">About this property</h2>
             <p className="text-body-lg text-fg-muted mt-8 max-w-xl">{unit.description}</p>
           </Reveal>
 
           {features.length > 0 && (
             <Reveal delay={100}>
               <p className="text-label text-fg-subtle mb-5 uppercase">Highlights</p>
-              <div className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-3">
                 {features.map((feature) => (
-                  <p key={feature} className="text-body border-border border-t pt-3">
+                  <li key={feature} className="text-body border-border border-t pt-3">
                     {feature}
-                  </p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </Reveal>
           )}
         </div>

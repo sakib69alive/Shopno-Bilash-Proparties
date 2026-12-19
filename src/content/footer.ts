@@ -5,7 +5,7 @@
  * chapters that aren't built yet.
  */
 
-export const statement = "Built on trust. Designed for the future.";
+export const statement = "Property development and construction in Bangladesh.";
 
 export const brandBlurb =
   "Property development, construction and joint-venture partnerships — one project at a time.";
@@ -34,7 +34,6 @@ export const footerGroups: FooterGroup[] = [
       { label: "Projects", href: "/projects" },
       { label: "Properties", href: "/properties" },
       { label: "Services", href: "/services" },
-      { label: "Construction", href: "/construction" },
       { label: "Gallery", href: "/gallery" },
       { label: "News", href: "/news" },
     ],

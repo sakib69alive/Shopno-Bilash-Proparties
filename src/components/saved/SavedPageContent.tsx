@@ -30,18 +30,18 @@ export function SavedPageContent({ listings: allListings }: SavedPageContentProp
 
   return (
     <>
-      <Section spacing="lg" className="border-border border-b">
+      <Section spacing="lg" className="border-border border-b max-lg:py-8!">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <Reveal as="p" className="text-label text-fg-subtle mb-6 uppercase">
+              <Reveal as="p" className="text-label text-fg-subtle mb-3 uppercase lg:mb-6">
                 Saved
               </Reveal>
               <Reveal>
                 <h1 className="text-display-l">Your saved properties.</h1>
               </Reveal>
               <Reveal delay={100}>
-                <p className="text-body-lg text-fg-muted mt-6 max-w-md">
+                <p className="text-body-lg text-fg-muted mt-3 max-w-md lg:mt-6">
                   Kept on this device only — nothing here is shared or sent anywhere.
                 </p>
               </Reveal>

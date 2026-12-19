@@ -1,3 +1,4 @@
+import { AdminText } from "@/components/admin/AdminLanguage";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/admin/construction/ProgressBar";
@@ -32,7 +33,7 @@ export function ConstructionTimelineChart({ phases, effectiveProgressOf }: Const
   const today = new Date();
 
   if (dates.length === 0) {
-    return <p className="text-body-sm text-fg-subtle">Add planned dates to phases to see the timeline.</p>;
+    return <p className="text-body-sm text-fg-subtle"><AdminText>{"Add planned dates to phases to see the timeline."}</AdminText></p>;
   }
 
   const allTimes = [...dates.map((d) => new Date(d).getTime()), today.getTime()];
@@ -45,7 +46,7 @@ export function ConstructionTimelineChart({ phases, effectiveProgressOf }: Const
   return (
     <div className="flex flex-col gap-3">
       {/* Desktop/tablet: proportional bar chart */}
-      <div className="hidden overflow-x-auto sm:block">
+      <div className="hidden overflow-x-auto scrollbar-none sm:block">
         <div className="min-w-[640px]">
           <div className="relative flex flex-col gap-2">
             {todayPercent >= 0 && todayPercent <= 100 && (

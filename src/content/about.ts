@@ -6,17 +6,17 @@
 
 export const intro = {
   eyebrow: "About Shopno Bilash",
-  statement: "A company built one honest project at a time.",
+  statement: "A property developer in Bangladesh.",
   supporting:
-    "We're a real estate developer — but the work is really about land, trust, and the people who end up living with our decisions.",
+    "We develop homes, manage construction, and work with landowners and investors under written agreements.",
 };
 
 /** Shown only while Admin → Content → Our Story has zero entries — see `companyMilestoneRepository`, the real (DB-backed, admin-editable) source for the timeline itself. */
 export const storyFallback =
-  "Every project we take on shapes how we approach the next one. We're still early in that story, and we'd rather grow it carefully — one development we can stand behind — than rush to fill a timeline.";
+  "Our project history will be added here as developments are completed.";
 
 export const vision =
-  "Developments that communities are proud to call home for generations, not just proud of at handover.";
+  "Well-built homes that still serve their owners many years after handover.";
 
 export const process = [
   {
@@ -118,5 +118,5 @@ export const team: TeamMember[] = [];
 
 export const closing = {
   statement:
-    "We're not trying to build the most projects. We're trying to build the ones people trust.",
+    "Have land, a property question or a project in mind?",
 };

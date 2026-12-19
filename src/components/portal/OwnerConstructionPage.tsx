@@ -72,7 +72,7 @@ export async function OwnerConstructionPage({ base }: { base: string }) {
                   {p?.currentStageName && <p className="text-caption text-fg-subtle mt-1">{p.currentStageName}</p>}
                 </div>
                 <div className="flex items-center gap-2">
-                  <p className="text-body text-fg font-medium">{p?.averageProgress ?? 0}%</p>
+                  <p className="text-body-sm text-fg-muted text-right">{p?.averageProgress == null ? "No progress reported" : `${p.averageProgress}%`}</p>
                   <ChevronRight aria-hidden className="text-fg-subtle size-4" />
                 </div>
               </Link>

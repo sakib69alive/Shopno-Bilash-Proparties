@@ -1,60 +1,45 @@
+"use client";
+
+import { usePageHeaderVariant } from "@/components/navigation/HeaderVariantContext";
+import Link from "next/link";
+import { ArtImage } from "@/components/ui/ArtImage";
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { Reveal } from "@/components/ui/Reveal";
-import { SingleElevation } from "@/components/ui/SingleElevation";
-import { StatCounter } from "@/components/home/StatCounter";
+import { useRegisterBarOverlay } from "@/components/mobile/MobileChrome";
+import styles from "./Collection.module.css";
 
-export interface PropertiesHeroProps {
-  availableCount: number;
-  developmentCount: number;
-  typeCount: number;
-}
-
-/**
- * Light editorial opener — deliberately not another full-viewport dark
- * cinematic hero (the site already has four of those); this page opens more
- * like <ProjectsIntro> in tone. Its visual anchor is two things now: the
- * real, computed stat row (unchanged) plus a single building elevation
- * breaking to the edge — "one home," matching the headline, not a skyline.
- */
-export function PropertiesHero({ availableCount, developmentCount, typeCount }: PropertiesHeroProps) {
+export function PropertiesHero({ availableCount }: { availableCount: number }) {
+  usePageHeaderVariant("overlay");
+  // Phones: the top bar stays clear over the photo and turns solid once the hero scrolls out from behind it.
+  useRegisterBarOverlay();
   return (
-    <section className="relative overflow-hidden">
-      <Reveal
-        as="div"
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[34%] items-center lg:flex"
-      >
-        <SingleElevation className="text-border-strong h-auto w-full opacity-70" />
-        <div className="from-bg absolute inset-y-0 left-0 w-24 bg-gradient-to-r to-transparent" />
-      </Reveal>
-
+    <section data-overlay-hero data-bar-hero data-header-tone="dark" className={styles.hero}>
+      <ArtImage
+        src="/properties/keys.webp"
+        sources={[{ media: "(max-width: 639px)", src: "/properties/keys-mobile.webp" }]}
+        alt=""
+        eager
+        className="object-cover"
+      />
       <Container className="relative">
-        <div className="max-w-2xl py-28 sm:py-36 lg:py-40">
-          <Reveal as="p" className="text-label text-fg-subtle mb-6 uppercase">
-            Properties
-          </Reveal>
-          <h1 className="flex flex-col">
-            <Reveal as="span" className="text-display-xl">
-              One home,
-            </Reveal>
-            <Reveal as="span" delay={100} className="text-display-xl text-fg-subtle">
-              considered on its own.
-            </Reveal>
-          </h1>
-          <Reveal delay={220}>
-            <p className="text-body-lg text-fg-muted mt-8 max-w-md">
-              Every individually available unit across our developments — apartments, commercial
-              space and serviced plots — browsable on its own terms, not just as part of a project.
-            </p>
-          </Reveal>
-        </div>
-
-        <Reveal delay={280} className="border-border grid grid-cols-3 gap-6 border-t py-10 sm:gap-10">
-          <StatCounter label="Available Now" value={availableCount} />
-          <StatCounter label="Developments" value={developmentCount} />
-          <StatCounter label="Property Types" value={typeCount} />
-        </Reveal>
+        <p className="mb-4 text-[11px] font-semibold tracking-[.2em] uppercase">Properties</p>
+        <h1>Find your next<br /><em>property.</em></h1>
+        {availableCount > 0 && <p className="mt-5 text-sm text-white/85 sm:text-base">{availableCount} {availableCount === 1 ? "property" : "properties"} available now</p>}
       </Container>
     </section>
+  );
+}
+
+export function PropertiesViewing() {
+  return (
+    <Container className="pb-14">
+      <section className={styles.visit}>
+        <h2>Book a <em>site visit.</em></h2>
+        <div className="flex flex-wrap items-center gap-5">
+          <Link href="/projects" className="py-3 text-sm">Browse projects</Link>
+          <Link href="/contact?type=property" className="inline-flex items-center gap-3 rounded-full bg-[#161513] px-5 py-3 text-sm font-semibold text-white hover:bg-black">Arrange a visit <ArrowUpRight size={16} aria-hidden /></Link>
+        </div>
+      </section>
+    </Container>
   );
 }

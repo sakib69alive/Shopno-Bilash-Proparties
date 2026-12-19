@@ -10,14 +10,22 @@ import {
   costAllocationRepository,
   ownerContributionRepository,
   contributionPaymentRepository,
+  ownerInstallmentObligationRepository,
+  goalInstallmentRepository,
   unitAllocationRepository,
   unitTierRepository,
 } from "@/features/costAllocations/repository";
 import { projectRepository } from "@/features/projects/repository";
+import { notificationRepository } from "@/features/notifications/repository";
+import { customerRepository } from "@/features/customers/repository";
+import { shareholderRepository } from "@/features/shareholders/repository";
+import { landownerRepository } from "@/features/landowners/repository";
+import { formatBDT, formatDate } from "@/lib/format";
 import { unitRepository } from "@/features/units/repository";
 import { landownerAllocationRepository } from "@/features/landowners/repository";
 import { parkingRepository } from "@/features/parking/repository";
 import { resolveDocumentOwner } from "@/features/documents/resolveOwner";
+import { canAccessProject } from "@/lib/projectScope";
 import { reconcileRounding } from "@/features/costAllocations/rounding";
 import {
   resolveAllocationMethod,
@@ -58,13 +66,14 @@ async function requireFinancePermission() {
 async function parseCostAllocationFields(formData: FormData) {
   const projectId = String(formData.get("projectId") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
-  const category = String(formData.get("category") ?? "").trim();
+  // Simple form: only the project, a name, the total and the last date are required — the rest default sensibly.
+  const category = String(formData.get("category") ?? "").trim() || title;
   const totalAmountRaw = String(formData.get("totalAmount") ?? "");
-  const allocationDate = String(formData.get("allocationDate") ?? "").trim();
+  const allocationDate = String(formData.get("allocationDate") ?? "").trim() || new Date().toISOString().slice(0, 10);
   const dueDate = String(formData.get("dueDate") ?? "").trim();
-  const fineType = String(formData.get("fineType") ?? "");
-  const fineValueRaw = String(formData.get("fineValue") ?? "");
-  const allocationMethodRaw = String(formData.get("allocationMethod") ?? "sqft");
+  const fineType = String(formData.get("fineType") ?? "").trim() || "percentage";
+  const fineValueRaw = String(formData.get("fineValue") ?? "").trim() || "0";
+  const allocationMethodRaw = String(formData.get("allocationMethod") ?? "").trim() || "custom";
   const includeParkingInAllocation = formData.get("includeParkingInAllocation") === "on";
 
   if (!projectId) return { error: "Choose a project." } as const;
@@ -219,12 +228,42 @@ async function computeRawShares(
 
   if ("error" in shares) return shares;
 
-  if (allocation.includeParkingInAllocation && (method === "fixed-unit" || method === "custom" || method === "tier")) {
+  if ((allocation.includeParkingInAllocation || Object.values(customParkingAmounts).some((v) => v > 0)) && (method === "fixed-unit" || method === "custom" || method === "tier")) {
     const parkingSpaces = (await parkingRepository.list()).filter((p) => p.projectId === allocation.projectId);
     shares = foldInParkingContributions(shares, parkingSpaces, customParkingAmounts);
   }
 
   return shares;
+}
+
+/**
+ * Saves flat sizes typed in the Split Planner (a flat that is really bigger
+ * or smaller than what is on file), so the sizes the bills were worked out
+ * from are the sizes the flats actually have. Only flats of this allocation's
+ * project are touched.
+ */
+export async function updateUnitSizes(costAllocationId: string, sizes: Record<string, number>): Promise<{ error?: string }> {
+  const user = await requireFinancePermission();
+
+  const allocation = await costAllocationRepository.findById(costAllocationId);
+  if (!allocation) return { error: "This allocation no longer exists." };
+
+  for (const [unitId, sizeSqft] of Object.entries(sizes)) {
+    if (!Number.isFinite(sizeSqft) || sizeSqft <= 0 || sizeSqft > 100000) return { error: "Enter a flat size between 1 and 100,000 sqft." };
+    const unit = await unitRepository.findById(unitId);
+    if (!unit || unit.projectId !== allocation.projectId) return { error: "One of those flats isn't in this project." };
+    if (unit.sizeSqft === sizeSqft) continue;
+    await unitRepository.update(unitId, { sizeSqft });
+    await recordAuditEvent({
+      actorUserId: user.id,
+      action: "unit.resize",
+      entityType: "Unit",
+      entityId: unitId,
+      previousValue: { sizeSqft: unit.sizeSqft },
+      newValue: { sizeSqft },
+    });
+  }
+  return {};
 }
 
 export interface AllocationPreviewRow {
@@ -306,7 +345,9 @@ export async function generateContributions(
   costAllocationId: string,
   customUnitAmounts: Record<string, number> = {},
   customParkingAmounts: Record<string, number> = {},
-): Promise<{ error?: string }> {
+  /** "Keep everyone else's amount": the budget grows (or shrinks) to the sum of the amounts, and `baseUnitAmounts` is what each flat would have paid without any custom figure. */
+  onTop?: { baseUnitAmounts: Record<string, number> },
+): Promise<{ error?: string; notified?: number; withoutApp?: number }> {
   const user = await requireFinancePermission();
 
   const allocation = await costAllocationRepository.findById(costAllocationId);
@@ -322,9 +363,11 @@ export async function generateContributions(
     return { error: "No owned units found in this project — nothing to allocate." };
   }
 
+  // Normally the amounts must add up to the budget. With "on top" the budget becomes whatever they add up to.
+  const budget = onTop ? Math.round(rawShares.reduce((sum, r) => sum + r.rawAmount, 0)) : allocation.totalAmount.amount;
   const reconciled = reconcileRounding(
     rawShares.map((s) => ({ key: s.key, amount: s.rawAmount })),
-    allocation.totalAmount.amount,
+    budget,
   );
 
   const method = resolveAllocationMethod(allocation.allocationMethod);
@@ -332,12 +375,17 @@ export async function generateContributions(
     method === "sqft" ? [...unitsByOwner.values()].reduce((sum, entry) => sum + entry.units.reduce((s, u) => s + u.sizeSqft, 0), 0) : undefined;
 
   const now = new Date().toISOString();
+  const issued: { ownerType: OwnerKey["ownerType"]; ownerId: string; contributionId: string; amount: number }[] = [];
 
   for (const share of rawShares) {
     const payableAmount = reconciled.get(share.key) ?? 0;
     const unitSizeSqft = share.units.reduce((s, u) => s + u.sizeSqft, 0);
-    const shareRatio = allocation.totalAmount.amount > 0 ? payableAmount / allocation.totalAmount.amount : 0;
+    const shareRatio = budget > 0 ? payableAmount / budget : 0;
     const contributionId = randomUUID();
+    // What this owner would have paid at the normal share (on-top budgets only): their own flats' base amounts, plus any parking.
+    const baseAmount = onTop
+      ? payableAmount - Math.round(share.unitAmounts.reduce((sum, ua) => sum + ua.rawAmount - (onTop.baseUnitAmounts[ua.unit.id] ?? ua.rawAmount), 0))
+      : undefined;
 
     await ownerContributionRepository.create({
       id: contributionId,
@@ -349,12 +397,14 @@ export async function generateContributions(
       unitSizeSqft,
       shareRatio,
       payableAmount: { amount: payableAmount, currency: "BDT" },
+      ...(baseAmount !== undefined ? { baseAmount: { amount: baseAmount, currency: "BDT" as const } } : {}),
       paidAmount: { amount: 0, currency: "BDT" },
       dueDate: allocation.dueDate,
       createdAt: now,
       updatedAt: now,
       createdBy: user.id,
     });
+    issued.push({ ownerType: share.ownerKey.ownerType, ownerId: share.ownerKey.ownerId, contributionId, amount: payableAmount });
 
     // Unit-level breakdown — an immutable read-model row per unit, reconciled within the owner's own total so the per-unit amounts sum exactly to `payableAmount`.
     if (share.unitAmounts.length > 0) {
@@ -383,7 +433,12 @@ export async function generateContributions(
     }
   }
 
-  await costAllocationRepository.update(allocation.id, { status: "generated", totalAllocatedSqft });
+  await costAllocationRepository.update(
+    allocation.id,
+    onTop && budget !== allocation.totalAmount.amount
+      ? { status: "generated", totalAllocatedSqft, originalAmount: allocation.totalAmount, totalAmount: { amount: budget, currency: "BDT" } }
+      : { status: "generated", totalAllocatedSqft },
+  );
 
   await recordAuditEvent({
     actorUserId: user.id,
@@ -392,8 +447,39 @@ export async function generateContributions(
     entityId: allocation.id,
   });
 
+  // Tell every owner who has an app account what they now owe and by when — it shows in their Payments page too.
+  let notified = 0;
+  let withoutApp = 0;
+  const dueText = formatDate(new Date(allocation.dueDate));
+  for (const item of issued) {
+    const repo = item.ownerType === "customer" ? customerRepository : item.ownerType === "shareholder" ? shareholderRepository : landownerRepository;
+    const userId = (await repo.findById(item.ownerId))?.userId;
+    if (!userId || item.amount <= 0) {
+      withoutApp += 1;
+      continue;
+    }
+    const base = item.ownerType === "customer" ? "/portal" : `/portal/${item.ownerType}`;
+    await notificationRepository.create({
+      id: randomUUID(),
+      recipientUserId: userId,
+      event: "payment.due",
+      channel: "in-app",
+      title: `New payment due — ${allocation.title}`,
+      body: `You need to pay ${formatBDT(item.amount)} for "${allocation.title}" by ${dueText}.`,
+      relatedEntityId: item.contributionId,
+      category: "finance",
+      priority: "high",
+      projectId: allocation.projectId,
+      actionHref: `${base}/payments`,
+      actorUserId: user.id,
+      createdAt: now,
+    });
+    notified += 1;
+  }
+
   revalidatePath(`/admin/finance/cost-allocations/${allocation.id}`);
-  return {};
+  revalidatePath("/admin/notifications");
+  return { notified, withoutApp };
 }
 
 /** Marks a fully-collected goal as explicitly closed out — a deliberate Admin action, never implied just by reaching 100% collection. */
@@ -451,7 +537,17 @@ export async function recordContributionPayment(
 
   if (!contributionId) return { error: "Missing contribution." };
   const contribution = await ownerContributionRepository.findById(contributionId);
-  if (!contribution) return { error: "This contribution no longer exists." };
+  if (!contribution || contribution.costAllocationId !== costAllocationId || !canAccessProject(user, contribution.projectId)) {
+    return { error: "This contribution isn't available for this project goal." };
+  }
+  if (installmentObligationId) {
+    const obligation = await ownerInstallmentObligationRepository.findById(installmentObligationId);
+    const installment = obligation && await goalInstallmentRepository.findById(obligation.goalInstallmentId);
+    if (!obligation || obligation.contributionId !== contributionId || obligation.projectId !== contribution.projectId ||
+      !installment || installment.costAllocationId !== costAllocationId || installment.projectId !== contribution.projectId) {
+      return { error: "Choose an installment assigned to this member and project goal." };
+    }
+  }
 
   const amount = Number(amountRaw);
   if (!Number.isFinite(amount) || amount <= 0) return { error: "Enter a valid payment amount." };
@@ -479,6 +575,33 @@ export async function recordContributionPayment(
   const paidAmount = allPayments.filter((p) => p.contributionId === contributionId).reduce((sum, p) => sum + p.amount.amount, 0);
 
   await ownerContributionRepository.update(contributionId, { paidAmount: { amount: paidAmount, currency: "BDT" } });
+
+  // Tell the owner their payment arrived (in-app + phone notification).
+  try {
+    const repo = contribution.ownerType === "customer" ? customerRepository
+      : contribution.ownerType === "shareholder" ? shareholderRepository : landownerRepository;
+    const recipientUserId = (await repo.findById(contribution.ownerId))?.userId;
+    if (recipientUserId) {
+      const base = contribution.ownerType === "customer" ? "/portal" : `/portal/${contribution.ownerType}`;
+      await notificationRepository.create({
+        id: randomUUID(),
+        recipientUserId,
+        event: "payment.received",
+        channel: "in-app",
+        title: "Payment received",
+        body: `We received your payment of ${formatBDT(amount)} dated ${formatDate(new Date(date))}. Thank you!`,
+        relatedEntityId: id,
+        category: "finance",
+        priority: "medium",
+        projectId: contribution.projectId,
+        actionHref: `${base}/payments`,
+        actorUserId: user.id,
+        createdAt: now,
+      });
+    }
+  } catch {
+    // A notification problem must never undo a recorded payment.
+  }
 
   await recordAuditEvent({
     actorUserId: user.id,

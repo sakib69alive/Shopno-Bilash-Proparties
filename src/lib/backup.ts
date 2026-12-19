@@ -9,8 +9,8 @@ import { listAllStoredFiles, readFromStore, writeToStore } from "@/lib/uploadSto
 // deliberately left out of every backup.
 const EXCLUDED_MODELS = new Set(["rateLimitAttempt"]);
 
-/** Every generic `{id, data}` (or otherwise `findMany`-capable) Prisma model on the client, same technique `scripts/export-data.mjs` already uses — walking the client's own model list instead of hand-maintaining a name array that can drift out of sync with `schema.prisma`. */
-function listBackupModelNames(): string[] {
+/** Every generic `{id, data}` (or otherwise `findMany`-capable) Prisma model on the client, same technique `scripts/export-data.mjs` already uses — walking the client's own model list instead of hand-maintaining a name array that can drift out of sync with `schema.prisma`. Also reused by `src/lib/storageUsage.ts` for its reverse-lookup sweep. */
+export function listBackupModelNames(): string[] {
   return Object.keys(prisma).filter((key) => {
     if (key.startsWith("_") || key.startsWith("$") || EXCLUDED_MODELS.has(key)) return false;
     const delegate = (prisma as unknown as Record<string, unknown>)[key];
@@ -36,7 +36,7 @@ export interface BackupManifest {
  * images, founder photo, uploaded documents, everything an admin has ever
  * uploaded through this app.
  */
-export async function buildBackupZip(mode: "full" | "data"): Promise<Buffer> {
+export async function buildBackupZip(mode: "full" | "data", whatChanged?: string): Promise<Buffer> {
   const modelNames = listBackupModelNames();
   const dump: Record<string, unknown[]> = {};
   let rowCount = 0;
@@ -68,6 +68,7 @@ export async function buildBackupZip(mode: "full" | "data"): Promise<Buffer> {
     fileCount,
   };
 
+  if (whatChanged) zip.addFile("what-changed.txt", Buffer.from(whatChanged, "utf-8"));
   zip.addFile("manifest.json", Buffer.from(JSON.stringify(manifest, null, 2)));
   zip.addFile("data.json", Buffer.from(JSON.stringify(dump, null, 2)));
 

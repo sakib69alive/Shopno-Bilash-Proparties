@@ -1,0 +1,49 @@
+.page {
+  padding: 1.7rem clamp(16px, 5vw, 44px) 3rem;
+  color: #f7f1e7;
+  background: #0e0e0d;
+  color-scheme: dark;
+}
+.page h1, .card h2 {
+  font: 400 clamp(3.5rem, 14vw, 5.4rem)/1.04 var(--font-serif-display);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.page h1 { margin-bottom: 1.4rem; }
+.filters, .caption, .results { display: flex; align-items: center; gap: .65rem; }
+.filters label { position: relative; flex: 1; min-width: 0; }
+.filters label:first-child { flex-grow: 1.15; }
+.filters select {
+  appearance: none;
+  width: 100%;
+  min-height: 46px;
+  font-size: .93rem;
+  border: 1px solid #494846;
+  border-radius: 999px;
+  padding: .6rem 2rem .6rem 1rem;
+  background: #191918;
+  text-overflow: ellipsis;
+}
+.filters svg { position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); width: 16px; pointer-events: none; }
+.results { justify-content: space-between; font-size: .9rem; margin-top: .55rem; }
+.results button { min-height: 44px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 2.4rem 1.25rem; margin-top: 1.5rem; }
+.card { display: block; min-width: 0; }
+.photo { position: relative; isolation: isolate; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: #242421; }
+.photo::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(270deg, #0000002e, transparent 24%); }
+.vType {
+  position: absolute; z-index: 2; top: 1.1rem; right: .8rem; writing-mode: vertical-rl;
+  font: 400 .78rem/1 var(--font-sans); letter-spacing: .36em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 12px #0000005c;
+}
+.status { position: absolute; z-index: 2; top: 14px; left: 14px; letter-spacing: .06em; padding: .42rem .85rem; background: #0b0b0be6; font-size: .76rem; font-weight: 500; border-radius: 999px; }
+.caption { justify-content: space-between; align-items: flex-start; margin: 1.05rem 0 .45rem; }
+.caption > div { min-width: 0; overflow-wrap: anywhere; }
+.arrow { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #f7f1e759; border-radius: 50%; }
+.arrow svg { stroke-width: 1.5; width: 17px; height: 17px; }
+.page .card h2 { font: 300 clamp(1.15rem, 5.2vw, 1.5rem)/1.25 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.caption p { margin-top: .45rem; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: #bebbb5; }
+.facts { font-size: .85rem; line-height: 1.55; color: #bab6af; }
+@media (min-width: 700px) {
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filters { max-width: 28rem; }
+}

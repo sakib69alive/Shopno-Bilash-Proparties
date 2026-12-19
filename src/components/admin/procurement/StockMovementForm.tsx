@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { PersistForm } from "@/components/ui/PersistForm";
 import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertTriangle, ChevronDown } from "lucide-react";
@@ -35,7 +37,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" loading={pending}>
-      Record Movement
+      <AdminText>{"Record Movement"}</AdminText>
     </Button>
   );
 }
@@ -62,11 +64,11 @@ export function StockMovementForm({ action, projects, materials, buildings, floo
   const phasesForProject = useMemo(() => constructionPhases.filter((p) => p.projectId === projectId), [constructionPhases, projectId]);
 
   return (
-    <form action={formAction} className="flex max-w-2xl flex-col gap-5">
+    <PersistForm state={state} action={formAction} className="flex max-w-2xl flex-col gap-5">
       {state.error && (
         <div role="alert" className="bg-error-soft text-error flex items-start gap-2.5 rounded-md px-3.5 py-3">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <p className="text-body-sm">{state.error}</p>
+          <p className="text-body-sm"><AdminText>{state.error ?? ""}</AdminText></p>
         </div>
       )}
 
@@ -175,6 +177,6 @@ export function StockMovementForm({ action, projects, materials, buildings, floo
       <div className="flex items-center gap-3">
         <SubmitButton />
       </div>
-    </form>
+    </PersistForm>
   );
 }

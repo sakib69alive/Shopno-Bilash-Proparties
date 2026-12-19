@@ -7,7 +7,7 @@ import type { OwnerConstructionUpdate } from "@/features/ownerPortal/queries";
 /** Chapter 3 Prompt 4 §16/§19 — the owner-facing construction journal. Only `activity` and `date` are ever shown (never `.notes`/contractor/internal fields — those stay admin-only, matching every other "notes" field in this codebase). */
 export function ConstructionUpdatesFeed({ updates }: { updates: OwnerConstructionUpdate[] }) {
   if (updates.length === 0) {
-    return <EmptyState title="No recent construction updates" description="No recent construction updates have been published yet." />;
+    return <EmptyState title="No site updates yet" description="Published site updates will appear here." />;
   }
 
   return (

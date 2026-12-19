@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
+import styles from "./ContactDesktop.module.css";
+import { contactPaths } from "@/content/contact";
+
 import { EnquiryForm } from "./EnquiryForm";
 import { EnquiryTypeSelector } from "./EnquiryTypeSelector";
 
@@ -32,18 +33,13 @@ export function ContactExperience({
   context: EnquiryContext;
   projects: EnquiryProjectOption[];
 }) {
-  const [selected, setSelected] = useState(context.enquiryType ?? "general");
+  const [selected, setSelected] = useState(contactPaths.find((path) => path.value === context.enquiryType)?.value ?? "general");
 
   return (
-    <Section spacing="lg" background="surface">
-      <Container>
-        <div className="grid gap-16 lg:grid-cols-[2fr_3fr] lg:gap-20">
-          <EnquiryTypeSelector selected={selected} onSelect={setSelected} preSelected={Boolean(context.enquiryType)} />
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <EnquiryForm type={selected} context={context} projects={projects} />
-          </div>
-        </div>
-      </Container>
-    </Section>
+    <section aria-labelledby="contact-form-title" className={styles.panel}>
+      <h2 id="contact-form-title" className="font-serif-display mb-6 text-5xl text-accent">Your enquiry</h2>
+      <EnquiryTypeSelector selected={selected} onSelect={setSelected} preSelected={contactPaths.some((path) => path.value === context.enquiryType)} />
+      <EnquiryForm type={selected} context={context} projects={projects} />
+    </section>
   );
 }

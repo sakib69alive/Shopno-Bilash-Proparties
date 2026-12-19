@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { LegalHeader } from "@/components/legal/LegalPageLayout";
+import s from "@/components/legal/Legal.module.css";
 import Link from "next/link";
-import { Container } from "@/components/ui/Container";
-import { Reveal } from "@/components/ui/Reveal";
-import { Section } from "@/components/ui/Section";
 import { projectContentRepository } from "@/features/projectContent/repository";
 import { newsArticles } from "@/content/news";
 import type { Project } from "@/content/projects";
@@ -26,10 +25,10 @@ function buildGroups(projects: Project[]): LinkGroup[] {
       links: [
         { label: "Home", href: "/" },
         { label: "About", href: "/about" },
+        { label: "Founder", href: "/founder" },
         { label: "Projects", href: "/projects" },
         { label: "Properties", href: "/properties" },
         { label: "Services", href: "/services" },
-        { label: "Construction", href: "/construction" },
         { label: "Landowners & JV", href: "/landowners" },
         { label: "Investment", href: "/landowners#investment" },
         { label: "Gallery", href: "/gallery" },
@@ -63,37 +62,20 @@ export default async function SitemapPage() {
   const groups = buildGroups(projects);
 
   return (
-    <Section spacing="lg">
-      <Container>
-        <div className="max-w-2xl">
-          <Reveal as="p" className="text-label text-fg-subtle mb-6 uppercase">
-            Sitemap
-          </Reveal>
-          <Reveal>
-            <h1 className="text-display-l">Every page, in one place.</h1>
-          </Reveal>
-        </div>
-
-        <div className="mt-16 grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {groups.map((group, i) => (
-            <Reveal key={group.title} delay={i * 60}>
-              <p className="text-label text-fg-subtle mb-4 uppercase">{group.title}</p>
-              <ul className="flex flex-col gap-3">
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-body-sm text-fg-muted hover:text-fg transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-      </Container>
-    </Section>
+    <div className={s.page}>
+      <LegalHeader eyebrow="Sitemap" title="Every page, in one place." intro="Browse our projects, company information and policies." />
+      <nav className={[s.wrap, s.directory].join(" ")} aria-label="Sitemap">
+        {groups.map(group => (
+          <section key={group.title}>
+            <h2>{group.title}</h2>
+            <ul>
+              {group.links.map(link => (
+                <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </div>
   );
 }

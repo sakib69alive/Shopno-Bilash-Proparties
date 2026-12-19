@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminText } from "@/components/admin/AdminLanguage";
+import { PersistForm } from "@/components/ui/PersistForm";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { AlertTriangle } from "lucide-react";
@@ -8,7 +10,10 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
-import { Media } from "@/components/ui/Media";
+import { AdminImageField } from "@/components/admin/settings/AdminImageField";
+import { CoverGuideButton } from "@/components/admin/blueprintAi/CoverGuide";
+import { StructureBuilder } from "@/components/admin/projects/StructureBuilder";
+import { UnitTypesField } from "@/components/admin/projects/UnitTypesField";
 import type { Project } from "@/types/project";
 import type { ProjectFormState } from "@/features/projects/actions";
 
@@ -48,11 +53,11 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
   const [state, formAction] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="flex max-w-3xl flex-col gap-5">
+    <PersistForm state={state} action={formAction} className="flex max-w-3xl flex-col gap-5">
       {state.error && (
         <div role="alert" className="bg-error-soft text-error flex items-start gap-2.5 rounded-md px-3.5 py-3">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <p className="text-body-sm">{state.error}</p>
+          <p className="text-body-sm"><AdminText>{state.error ?? ""}</AdminText></p>
         </div>
       )}
 
@@ -89,7 +94,7 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
         />
       </div>
 
-      <h2 className="text-label text-fg-subtle -mb-2 uppercase">Location</h2>
+      <h2 className="text-label text-fg-subtle -mb-2 uppercase"><AdminText>{"Location"}</AdminText></h2>
       <Input label="Address" name="address" required defaultValue={project?.address} placeholder="Street address" />
       <div className="grid gap-5 sm:grid-cols-3">
         <Input label="Area" name="area" defaultValue={project?.area} placeholder="e.g. Gulshan 2" />
@@ -109,7 +114,7 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
         />
       </div>
 
-      <h2 className="text-label text-fg-subtle -mb-2 uppercase">Building</h2>
+      <h2 className="text-label text-fg-subtle -mb-2 uppercase"><AdminText>{"Building"}</AdminText></h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Property Type" name="propertyType" required defaultValue={project?.propertyType} placeholder="e.g. Residential" />
         <Input
@@ -119,14 +124,18 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
           placeholder="e.g. Rooftop Garden, Generator Backup"
         />
       </div>
-      <div className="grid gap-5 sm:grid-cols-4">
-        <Input label="Buildings" name="buildingCount" type="number" defaultValue={project?.buildingCount} />
-        <Input label="Floors" name="floorCount" type="number" defaultValue={project?.floorCount} />
-        <Input label="Units" name="unitCount" type="number" defaultValue={project?.unitCount} />
-        <Input label="Parking Spaces" name="parkingCount" type="number" defaultValue={project?.parkingCount} />
-      </div>
+      {project ? (
+        <div className="grid gap-5 sm:grid-cols-4">
+          <Input label="Buildings" name="buildingCount" type="number" defaultValue={project.buildingCount} />
+          <Input label="Floors" name="floorCount" type="number" defaultValue={project.floorCount} />
+          <Input label="Units" name="unitCount" type="number" defaultValue={project.unitCount} />
+          <Input label="Parking Spaces" name="parkingCount" type="number" defaultValue={project.parkingCount} />
+        </div>
+      ) : (
+        <StructureBuilder />
+      )}
 
-      <h2 className="text-label text-fg-subtle -mb-2 uppercase">Timeline</h2>
+      <h2 className="text-label text-fg-subtle -mb-2 uppercase"><AdminText>{"Timeline"}</AdminText></h2>
       <div className="grid gap-5 sm:grid-cols-4">
         <Input label="Launch Date" name="launchDate" type="date" defaultValue={project?.launchDate} />
         <Input
@@ -145,17 +154,10 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
       </div>
 
       <h2 className="text-label text-fg-subtle -mb-2 uppercase">Media</h2>
-      {project?.media.coverImage && (
-        <Media src={project.media.coverImage} alt="" ratio="standard" radius="md" containerClassName="max-w-xs" sizes="320px" />
-      )}
+      <CoverGuideButton />
+      <AdminImageField projectCover label="Cover Image" name="coverImage" currentSrc={project?.media.coverImage}
+        helperText="4:5 portrait · 2400 × 3000 px recommended. JPG, PNG or WebP up to 15 MB. Leave empty to keep the existing image." />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Input
-          label="Cover Image"
-          name="coverImage"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          helperText={project?.media.coverImage ? "Leave empty to keep the current cover image." : "JPG, PNG or WEBP, up to 15MB."}
-        />
         <Input
           label="Gallery Images"
           name="gallery"
@@ -170,7 +172,9 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
         />
       </div>
 
-      <h2 className="text-label text-fg-subtle -mb-2 uppercase">Commercial</h2>
+      <UnitTypesField initial={project?.unitTypes} />
+
+      <h2 className="text-label text-fg-subtle -mb-2 uppercase"><AdminText>{"Commercial"}</AdminText></h2>
       <Input
         label="Budget (BDT, optional)"
         name="budget"
@@ -189,6 +193,6 @@ export function ProjectForm({ action, project, submitLabel }: ProjectFormProps) 
       <div className="flex items-center gap-3">
         <SubmitButton label={submitLabel} />
       </div>
-    </form>
+    </PersistForm>
   );
 }

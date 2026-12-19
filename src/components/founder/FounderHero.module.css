@@ -1,0 +1,22 @@
+.portrait {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (min-width: 64rem) {
+  .portrait::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto 0 0;
+    width: min(24%, 15rem);
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--color-bg) 0%,
+      color-mix(in srgb, var(--color-bg) 72%, transparent) 24%,
+      color-mix(in srgb, var(--color-bg) 24%, transparent) 64%,
+      transparent 100%
+    );
+  }
+}

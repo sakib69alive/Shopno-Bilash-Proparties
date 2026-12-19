@@ -1,0 +1,155 @@
+.page {
+  background: #0e0e0d;
+  color: #f7f1e6;
+  color-scheme: dark;
+  padding: 8rem 5vw 5rem;
+  min-height: 100svh;
+}
+.layout {
+  max-width: 1320px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 2rem 7vw;
+}
+.intro {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: clamp(2rem,3vw,4rem);
+  min-height: 26rem;
+  background: linear-gradient(180deg,#09080612,#09080691 38%,#090806f2), url(/contact/terracotta-detail.webp) center / cover;
+  border-radius: 18px;
+}
+.intro h1, .form legend, .success h2 {
+  font: 400 clamp(4rem,6.7vw,7rem)/1 var(--font-serif-display);
+  letter-spacing: -.025em;
+}
+.intro p { max-width: 35ch; margin: 1rem 0 1.5rem; line-height: 1.55; text-wrap: pretty; }
+.links, .office { display: flex; flex-wrap: wrap; gap: .75rem; }
+.links a, .form button[type=submit], .success a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  border-radius: 999px;
+  padding: .7rem 1.35rem;
+  min-height: 46px;
+  font-weight: 550;
+  font-size: .95rem;
+  border: 1px solid #fff9;
+}
+.links a:hover { background: #ffffff22; }
+.page svg { width: 19px; height: 19px; stroke-width: 1.6; }
+.office { gap: 1.3rem 2rem; color: #c6c2bb; font-size: .91rem; }
+.office strong { display: block; color: #f7f1e6; font-weight: 500; margin-bottom: .25rem; }
+.form, .success { grid-area: 1 / 2 / 3 / 3; align-self: center; min-width: 0; }
+.form fieldset, .extra, .success { display: grid; gap: 1.1rem; min-width: 0; }
+.form legend, .success h2 { font-size: clamp(2.6rem,4vw,4rem); padding-bottom: 1.55rem; }
+.form label { font-size: .91rem; font-weight: 500; }
+.form :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #1a1a18;
+  border: 1px solid #484742;
+  border-radius: 12px;
+  color: #fffaf1;
+  font-weight: 400;
+  line-height: 1.4;
+  font-size: 1rem;
+  scroll-margin-top: 7rem;
+}
+.form input[type=hidden] { display: none; }
+.form label > :is(input,select,textarea) { margin-top: .45rem; padding: .78rem .95rem; min-height: 49px; }
+.form textarea { resize: vertical; }
+.form textarea::placeholder { color: #aaa69f; }
+.form :is(input,select,textarea):focus { outline: 1px solid #f6ede0; border-color: #f6ede0; }
+.form :is(input,textarea):user-invalid { border-color: #efa48c; }
+.row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.row label, .form fieldset > label { min-width: 0; }
+.form button[type=submit], .success a { background: #f6efe3; color: #121210; min-height: 52px; cursor: pointer; }
+.form button[type=submit]:hover { background: #fff; }
+.form button:disabled { opacity: .7; cursor: wait; }
+.form summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
+.form details[open] summary svg { transform: rotate(180deg); }
+.extra { padding-top: .75rem; --color-fg-subtle: #c4c0b9; --color-accent: #fff; --color-surface: #252521; --color-fg-muted: #ddd; }
+.extra label { font-size: .82rem; color: #ddd; }
+.form p { overflow-wrap: anywhere; }
+.form [role=alert] { color: #ffb49c; }
+.select { min-width: 0; }
+.form .select > [role=combobox] {
+  height: auto;
+  min-height: 60px;
+  padding: .55rem .75rem .55rem .95rem;
+  border-color: #484742;
+  border-radius: 12px;
+  background: #1a1a18;
+  color: #f7f1e6;
+}
+.form .select > [role=combobox]:hover,
+.form .select > [role=combobox][aria-expanded=true] {
+  background: #242320;
+  border-color: #8f887c;
+}
+.form .select > [role=combobox]:focus-visible {
+  outline: 2px solid #e1d8ca;
+  outline-offset: 3px;
+}
+.select [role=combobox] [id$="-label"] { color: #c8c1b6; }
+.select [role=combobox] [id$="-value"] {
+  white-space: normal;
+  font-size: .95rem;
+  font-weight: 500;
+}
+.select [role=combobox] > span:last-child {
+  color: #f7f1e6;
+  border: 1px solid #514c43;
+  background: #302e29;
+}
+.select [role=combobox] > span:last-child svg { width: 14px; height: 14px; }
+.form .select > [role=listbox] {
+  padding: 5px;
+  border-color: #565147;
+  border-radius: 14px;
+  background: #23221f;
+  color: #f7f1e6;
+  color-scheme: dark;
+  box-shadow: 0 14px 32px #0009;
+}
+.select [role=listbox] [role=option] {
+  min-height: 42px;
+  padding: .55rem .7rem;
+}
+.select [role=listbox] [role=option][data-active=true] { background: #423e37; }
+.select [role=listbox] [role=option][aria-selected=true] { background: #f2eade; color: #171613; }
+.select [role=option] svg { width: 16px; height: 16px; color: currentColor; }
+@media (min-width: 1024px) {
+  .intro {
+    background: linear-gradient(180deg, transparent 24%, #09080644 52%, #090806be),
+      url(/contact/open-door.webp) 82% top / cover;
+  }
+}
+@media(max-width: 1023px) {
+  .page { padding: 0 0 3rem; }
+  .layout { display: flex; flex-direction: column; gap: 2rem; }
+  /* Phones get a 780px copy (177 KB) instead of the 1024px original (783 KB). */
+  .intro {
+    min-height: 0; padding: 2rem 6vw; border-radius: 0;
+    background: linear-gradient(180deg,#09080612,#09080691 38%,#090806f2), url(/contact/terracotta-detail-phone.webp) center 43% / cover;
+  }
+  .intro h1 { font-size: clamp(3.35rem,12vw,5rem); }
+  .intro p { margin: .7rem 0 1rem; }
+  .form, .success, .office { width: min(88%, 640px); margin-inline: auto; }
+  .form legend { font-size: 2.3rem; padding-bottom: 1.15rem; }
+  .form fieldset { gap: .95rem; }
+  .links a { padding-inline: 1rem; }
+}
+@media(max-width: 530px) {
+  .row:last-of-type { grid-template-columns: 1fr; }
+  .row:first-of-type { grid-template-columns: minmax(0,1fr) 7rem; }
+  .row .select > [role=combobox] { gap: .3rem; padding-inline: .6rem; }
+}
+

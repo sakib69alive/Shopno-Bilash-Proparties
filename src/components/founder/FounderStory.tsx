@@ -20,16 +20,15 @@ export interface FounderStoryProps {
  */
 export function FounderStory({ profile }: FounderStoryProps) {
   const supportingImage = profile.gallery[0];
-  const hasVision = Boolean(profile.vision || profile.mission);
 
   return (
     <>
       {profile.bio && (
-        <Section spacing="lg">
+        <Section spacing="sm" className="lg:py-14!">
           <Container>
-            <div className="grid items-start gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
+            <div className="grid items-center gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
               <div>
-                <Reveal as="p" className="text-label text-premium mb-8 uppercase">
+                <Reveal as="p" className="font-serif-display text-5xl text-accent mb-6">
                   The Journey
                 </Reveal>
                 <Reveal>
@@ -42,7 +41,7 @@ export function FounderStory({ profile }: FounderStoryProps) {
               <Reveal delay={120} className="hidden lg:block">
                 {supportingImage ? (
                   <Media
-                    ratio="portrait"
+                    ratio="standard"
                     radius="lg"
                     src={supportingImage.src}
                     alt={supportingImage.caption ?? profile.name}
@@ -71,38 +70,6 @@ export function FounderStory({ profile }: FounderStoryProps) {
         </Section>
       )}
 
-      {profile.philosophy && (
-        <Section spacing="lg" background="surface">
-          <Container size="narrow">
-            <Reveal as="p" className="text-label text-premium mb-8 uppercase">
-              The Philosophy
-            </Reveal>
-            <Reveal delay={80}>
-              <p className="border-premium text-h1 text-fg border-l-2 pl-8 text-balance">{profile.philosophy}</p>
-            </Reveal>
-          </Container>
-        </Section>
-      )}
-
-      {hasVision && (
-        <Section spacing="lg">
-          <Container size="narrow" className="text-center">
-            <Reveal as="p" className="text-label text-premium mb-8 uppercase">
-              The Vision
-            </Reveal>
-            {profile.vision && (
-              <Reveal delay={80}>
-                <p className="text-display-m text-fg text-balance">{profile.vision}</p>
-              </Reveal>
-            )}
-            {profile.mission && (
-              <Reveal delay={160}>
-                <p className="text-body-lg text-fg-muted mt-6">{profile.mission}</p>
-              </Reveal>
-            )}
-          </Container>
-        </Section>
-      )}
     </>
   );
 }

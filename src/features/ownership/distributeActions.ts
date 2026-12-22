@@ -27,6 +27,12 @@ export interface DistributeResult {
   releasedParkingIds?: string[];
 }
 
+/** Checked before anything is read: the refusals below name units and whether they are sold. */
+async function requireDistributor(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || !(hasPermission(user.role, "shareholder.manage") || hasPermission(user.role, "landowner.manage"))) throw new Error("Forbidden");
+}
+
 function message(error: unknown): string {
   return error instanceof Error && error.message === "Forbidden" ? "You don't have permission to do this." : "Something went wrong.";
 }
@@ -41,6 +47,7 @@ function message(error: unknown): string {
  * same shareholding record.
  */
 export async function distributeToOwner(projectId: string, target: DistributeTarget, unitIds: string[], parkingIds: string[]): Promise<DistributeResult> {
+  await requireDistributor();
   const result: DistributeResult = { done: 0, problems: [] };
 
   for (const unitId of unitIds) {
@@ -79,6 +86,7 @@ export async function distributeToOwner(projectId: string, target: DistributeTar
 
 /** Takes units/parking back from a shareholder or landowner so they can be handed to someone else. Sold flats (owned by a customer) are never touched here — those are managed through Sales. */
 export async function releaseFromOwners(projectId: string, unitIds: string[], parkingIds: string[]): Promise<DistributeResult> {
+  await requireDistributor();
   const result: DistributeResult = { done: 0, problems: [], releasedUnitIds: [], releasedParkingIds: [] };
 
   for (const unitId of unitIds) {

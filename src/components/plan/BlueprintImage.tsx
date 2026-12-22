@@ -19,8 +19,13 @@ export function BlueprintImage({ src, alt, detail = false, preferOriginal = fals
   const requestedVector = !preferOriginal && vectorKey && preview !== src ? `${src}:${vectorKey}` : undefined;
   const [decodedVector, setDecodedVector] = useState<string>();
   const useVector = requestedVector !== undefined && decodedVector === requestedVector;
-  const primary = preferOriginal || useVector ? src : preview;
-  const fallback = primary === src ? preview : src;
+  // A preview the server could not draw: remember it, so the original (with its own colour filter) is used from then on.
+  const [failedPreview, setFailedPreview] = useState<string>();
+  const primary = preferOriginal || useVector || failedPreview === preview ? src : preview;
+  // The image may already have failed before React attached onError (server-rendered page).
+  const checkAlreadyFailed = (img: HTMLImageElement | null) => {
+    if (img && primary === preview && preview !== src && img.complete && img.naturalWidth === 0) setFailedPreview(preview);
+  };
 
   useEffect(() => {
     if (!requestedVector) return;
@@ -43,6 +48,7 @@ export function BlueprintImage({ src, alt, detail = false, preferOriginal = fals
     // eslint-disable-next-line @next/next/no-img-element -- each source already has a bounded bitmap size.
     <img
       key={preview}
+      ref={checkAlreadyFailed}
       {...props}
       src={primary}
       style={mono ? { ...style, filter: primary === preview && preview !== src ? "brightness(1.35)" : MONOCHROME_PLAN_FILTER } : style}
@@ -50,9 +56,10 @@ export function BlueprintImage({ src, alt, detail = false, preferOriginal = fals
       draggable={false}
       decoding="async"
       onError={(event) => {
-        if (primary !== fallback && event.currentTarget.getAttribute("src") === primary) {
-          if (mono && fallback === src) event.currentTarget.style.filter = MONOCHROME_PLAN_FILTER;
-          event.currentTarget.src = fallback;
+        if (primary === preview && preview !== src) setFailedPreview(preview);
+        else if (primary !== preview && event.currentTarget.getAttribute("src") === primary) {
+          if (mono) event.currentTarget.style.filter = "brightness(1.35)";
+          event.currentTarget.src = preview;
         }
       }}
     />

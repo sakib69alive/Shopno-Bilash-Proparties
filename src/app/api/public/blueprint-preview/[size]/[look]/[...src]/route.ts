@@ -6,17 +6,22 @@ import { readFromAnyStore } from "@/lib/uploadStore";
 
 export const runtime = "nodejs";
 
-export async function GET(request: NextRequest): Promise<Response> {
-  const src = request.nextUrl.searchParams.get("src") ?? "";
-  const path = publicBlueprintPath(`/uploads/${src}`);
-  const size = request.nextUrl.searchParams.get("size");
-  if (!path || (size !== "card" && size !== "detail")) return new Response(null, { status: 404 });
+/**
+ * Everything that picks the picture is part of the PATH, never the query string: Netlify's CDN leaves unknown query parameters out of
+ * its cache key, so with `?src=…` every plan was served whichever preview had been cached first.
+ */
+export async function GET(_request: NextRequest, context: { params: Promise<{ size: string; look: string; src: string[] }> }): Promise<Response> {
+  const { size, look, src } = await context.params;
+  const path = publicBlueprintPath(`/uploads/${src.join("/")}`);
+  if (!path || (size !== "card" && size !== "detail") || (look !== "mono" && look !== "plain")) return new Response(null, { status: 404 });
 
   try {
     const original = await readFromAnyStore(path);
     if (!original || original.length > 1024 * 1024) return new Response(null, { status: 404 });
     const svg = sanitizeSvg(original.toString("utf8"));
     if (!svg) return new Response(null, { status: 404 });
+    // The hosting server has no fonts, so live lettering would be drawn as empty boxes. The viewer shows the original instead.
+    if (/<text[\s>]/i.test(svg)) return new Response(null, { status: 404 });
 
     const input = Buffer.from(svg);
     const options = { limitInputPixels: 16_000_000 };
@@ -24,7 +29,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     const longest = Math.max(width ?? 0, height ?? 0);
     if (!longest) return new Response(null, { status: 404 });
 
-    const mono = request.nextUrl.searchParams.get("look") === "mono";
+    const mono = look === "mono";
     const edge = size === "detail" ? 2560 : 1600;
     // Render the paths at the target resolution before sending a bitmap to the phone.
     const density = Math.min(1200, Math.max(1, Math.ceil(72 * edge / longest)));

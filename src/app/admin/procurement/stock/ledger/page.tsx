@@ -1,5 +1,5 @@
 import { AdminText } from "@/components/admin/AdminLanguage";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
@@ -43,7 +43,8 @@ export default async function StockLedgerPage({ searchParams }: PageProps) {
     );
   }
 
-  if (!projectId || !materialId) notFound();
+  // Opened from a menu with nothing picked yet: the stock page is where a material's ledger is chosen.
+  if (!projectId || !materialId) redirect("/admin/procurement/stock");
 
   const [project, material, allMovements, buildings, floors, units, phases] = await Promise.all([
     projectRepository.findById(projectId),

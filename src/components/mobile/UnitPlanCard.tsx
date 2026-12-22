@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Download, Maximize2, X } from "lucide-react";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { Media } from "@/components/ui/Media";
-import { RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
+import { RoomPicker, RoomStage, PannableRoomStage } from "@/components/plan/RoomPlan";
 import { ZoomPan } from "@/components/plan/ZoomPan";
 import { unitPlanView } from "@/lib/planRooms";
 import type { Unit } from "@/content/units";
@@ -88,7 +88,7 @@ export function UnitPlanCard({ unit }: { unit: Unit }) {
                 <span>Not to scale</span>
               </figcaption>
               <div className="p-4">
-                <RoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} tone="night" />
+                <PannableRoomStage src={unit.floorPlan.src} alt={unit.floorPlan.alt} plan={view.plan} frame={view.frame} selectedIds={roomIds} onSelect={setRoomIds} tone="night" />
               </div>
             </figure>
             {view.plan.rooms.length > 0 && <RoomPicker plan={view.plan} selectedIds={roomIds} onSelect={setRoomIds} className="mt-5" onEnlarge={() => setOpen(true)} />}

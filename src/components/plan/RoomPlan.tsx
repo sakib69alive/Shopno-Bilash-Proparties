@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { doorBelongsTo, doorsOf, planViewTransform, polygonCentroid, pressableRooms, roomSummary, ROOM_TYPE_LABEL, ROOM_TYPES, type PlanRoom, type PlanRooms, type PlanView, type RoomType } from "@/lib/planRooms";
 import type { FlatArea } from "@/types/project";
 import { BlueprintImage } from "./BlueprintImage";
+import { ZoomPan } from "./ZoomPan";
 
 /**
  * The ONE room experience, used everywhere a plan has rooms (public project blueprints, public unit pages on phone and computer, the
@@ -120,6 +121,22 @@ function bounds(points: [number, number][]): { x0: number; y0: number; x1: numbe
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 }
 
+/** The part of the drawing a stage shows: all of it, or one flat's outline with a small margin. */
+function frameWindow(frame?: [number, number][]) {
+  if (!frame || frame.length < 3) return { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const b = bounds(frame);
+  const mx = (b.x1 - b.x0) * 0.025;
+  const my = (b.y1 - b.y0) * 0.025;
+  return { x0: Math.max(0, b.x0 - mx), y0: Math.max(0, b.y0 - my), x1: Math.min(1, b.x1 + mx), y1: Math.min(1, b.y1 + my) };
+}
+
+/** How far to magnify so the pressed rooms sit comfortably in view. */
+function zoomFor(b: ReturnType<typeof bounds>, fw: number, fh: number): number {
+  const w = Math.max(0.04, b.x1 - b.x0) / fw;
+  const h = Math.max(0.04, b.y1 - b.y0) / fh;
+  return Math.min(3.2, Math.max(1, Math.min(0.66 / w, 0.66 / h)));
+}
+
 /** Selection rules shared by every screen: a room chip selects just that room (press again to put it back); a group chip selects the whole group. */
 export function toggleRoom(current: string[], id: string): string[] {
   return current.length === 1 && current[0] === id ? [] : [id];
@@ -152,8 +169,11 @@ export function RoomStage({
   lowCost = false,
   preferOriginal = false,
   className,
+  magnified,
 }: {
   src: string;
+  /** Set when a ZoomPan around the stage does the zooming (the stage then never zooms itself); true while it is zoomed in. */
+  magnified?: boolean;
   preferOriginal?: boolean;
   alt: string;
   plan: PlanRooms;
@@ -200,13 +220,9 @@ export function RoomStage({
   const [zoomOn] = useRoomZoom();
 
   // The window onto the drawing: the whole thing, or just the chosen flat (plus a small margin).
-  let win = { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const win = frameWindow(frame);
   let clip: string | undefined;
   if (frame && frame.length >= 3) {
-    const b = bounds(frame);
-    const mx = (b.x1 - b.x0) * 0.025;
-    const my = (b.y1 - b.y0) * 0.025;
-    win = { x0: Math.max(0, b.x0 - mx), y0: Math.max(0, b.y0 - my), x1: Math.min(1, b.x1 + mx), y1: Math.min(1, b.y1 + my) };
     const [cx, cy] = polygonCentroid(frame);
     // grown a hair so a slightly tight outline never shaves a wall
     clip = polygonClip(frame.map(([x, y]) => [Math.min(1, Math.max(0, cx + (x - cx) * 1.035)), Math.min(1, Math.max(0, cy + (y - cy) * 1.035))] as [number, number]));
@@ -233,11 +249,7 @@ export function RoomStage({
     const b = bounds(selected.flatMap((r) => r.points));
     ux = (b.x0 + b.x1) / 2;
     uy = (b.y0 + b.y1) / 2;
-    if (zoomOn) {
-      const w = Math.max(0.04, b.x1 - b.x0) / fw;
-      const h = Math.max(0.04, b.y1 - b.y0) / fh;
-      zoom = Math.min(3.2, Math.max(1, Math.min(0.66 / w, 0.66 / h)));
-    }
+    if (zoomOn && magnified === undefined) zoom = zoomFor(b, fw, fh);
   }
 
   const frameBox: CSSProperties = framed
@@ -286,7 +298,7 @@ export function RoomStage({
               mono={tone === "monochrome"}
               alt={alt}
               loading="lazy"
-              vectorKey={zoom > 1 ? selectedIds.join(",") : undefined}
+              vectorKey={magnified ? "magnified" : zoom > 1 ? selectedIds.join(",") : undefined}
               vectorDelay={PUBLIC_ROOM_ZOOM_MS}
               className="absolute top-0 left-0 size-full max-w-none origin-top-left object-contain"
               // Lay the vector out at the zoomed dimensions so thin lines are rasterized at that size.
@@ -380,6 +392,29 @@ export function RoomStage({
         </div>
       </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A stage the visitor can magnify and drag around, with +/− down its right edge — for a plan shown inside a phone page. "Zoom to room"
+ * glides to the room through the same zoom, so it can be moved from there.
+ */
+export function PannableRoomStage(props: Omit<Parameters<typeof RoomStage>[0], "magnified" | "fit" | "peek" | "turn" | "cardView" | "className">) {
+  const { plan, frame, selectedIds, interactive = true } = props;
+  const [zoomOn] = useRoomZoom();
+  const win = frameWindow(frame);
+  const fw = win.x1 - win.x0;
+  const fh = win.y1 - win.y0;
+  const chosen = pressableRooms(plan.rooms).filter((r) => selectedIds.includes(r.id));
+  let focus: { x: number; y: number; scale: number } | null = null;
+  if (zoomOn && chosen.length > 0) {
+    const b = bounds(chosen.flatMap((r) => r.points));
+    focus = { x: ((b.x0 + b.x1) / 2 - win.x0) / fw, y: ((b.y0 + b.y1) / 2 - win.y0) / fh, scale: zoomFor(b, fw, fh) };
+  }
+  return (
+    <div className="relative w-full" style={{ aspectRatio: String((fw * plan.aspect) / fh) }}>
+      <ZoomPan className="absolute inset-0" side doubleTap={false} lowCost controls={interactive} focus={focus} renderContent={(scale) => <RoomStage {...props} magnified={scale > 1.01} />} />
     </div>
   );
 }

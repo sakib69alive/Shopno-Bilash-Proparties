@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MAX_SCALE = 5;
@@ -26,6 +26,9 @@ export function ZoomPan({
   max = MAX_SCALE,
   label = "Floor plan",
   lowCost = false,
+  side = false,
+  doubleTap = true,
+  focus,
 }: {
   children?: ReactNode;
   renderContent?: (scale: number) => ReactNode;
@@ -38,6 +41,12 @@ export function ZoomPan({
   label?: string;
   /** Skip backdrop filters when zooming a detailed drawing. */
   lowCost?: boolean;
+  /** Stack the buttons down the right edge instead of along the bottom. */
+  side?: boolean;
+  /** Off where a tap already means something (pressing a room). */
+  doubleTap?: boolean;
+  /** Glide to this point of the drawing (0..1) at this zoom; null glides back to the whole plan. The visitor can then drag from there. */
+  focus?: { x: number; y: number; scale: number } | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const scaleRef = useRef(1);
@@ -72,6 +81,45 @@ export function ZoomPan({
     [max],
   );
 
+  // Where the drawing was on screen before a glide, so it can be animated from there once it has been laid out at the new size.
+  const glideFrom = useRef<{ left: number; top: number; scale: number } | null>(null);
+  const focused = useRef(false);
+  const glide = useCallback(() => {
+    const el = scroller.current;
+    const node = inner.current;
+    const from = glideFrom.current;
+    glideFrom.current = null;
+    if (!el || !node || !from || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    node.animate(
+      [{ transformOrigin: "0 0", transform: `translate(${el.scrollLeft - from.left}px, ${el.scrollTop - from.top}px) scale(${from.scale / scaleRef.current})` }, { transformOrigin: "0 0", transform: "none" }],
+      { duration: 420, easing: "cubic-bezier(0.25, 0.7, 0.25, 1)" },
+    );
+  }, []);
+
+  const fx = focus?.x;
+  const fy = focus?.y;
+  const fs = focus?.scale;
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    // Nothing to undo if it was never moved for a focus (the visitor's own zoom is left alone).
+    if (fs === undefined && !focused.current) return;
+    focused.current = fs !== undefined;
+    const target = Math.min(max, Math.max(1, fs ?? 1));
+    const rect = el.getBoundingClientRect();
+    const point = { cx: fx ?? 0.5, cy: fy ?? 0.5, fx: rect.width / 2, fy: rect.height / 2 };
+    glideFrom.current = { left: el.scrollLeft, top: el.scrollTop, scale: scaleRef.current };
+    if (Math.abs(target - scaleRef.current) < 0.001) {
+      el.scrollLeft = point.cx * rect.width * target - point.fx;
+      el.scrollTop = point.cy * rect.height * target - point.fy;
+      glide();
+      return;
+    }
+    pending.current = point;
+    scaleRef.current = target;
+    setScale(target);
+  }, [fx, fy, fs, max, glide]);
+
   // After the bigger box is laid out, put the pinched point back under the fingers.
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -81,7 +129,8 @@ export function ZoomPan({
     const rect = el.getBoundingClientRect();
     el.scrollLeft = p.cx * rect.width * scale - p.fx;
     el.scrollTop = p.cy * rect.height * scale - p.fy;
-  }, [scale]);
+    glide();
+  }, [scale, glide]);
 
   useEffect(() => {
     const el = scroller.current;
@@ -174,7 +223,7 @@ export function ZoomPan({
     if (e.touches.length === 0) multi.current = false;
     const start = tapStart.current;
     if (e.touches.length === 0) tapStart.current = null;
-    if (!controls || wasMulti || !start || e.changedTouches.length !== 1) {
+    if (!controls || !doubleTap || wasMulti || !start || e.changedTouches.length !== 1) {
       lastTap.current = 0;
       return;
     }
@@ -207,22 +256,24 @@ export function ZoomPan({
           onDoubleTap(e);
         }}
         style={{ touchAction: "pan-x pan-y" }}
-        className="no-scrollbar absolute inset-0 overflow-auto overscroll-contain"
+        // Containing the overscroll only while zoomed lets a swipe on the whole plan still turn the carousel behind it.
+        className={cn("no-scrollbar absolute inset-0 overflow-auto", scale > 1.01 && "overscroll-contain")}
       >
         <div ref={inner} style={{ width: `${scale * 100}%`, height: `${scale * 100}%` }}>
           {renderContent ? renderContent(scale) : children}
         </div>
       </div>
       {controls && (
-        <div className={cn("absolute right-3 bottom-3 flex items-center gap-1.5", lowCost && "[&>button]:bg-black/75 [&>button]:backdrop-filter-none")}>
+        <div className={cn("absolute flex items-center gap-1.5", side ? "top-1/2 right-0 -translate-y-1/2 flex-col-reverse" : "right-3 bottom-3", lowCost && "[&>button]:bg-black/75 [&>button]:backdrop-filter-none")}>
           {extraControls}
           {scale > 1.01 && (
             <button
               type="button"
               onClick={() => zoomTo(1)}
-              className="flex h-9 items-center rounded-full bg-black/55 px-3 text-xs font-semibold text-white backdrop-blur transition-transform active:scale-90"
+              aria-label="Reset zoom"
+              className={cn("flex h-9 items-center justify-center rounded-full bg-black/55 text-xs font-semibold text-white backdrop-blur transition-transform active:scale-90", side ? "w-9 border border-white/25" : "px-3")}
             >
-              {Math.round(scale * 100)}% · Reset
+              {side ? <RotateCcw aria-hidden className="size-4" /> : `${Math.round(scale * 100)}% · Reset`}
             </button>
           )}
           <button
@@ -230,7 +281,7 @@ export function ZoomPan({
             aria-label="Zoom out"
             onClick={() => zoomTo(scaleRef.current / 1.5)}
             disabled={scale <= 1.01}
-            className="flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform active:scale-90 disabled:opacity-40"
+            className={cn("flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform active:scale-90 disabled:opacity-40", side && "border border-white/25")}
           >
             <Minus aria-hidden className="size-4" />
           </button>
@@ -239,7 +290,7 @@ export function ZoomPan({
             aria-label="Zoom in"
             onClick={() => zoomTo(scaleRef.current * 1.5)}
             disabled={scale >= max - 0.01}
-            className="flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform active:scale-90 disabled:opacity-40"
+            className={cn("flex size-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur transition-transform active:scale-90 disabled:opacity-40", side && "border border-white/25")}
           >
             <Plus aria-hidden className="size-4" />
           </button>

@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { BlueprintImage } from "@/components/plan/BlueprintImage";
 import { Reveal } from "@/components/ui/Reveal";
-import { RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
+import { PannableRoomStage, RoomPicker, RoomStage } from "@/components/plan/RoomPlan";
 import { ZoomPan } from "@/components/plan/ZoomPan";
 import { buildingLevel, pressableRooms } from "@/lib/planRooms";
 import { Section } from "@/components/ui/Section";
@@ -207,18 +207,31 @@ export function ProjectBlueprints({ blueprints: all, hidden = false, hideZoom = 
               desktop && i !== index ? null : b.rooms ? (
                 // A plan with rooms: pressing a room lifts it; "Enlarge" below still opens the full-screen view.
                 <div key={b.kind} className="relative w-full shrink-0 snap-center p-3 sm:p-5 lg:grid lg:h-[var(--blueprint-height)] lg:self-center lg:place-items-center lg:p-3 lg:[container-type:size]">
-                  <RoomStage
-                    tone="monochrome"
-                    src={b.image.src}
-                    alt={b.image.alt}
-                    plan={b.rooms}
-                    fit={desktop}
-                    preferOriginal={desktop}
-                    lowCost
-                    interactive={i === index}
-                    selectedIds={i === index ? pickedRoom[i] ?? [] : []}
-                    onSelect={(ids) => setPickedRoom((p) => ({ ...p, [i]: ids }))}
-                  />
+                  {desktop ? (
+                    <RoomStage
+                      tone="monochrome"
+                      src={b.image.src}
+                      alt={b.image.alt}
+                      plan={b.rooms}
+                      fit
+                      preferOriginal
+                      lowCost
+                      interactive={i === index}
+                      selectedIds={i === index ? pickedRoom[i] ?? [] : []}
+                      onSelect={(ids) => setPickedRoom((p) => ({ ...p, [i]: ids }))}
+                    />
+                  ) : (
+                    <PannableRoomStage
+                      tone="monochrome"
+                      src={b.image.src}
+                      alt={b.image.alt}
+                      plan={b.rooms}
+                      lowCost
+                      interactive={i === index}
+                      selectedIds={i === index ? pickedRoom[i] ?? [] : []}
+                      onSelect={(ids) => setPickedRoom((p) => ({ ...p, [i]: ids }))}
+                    />
+                  )}
                 </div>
               ) : (
               <button

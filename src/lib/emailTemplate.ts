@@ -70,10 +70,8 @@ function html(c: EmailContent): string {
   const buttons = (c.buttons ?? [])
     .map((b, i) => link(b, `display:inline-block;margin:0 8px 10px 0;padding:13px 24px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1.5px solid ${INK};${i === 0 ? `background:${INK};color:#ffffff` : `background:#ffffff;color:${INK}`}`))
     .join("");
-  const brand = table(
-    `<tr><td style="width:24px;vertical-align:middle"><img src="${siteUrl()}/brand/sb-icon-white.png" width="24" height="41" alt="" style="display:block"></td><td style="padding-left:12px;vertical-align:middle"><div style="font-size:17px;font-weight:800;letter-spacing:2px;color:#ffffff">SHOPNO BILASH</div><div style="font-size:10px;letter-spacing:5px;color:#a3a3a3">PROPERTIES</div></td></tr>`,
-    "width:auto",
-  );
+  // One solid picture of the real logo (white on the header's black), so dark modes leave it alone.
+  const brand = `<img src="${siteUrl()}/brand/sb-email-logo.png" width="180" alt="Shopno Bilash Properties" style="display:block;margin:0 auto;width:180px;height:auto;border:0;color:#ffffff;font-size:17px;font-weight:800">`;
   const label = c.urgent
     ? `<span style="display:inline-block;padding:6px 12px;background:${INK};border-radius:4px;${LABEL};color:#ffffff">&#9888; ${esc(c.kicker)}</span>`
     : `<span style="display:inline-block;padding:5px 12px;border:1px solid ${INK};border-radius:999px;${LABEL};color:${INK}">${esc(c.kicker)}</span>`;
@@ -81,7 +79,7 @@ function html(c: EmailContent): string {
 <body style="margin:0;padding:0;background:${SOFT};font-family:${FONT};color:${INK}">
 ${table(
   `<tr><td align="center" style="padding:28px 12px"><div style="max-width:600px;margin:0 auto;text-align:left;background:#ffffff;border:1px solid ${LINE};border-radius:16px;overflow:hidden">
-<div style="padding:24px 28px;background:${INK}">${brand}</div>
+<div align="center" style="padding:24px 28px;text-align:center;background:${INK}">${brand}</div>
 <div style="padding:30px 28px 26px">
 <p style="margin:0">${label}</p>
 <h1 style="margin:16px 0 0;font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-0.3px;color:${INK}">${esc(c.title)}</h1>

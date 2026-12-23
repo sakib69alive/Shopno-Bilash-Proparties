@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { recordAuditEvent } from "@/features/audit/repository";
+import { siteUrl } from "@/lib/emailTemplate";
 import { sendDailySummary } from "@/lib/notify";
 import { sendAlertEmail } from "./alerts";
 import { setEmergency, unblock } from "./guard";
@@ -34,7 +35,13 @@ export async function pauseFormsAction(formData: FormData) {
 
 export async function testEmailAction() {
   const user = await requireOwner();
-  const sent = await sendAlertEmail("[Shopno Bilash] Test", ["এটা একটি পরীক্ষামূলক সতর্কবার্তা।", "This is a test security alert."]);
+  const sent = await sendAlertEmail("[Shopno Bilash] Test", {
+    kicker: "পরীক্ষামূলক email",
+    title: "Email ঠিকমতো পৌঁছাচ্ছে",
+    intro: "This is a test from your website.",
+    blocks: [{ note: "এখন থেকে নতুন enquiry, সকালের সারাংশ আর জরুরি সতর্কবার্তা এই ঠিকানায় আসবে।" }],
+    buttons: [{ label: "Admin খুলুন", href: `${siteUrl()}/admin` }],
+  });
   await done(user.id, sent ? "security.email.sent" : "security.email.failed", "test");
 }
 

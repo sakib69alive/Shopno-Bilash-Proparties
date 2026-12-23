@@ -1,13 +1,14 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { sendMail } from "@/lib/mail";
+import { dhakaTime, siteUrl, type EmailContent } from "@/lib/emailTemplate";
 import { appendToLedger, recentRows, type LedgerBody } from "./ledger";
 
 export type Alert = NonNullable<LedgerBody["alert"]>;
 
 export const emailConfigured = () => !!(process.env.RESEND_API_KEY && process.env.SECURITY_ALERT_EMAIL);
 
-export const sendAlertEmail = (subject: string, lines: string[]) => sendMail(process.env.SECURITY_ALERT_EMAIL, subject, lines);
+export const sendAlertEmail = (subject: string, content: EmailContent) => sendMail(process.env.SECURITY_ALERT_EMAIL, subject, content);
 
 const raisedHere = new Map<string, number>();
 
@@ -24,17 +25,26 @@ export async function raiseAlert(base: PrismaClient, alert: Alert, context: { ac
   if (repeated) return;
   const row = await appendToLedger(base, { at, kind: "alert", action: "alert", actor: context.actor ?? "system", ip: context.ip, device: context.device, alert });
   if (alert.level < 2) return;
-  await sendAlertEmail(`[Shopno Bilash] ${alert.level === 3 ? "URGENT: " : ""}${alert.title[0]}`, [
-    alert.title[1],
-    "",
-    `কেন / Why: ${alert.reason[1]} / ${alert.reason[0]}`,
-    `System কী করেছে / Done: ${alert.done[1]} / ${alert.done[0]}`,
-    `সময় / Time: ${new Date(at).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })} (Dhaka)`,
-    `কে / Who: ${context.actor ?? "system"}`,
-    `IP: ${context.ip ?? "unknown"}`,
-    `Device: ${context.device ?? "unknown"}`,
-    "",
-    `History seal: #${row?.seq ?? "?"} ${row?.seal.slice(0, 16) ?? ""}`,
-    "Admin panel → নিরাপত্তা (Security)",
-  ]);
+  await sendAlertEmail(`[Shopno Bilash] ${alert.level === 3 ? "URGENT: " : ""}${alert.title[0]}`, {
+    kicker: alert.level === 3 ? "জরুরি সতর্কবার্তা" : "নিরাপত্তা সতর্কবার্তা",
+    title: alert.title[1],
+    intro: alert.title[0],
+    urgent: alert.level === 3,
+    blocks: [
+      { heading: "কেন" },
+      { quote: `${alert.reason[1]}\n${alert.reason[0]}` },
+      { heading: "System কী করেছে" },
+      { quote: `${alert.done[1]}\n${alert.done[0]}` },
+      {
+        rows: [
+          ["সময়", `${dhakaTime(new Date(at))} (Dhaka)`],
+          ["কে", context.actor ?? "system"],
+          ["IP", context.ip ?? "unknown"],
+          ["Device", context.device ?? "unknown"],
+          ["History সিল", row ? `#${row.seq} ${row.seal.slice(0, 16)}` : "—"],
+        ],
+      },
+    ],
+    buttons: [{ label: "নিরাপত্তা পাতা খুলুন", href: `${siteUrl()}/admin/security` }],
+  });
 }

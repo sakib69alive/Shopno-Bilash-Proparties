@@ -7,6 +7,7 @@ import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { cashAccountRepository, projectExpenseRepository } from "@/features/finance/repository";
 import { contractorPaymentRepository } from "@/features/contractors/repository";
+import { voucherRepository } from "@/features/accounting/repository";
 import type { LifecycleStatus } from "@/types/contractor";
 import type { CashAccountType } from "@/types/finance/account";
 
@@ -92,8 +93,9 @@ export async function updateCashAccount(
 export async function deleteCashAccount(id: string): Promise<{ error?: string }> {
   const user = await requireFinancePermission();
 
-  const [expenses, payments] = await Promise.all([projectExpenseRepository.list(), contractorPaymentRepository.list()]);
-  if (expenses.some((e) => e.accountId === id) || payments.some((p) => p.accountId === id)) {
+  const [expenses, payments, vouchers] = await Promise.all([projectExpenseRepository.list(), contractorPaymentRepository.list(), voucherRepository.list().catch(() => [])]);
+  const account = `acc:${id}`;
+  if (expenses.some((e) => e.accountId === id) || payments.some((p) => p.accountId === id) || vouchers.some((v) => v.debitAccount === account || v.creditAccount === account)) {
     return { error: "This account still has transactions recorded against it — retire it instead." };
   }
 

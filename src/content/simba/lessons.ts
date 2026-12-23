@@ -26,6 +26,20 @@ function lesson(id: string, title: string, summary: string, minutes: number, ste
 
 export const LESSONS: Lesson[] = [
   lesson(
+    "accounting-books",
+    "Read the accounting books",
+    "The five statements in class order, with where each number comes from.",
+    3,
+    [
+      { go: "/admin/finance/books?view=journal", say: "Journal (jabeda): every transaction by date. Your payments, expenses and purchases arrive here by themselves." },
+      { go: "/admin/finance/books?view=ledger", say: "Ledger (khotiyan): the same entries, one account at a time." },
+      { go: "/admin/finance/books?view=trial", say: "Trial balance (rewamil): the two totals must be equal." },
+      { go: "/admin/finance/books?view=income", say: "Income statement: income minus expenses gives profit or loss." },
+      { go: "/admin/finance/books?view=position", say: "Financial position: assets equal liabilities plus owner's equity." },
+      { go: "/admin/finance/books/new", say: "Salary, rent, bank deposit, loan or refund: write it here." },
+    ],
+  ),
+  lesson(
     "new-project",
     "Create a new project",
     "Every field of the project form (Simba can fill it in for you), then how to edit and delete a project.",

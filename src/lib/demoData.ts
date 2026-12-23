@@ -19,7 +19,7 @@ const BUSINESS_MODELS = [
   "shareholder", "shareholding", "landowner", "agreement", "landownerAllocation",
   "notification", "notificationPreference", "reminder",
   "costAllocation", "ownerContribution", "contributionPayment", "unitAllocation", "goalInstallment", "ownerInstallmentObligation", "contributionAdjustment", "unitTier",
-  "cashAccount", "financialAdjustment",
+  "cashAccount", "financialAdjustment", "voucher",
 ] as const;
 
 const WEBSITE_MODELS = ["projectContent", "unitContent", "newsArticle", "galleryImage", "teamMember", "companyMilestone"] as const;
@@ -48,7 +48,13 @@ export async function wipeDemoData(options: { website: boolean }): Promise<WipeR
       skipped.push(name);
       continue;
     }
-    removed[name] = await delegate.count();
+    // Vouchers arrived in a later migration; a database without that table has none to remove.
+    const count = name === "voucher" ? await delegate.count().catch(() => null) : await delegate.count();
+    if (count === null) {
+      skipped.push(name);
+      continue;
+    }
+    removed[name] = count;
     ops.push(delegate.deleteMany());
   }
 

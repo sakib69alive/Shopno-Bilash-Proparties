@@ -338,6 +338,12 @@ model StockMovement {
   data Json
 }
 
+/// Hand-entered double-entry transaction (see features/accounting).
+model Voucher {
+  id   String @id
+  data Json
+}
+
 model CashAccount {
   id   String @id
   data Json
@@ -473,4 +479,10 @@ model SpeedSample {
   occurredAt DateTime @default(now())
 
   @@index([occurredAt])
+}
+
+// Append-only, sealed history of every change and sign-in (src/lib/security/ledger.ts). The database refuses UPDATE and DELETE on it.
+model SecurityLedger {
+  id   String @id
+  data Json
 }

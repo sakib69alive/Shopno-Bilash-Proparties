@@ -19,6 +19,27 @@ export interface PageExtra {
 
 export const PAGE_EXTRAS: PageExtra[] = [
   {
+    test: /^\/admin\/finance\/books\/new$/,
+    title: "New voucher — salary, rent, bank, refund",
+    about: "For money that has no screen of its own: office costs, salary, bank deposit or withdrawal, paying a supplier, returning money, capital, drawings, loans and other income.",
+    steps: ["Choose the kind of transaction first.", "Enter the date and amount, then pick the two accounts.", "Save. It appears in the journal and every report."],
+    check: ["Do not enter a client payment or project expense again as a voucher."],
+  },
+  {
+    test: /^\/admin\/finance\/books(\/.*)?$/,
+    title: "Accounting books — journal, ledger and statements",
+    about: "The top row follows the class order: journal, ledger, trial balance, income statement, financial position and cash book. More holds cash flow, owner's equity, A = L + OE, material purchases, supplier ledger and vouchers.",
+    steps: ["Pick a report, then a period under it.", "Click an account name to see every transaction in it.", "Press Print / PDF, then choose Save as PDF."],
+    check: ["A wrong voucher is cancelled, never deleted.", "A red box at the top means booking money has not been recorded as a payment."],
+  },
+  {
+    test: /^\/admin\/procurement\/purchases\/(new|[^/]+\/edit)$/,
+    title: "Recording a material purchase",
+    about: "Write what was bought, from whom and how much was paid. The books and the supplier's balance update by themselves.",
+    steps: ["Choose supplier, project and material, then quantity and price.", "Choose Paid, Unpaid or Partially Paid. For part payment, write the amount you gave.", "Save."],
+    check: ["To pay the rest later, use a supplier payment voucher. Do not change the status."],
+  },
+  {
     test: /^\/admin\/(khoroch-page|materials-page)$/,
     title: "Khoroch page / Materials page — quick buttons for spending",
     about: "Same idea as the Money page: one button for every spending or material job. The strip on top shows today's and this month's figures and what is still unpaid (baki). The first buttons open the Daily khata entry screen.",
@@ -259,6 +280,13 @@ export interface FaqItem {
 }
 
 export const FAQ: FaqItem[] = [
+  { q: "Is the website protected, and who changed something? (security, hack, bot)", a: ["Open Security: the top shows whether the history is intact.", "What changed shows the old and new value; Sign-ins shows who came in and from where."], href: "/admin/security", hrefLabel: "Open Security" },
+  { q: "Where do I write salary, office rent or a bank deposit?", a: ["Open Accounting books and press New voucher.", "Choose the kind of transaction, the amount and the accounts, then Save."], href: "/admin/finance/books/new", hrefLabel: "New voucher" },
+  { q: "How do I record money returned to a client (refund)?", a: ["Open New voucher and choose Money returned (refund).", "Choose whose money is returned and where it was paid from, and write the name."], href: "/admin/finance/books/new", hrefLabel: "New voucher" },
+  { q: "I paid only part of a material bill", a: ["On the purchase choose Partially Paid and write the amount you gave.", "When you pay the rest, make a supplier payment voucher."], href: "/admin/procurement/purchases", hrefLabel: "Open Purchases" },
+  { q: "A transaction is missing from the books (khata)", a: ["Money written only on a booking form does not count: record it under Payments received.", "An expense or contractor payment left as Draft or Pending is not counted.", "Salary, rent, loans and refunds need a voucher.", "Check the period chosen above the report."], href: "/admin/finance/books", hrefLabel: "Open the accounting books" },
+  { q: "How do I download a PDF of the accounts or material purchases (mal kena)?", a: ["Open the report in Accounting books (material purchases is under More).", "Pick the period, press Print / PDF and choose Save as PDF."], href: "/admin/finance/books?view=purchases", hrefLabel: "Open material purchases" },
+  { q: "What are jabeda, khotiyan and rewamil?", a: ["Jabeda (journal, জাবেদা): every transaction written first, by date.", "Khotiyan (ledger, খতিয়ান): the same entries sorted account by account.", "Rewamil (trial balance, রেওয়ামিল): checks that total debit equals total credit."], href: "/admin/finance/books", hrefLabel: "Open the accounting books" },
   { q: "I pressed Save and nothing happened", a: ["Look for a red message near the top or beside a field — it says what to fix.", "Scroll up: the message may be above the part you are looking at.", "Fix it and press Save again."] },
   { q: "I deleted something by mistake", a: ["Deleted items cannot be brought back one by one.", "If you have a recent backup, Restore brings the system back to that moment — but it also removes everything added after it.", "So: download a backup before big clean-ups."], href: "/admin/settings/backup", hrefLabel: "Open Backup & Restore" },
   { q: "The website does not show my change", a: ["Make sure you pressed Save.", "Refresh the website page (Ctrl + F5).", "Check the item is switched on (Featured / Shown on website) and published."], href: "/admin/public-page", hrefLabel: "Open Public page" },

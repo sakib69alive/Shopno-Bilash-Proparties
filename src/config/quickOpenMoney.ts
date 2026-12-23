@@ -99,6 +99,8 @@ export const MONEY_PAGE_SECTIONS: QuickSection[] = [
       { id: "mx-finance", label: "Project finance", hint: "Budgets of every project", icon: Landmark, need: "none", href: "/admin/finance/project-costs", permission: "finance.view" },
       { id: "mx-finance-new", label: "New project budget", hint: "Set a budget for a project", icon: Plus, need: "none", href: "/admin/finance/project-costs/new", permission: "finance.manage" },
       { id: "mx-accounts", label: "Accounts", hint: "Cash and bank accounts", icon: Banknote, need: "none", href: "/admin/finance/accounts", permission: "finance.view" },
+      { id: "mx-books", label: "Accounting books", hint: "Journal, ledger, balance sheet", icon: Banknote, need: "none", href: "/admin/finance/books", permission: "finance.view" },
+      { id: "mx-voucher", label: "New voucher", hint: "Office cost, salary, bank deposit", icon: Plus, need: "none", href: "/admin/finance/books/new", permission: "finance.manage" },
       { id: "mx-purchases", label: "Purchases", hint: "Materials bought", icon: ShoppingCart, need: "none", href: "/admin/procurement/purchases", permission: "procurement.view" },
       { id: "mx-purchase-new", label: "New purchase", hint: "Record buying materials", icon: Plus, need: "none", href: "/admin/procurement/purchases/new", permission: "procurement.manage" },
       { id: "mx-vendors", label: "Vendors", hint: "Who you buy from", icon: Truck, need: "none", href: "/admin/procurement", permission: "procurement.view" },

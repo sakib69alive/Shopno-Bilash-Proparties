@@ -8,6 +8,7 @@ import { takeAttempt, clearAttempts } from "@/lib/auth/rateLimiter";
 import { createSessionToken, verifySessionToken, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth/session";
 import { findUserByEmail, userRepository } from "@/features/users/repository";
 import { recordAuditEvent } from "@/features/audit/repository";
+import { checkNewDevice, isSignInBlocked, reportFailedLogin, reportLockout } from "@/lib/security/guard";
 import { STAFF_ROLES, getPortalHomePath } from "@/config/roles";
 import type { RoleName } from "@/config/roles";
 
@@ -29,7 +30,7 @@ function getRedirectPath(role: RoleName): string {
 
 async function getClientIp(): Promise<string | undefined> {
   const headerList = await headers();
-  return headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+  return headerList.get("x-nf-client-connection-ip") ?? headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
 }
 
 /**
@@ -52,8 +53,13 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
     return { error: "Invalid email or password." };
   }
 
+  if (await isSignInBlocked(await getClientIp())) {
+    return { error: "Too many attempts. Try again later." };
+  }
+
   // Reserves an attempt BEFORE the (slow) password check, so a burst of parallel guesses can't all slip through.
   if (!(await takeAttempt(email))) {
+    await reportLockout(email);
     return { error: "Too many attempts. Try again in a few minutes." };
   }
 
@@ -61,6 +67,7 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
   const passwordValid = await verifyPassword(password, credentials?.passwordHash ?? (await DUMMY_HASH_PROMISE));
 
   if (!credentials || !passwordValid) {
+    await reportFailedLogin(email);
     return { error: "Invalid email or password." };
   }
 
@@ -75,6 +82,7 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
 
+  if (STAFF_ROLES.includes(user.role)) await checkNewDevice(user.id, user.name);
   await recordAuditEvent({
     actorUserId: user.id,
     action: "auth.login",

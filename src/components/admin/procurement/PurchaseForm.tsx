@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { formatBDT } from "@/lib/format";
+import { PAYMENT_METHODS } from "@/config/expenseCategories";
 import type { Purchase, Vendor, Material } from "@/types/procurement";
 import type { Project } from "@/types/project";
 import type { ConstructionPhase } from "@/types/construction";
@@ -48,6 +49,8 @@ export function PurchaseForm({ action, purchase, vendors, projects, materials, p
   const [quantity, setQuantity] = useState(purchase?.quantity ?? "");
   const [unitPrice, setUnitPrice] = useState(purchase?.unitPrice?.amount ?? "");
   const [projectId, setProjectId] = useState(purchase?.projectId ?? "");
+  const [paymentStatus, setPaymentStatus] = useState<string>(purchase?.paymentStatus ?? "");
+  const [paidAmount, setPaidAmount] = useState(String(purchase?.paidAmount?.amount ?? ""));
 
   const material = useMemo(() => materials.find((m) => m.id === materialId), [materials, materialId]);
   const total = (Number(quantity) || 0) * (Number(unitPrice) || 0);
@@ -173,7 +176,14 @@ export function PurchaseForm({ action, purchase, vendors, projects, materials, p
         <Input label="Reference # (optional)" name="referenceNumber" defaultValue={purchase?.referenceNumber} />
       </div>
 
-      <Select label="Payment Status" name="paymentStatus" required options={STATUS_OPTIONS} defaultValue={purchase?.paymentStatus} placeholder="Choose a status" />
+      <Select label="Payment Status" name="paymentStatus" required options={STATUS_OPTIONS} value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)} placeholder="Choose a status" />
+
+      {paymentStatus === "partially-paid" && (
+        <Input label="Amount paid now (BDT)" name="paidAmount" type="number" required value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} helperText={total > 0 ? `${formatBDT(Math.max(total - (Number(paidAmount) || 0), 0))} still owed` : undefined} />
+      )}
+      {(paymentStatus === "partially-paid" || paymentStatus === "paid") && (
+        <Select label="Paid by" name="paymentMethod" options={PAYMENT_METHODS} defaultValue={purchase?.paymentMethod} placeholder="Cash" />
+      )}
 
       <Input label="Notes (optional)" name="notes" defaultValue={purchase?.notes} />
 

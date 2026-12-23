@@ -8,6 +8,7 @@ import { createSessionToken, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from 
 import { findOwnerCredentialsByPhone, createOwnerCredential, updateOwnerCredentialPin, normalizePhone } from "@/lib/auth/ownerCredentials";
 import { findUserByPhone, userRepository } from "@/features/users/repository";
 import { recordAuditEvent } from "@/features/audit/repository";
+import { isSignInBlocked, reportFailedLogin, reportLockout } from "@/lib/security/guard";
 import { companySettingsRepository, COMPANY_SETTINGS_ID } from "@/features/settings/repository";
 import { PORTAL_ROLES, getPortalHomePath } from "@/config/roles";
 import { getCurrentUser } from "@/lib/auth";
@@ -30,7 +31,7 @@ const DUMMY_PIN_HASH_PROMISE = hashPassword("0000");
 
 async function getClientIp(): Promise<string | undefined> {
   const headerList = await headers();
-  return headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+  return headerList.get("x-nf-client-connection-ip") ?? headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
 }
 
 function isValidPin(pin: string): boolean {
@@ -60,6 +61,10 @@ export async function identifyOwnerAction(_prevState: OwnerAuthState, formData: 
   // Throttles phone-number enumeration (this step reveals, via its two
   // different responses, whether a given number has a registered portal
   // account) — same limiter/key convention as the PIN step.
+  if (await isSignInBlocked(await getClientIp())) {
+    return { step: "phone", error: "Too many attempts. Please try again later." };
+  }
+
   if (!(await takeAttempt(rateLimitKey))) {
     return { step: "phone", error: "Too many attempts. Please try again in a few minutes." };
   }
@@ -205,7 +210,12 @@ export async function ownerPinLoginAction(_prevState: OwnerAuthState, formData: 
   // spacing/punctuation, making the 4-digit PIN brute-forceable.
   const rateLimitKey = normalizePhone(phone);
 
+  if (await isSignInBlocked(await getClientIp())) {
+    return { step: "pin", phone, error: "Too many attempts. Please try again later." };
+  }
+
   if (!(await takeAttempt(rateLimitKey))) {
+    await reportLockout(rateLimitKey);
     return { step: "pin", phone, error: "Too many attempts. Please try again in a few minutes." };
   }
 
@@ -213,6 +223,8 @@ export async function ownerPinLoginAction(_prevState: OwnerAuthState, formData: 
   const pinValid = await verifyPassword(pin, credentials?.pinHash ?? (await DUMMY_PIN_HASH_PROMISE));
 
   if (!credentials || !pinValid) {
+    // The attempt on a known account is written below; an unknown number is written here.
+    await reportFailedLogin(rateLimitKey, !user);
     if (user) {
       await recordAuditEvent({
         actorUserId: user.id,

@@ -50,6 +50,131 @@ export const ADMIN_GUIDE: GuideGroup[] = [
           "DOCUMENTS & ALERTS — Total Documents: every document on file, regardless of status. Expiring Soon / Expired: driven by each document's own expiry date. Critical/High/Medium/Low: the same underlying alerts feeding the \"Urgent\" banner at the very top of this page, just totalled by severity — Critical+High here should always match what \"Urgent\" is drawing from.",
         ],
       },
+      {
+        label: "Simba helper",
+        href: "/admin?help=simba",
+        summary: "The mascot button at the top of every page: a money summary, what needs you today, and help with the page you are on.",
+        details: [
+          "SUMMARY — Who to remind, cash and bank, profit, supplier dues, and quick buttons to write an entry.",
+          "LEARN AND ASK — Guided walk-throughs, and a search that understands Bangla and English.",
+          "EXPLAIN — Press \"Explain what I click\", then click anything to learn what it does.",
+        ],
+      },
+    ],
+  },
+  {
+    label: "Quick pages",
+    description: "The daily jobs and the pages that gather buttons in one place.",
+    items: [
+      {
+        label: "Today (ajker hishab)",
+        href: "/admin/today",
+        permission: "finance.view",
+        summary: "What was spent today, material that came in, and a quick cost check before you spend.",
+        details: [
+          "The strip on top shows today's spending split into cash and bank.",
+          "Use the calculator to see what something will cost and each person's average share.",
+        ],
+      },
+      {
+        label: "Daily khata",
+        href: "/admin/daily",
+        permission: "finance.manage",
+        summary: "Write the day's money fast: a cost, a material bought, or a payment to a mistri or contractor.",
+        details: [
+          "Pick Khoroch, Material or Labour / Contractor, choose the project, type the amount, tap Cash or Bank and Save.",
+          "Made a mistake? Press Undo right after saving.",
+          "It saves the same records as the long forms, so do not enter them twice.",
+        ],
+      },
+      {
+        label: "Record a payment",
+        href: "/admin/sales/payments/new",
+        permission: "finance.manage",
+        summary: "Write down money a client has paid.",
+        details: [
+          "Choose the client, the amount, date and method, then save. The client's balance and the books update.",
+        ],
+      },
+      {
+        label: "New budget split",
+        href: "/admin/finance/cost-allocations/new",
+        permission: "finance.manage",
+        summary: "Collect a shared cost from the owners of a project.",
+        details: [
+          "Choose the project, the purpose, the total and the last date, then choose who pays. See Budgets & cost splits for the full steps.",
+        ],
+      },
+      {
+        label: "Add a client",
+        href: "/admin/customers/new",
+        permission: "customer.create",
+        summary: "Add a new customer.",
+        details: [
+          "Fill the required fields and save.",
+        ],
+      },
+      {
+        label: "Clients overview",
+        href: "/admin/clients",
+        permission: "customer.view",
+        summary: "Every client in one table with their budget, what they paid and what is left.",
+        details: [
+          "Search or sort to find who needs a reminder, then open the client.",
+        ],
+      },
+      {
+        label: "Money page",
+        href: "/admin/money-page",
+        permission: "finance.view",
+        summary: "Every money job in one place, the most used on top.",
+        details: [
+          "Press a button, choose the project or property if it asks, then Go.",
+        ],
+      },
+      {
+        label: "Khoroch page",
+        href: "/admin/khoroch-page",
+        permission: "finance.view",
+        summary: "One button for every spending job, with today's and this month's figures.",
+        details: [
+          "Press a button, choose the project or property if it asks, then Go.",
+        ],
+      },
+      {
+        label: "Materials page",
+        href: "/admin/materials-page",
+        permission: "procurement.view",
+        summary: "One button for every material job.",
+        details: [
+          "Press a button, choose the project or property if it asks, then Go.",
+        ],
+      },
+      {
+        label: "Public page",
+        href: "/admin/public-page",
+        summary: "One button for every part of the public website.",
+        details: [
+          "Press a button, choose the project or property if it asks, then Go.",
+        ],
+      },
+      {
+        label: "Client page",
+        href: "/admin/client-page",
+        summary: "One button for everything the client app shows.",
+        details: [
+          "Press a button, choose the project or property if it asks, then Go.",
+        ],
+      },
+      {
+        label: "Visual editor",
+        href: "/admin/visual",
+        permission: "content.view",
+        summary: "See the real public pages and click text or photos to change them.",
+        details: [
+          "Switch between Computer and Phone view, pick theme colours, then publish.",
+        ],
+      },
     ],
   },
   {
@@ -298,6 +423,21 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         ],
       },
       {
+        label: "Accounting books",
+        href: "/admin/finance/books",
+        permission: "finance.view",
+        summary: "Journal, ledger, cash book and financial statements, made by themselves from the records you already enter.",
+        details: [
+          "THE TOP ROW, IN CLASS ORDER — 1 Journal (every transaction by date), 2 Ledger (account by account), 3 Trial balance (debit and credit totals must match), 4 Income statement (profit or loss), 5 Financial position (what is owned and owed), 6 Cash book (money in and out).",
+          "MORE — Cash flow statement, owner's equity, A = L + OE, material purchases, supplier ledger and the list of vouchers.",
+          "WHAT ARRIVES BY ITSELF — Client payments, owners' contributions, project expenses, contractor payments and material purchases. Do not type them again.",
+          "NEW VOUCHER — For salary, rent, office costs, bank deposit or withdrawal, supplier payment, money returned, capital, drawings, loans, other income, or any journal entry. A wrong voucher can be edited or cancelled, never deleted.",
+          "SEE THE DETAIL — Click an account name for every transaction in it. The edit link beside a line opens the record it came from.",
+          "PERIOD AND PDF — Choose today, this week, this month, the financial year or your own dates. Press Print / PDF and choose Save as PDF; the company letterhead and a verification number are printed on it.",
+          "IF SOMETHING IS MISSING — Money written only on a booking form is not counted (a red box warns you; record it under Payments received). An expense left as Draft or Pending is not counted.",
+        ],
+      },
+      {
         label: "Vendors",
         href: "/admin/procurement",
         permission: "procurement.view",
@@ -308,8 +448,11 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         label: "Purchases",
         href: "/admin/procurement/purchases",
         permission: "procurement.view",
-        summary: "Material purchase orders — what was ordered, from whom, at what price.",
+        summary: "Material bought: what, from whom, at what price, and how much has been paid.",
         details: [
+          "PAYMENT — Choose Paid, Unpaid or Partially Paid. For part payment write the amount you gave and how you paid it.",
+          "PAYING THE REST LATER — Add a supplier payment voucher in Accounting books and choose this purchase. Do not change the status, or the books will show the money leaving on the purchase date.",
+          "PDF — The PDF button opens the material purchase report to print or save.",
           "A purchase's receiving status (Ordered/Partially Received/Fully Received) is tracked separately from payment — record what actually arrives on the Stock page.",
         ],
       },
@@ -666,6 +809,18 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         permission: "roles.manage",
         summary: "What each role (Finance Manager, Sales Manager, Construction Manager, etc.) is allowed to view, create, edit or approve.",
         details: ["Permissions are enforced on the server for every action, not just by hiding buttons — a role without a permission genuinely cannot perform that action, even by URL."],
+      },
+      {
+        label: "Security",
+        href: "/admin/security",
+        permission: "roles.manage",
+        summary: "Who did what and when, sign-in history, and alerts about attacks or risky actions.",
+        details: [
+          "HISTORY — Every add, change and removal is written with the old and new value, the person, the device and the address. It cannot be edited or deleted from the panel, and the database refuses it too. If someone forces a change, the check at the top turns red and names the entry.",
+          "ALERTS — Bots, password guessing, sign-in from a new device, role or password changes, backup download or restore, mass deletion and large money changes.",
+          "WHAT THE SYSTEM DOES ITSELF — Blocks a bot or guessing address for a while, and pauses public forms for 30 minutes during a wide attack. It never deletes data or disables an account. You can unblock or reopen from this page.",
+          "NOTE THE SEAL — Now and then copy the latest seal number somewhere safe. Alert emails carry it too. A history that no longer contains it has been cut short.",
+        ],
       },
       {
         label: "Audit Log",

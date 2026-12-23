@@ -1197,17 +1197,17 @@ function AskRow({ result, onTour }: { result: AskResult; onTour: (id: string) =>
         <span className="min-w-0 flex-1">
           <span className="text-caption text-fg-subtle block uppercase">{result.kind}</span>
           <span className="text-body-sm block font-medium"><AdminText>{result.title}</AdminText></span>
-          {!open && <span className="text-caption text-fg-muted line-clamp-2 block">{result.snippet}</span>}
+          {!open && <span className="text-caption text-fg-muted line-clamp-2 block"><AdminText>{result.snippet}</AdminText></span>}
         </span>
         <ChevronDown aria-hidden className={cn("text-fg-subtle mt-1 size-4 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
         <div className="border-border border-t px-3 py-3">
-          <p className="text-body-sm text-fg-muted">{result.snippet}</p>
+          <p className="text-body-sm text-fg-muted"><AdminText>{result.snippet}</AdminText></p>
           {result.lines && (
             <ul className="text-body-sm text-fg mt-2 list-disc space-y-1 pl-5">
               {result.lines.map((l) => (
-                <li key={l}>{l}</li>
+                <li key={l}><AdminText>{l}</AdminText></li>
               ))}
             </ul>
           )}

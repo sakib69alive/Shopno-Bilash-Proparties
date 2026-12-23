@@ -4,7 +4,11 @@ import { allocateInstallments } from "@/lib/installmentStatus";
 import { summarizeSale } from "@/lib/salePayments";
 import { countsTowardActualCost } from "@/lib/transactionStatus";
 import { bdWhatsAppNumber } from "@/lib/contactLinks";
-import { filterToVisibleProjects } from "@/lib/projectScope";
+import { filterToVisibleProjects, getVisibleProjectIds } from "@/lib/projectScope";
+import { paidAtPurchase } from "@/lib/purchasePaid";
+import { loadBooks } from "@/features/accounting/data";
+import { balances, buildJournal, chartOfAccounts, statements, unrecordedBookings } from "@/features/accounting/engine";
+import type { Purchase } from "@/types/procurement";
 import type { User } from "@/types/user";
 import type { Sale } from "@/types/sales";
 import type { CustomerPayment } from "@/types/finance/customer";
@@ -54,11 +58,14 @@ export interface SimbaBriefing {
   spent: BriefingSplit & { thisMonth: number; owedToSuppliers: number };
   /** received − spent, split the same way. Only as complete as what has been recorded: opening balances are not tracked. */
   held: { cash: number; bank: number; net: number };
+  /** From the accounting books, which also count vouchers, capital and loans. Company-wide only. */
+  books?: { profit: number; missing: { customerId: string; name: string; amount: number }[] };
   /** The people to chase, most overdue first (at most 8). */
   debtors: BriefingDebtor[];
   projects: { id: string; name: string; due: number; overdue: number; received: number; spent: number }[];
   /** A one-line sentence on the single next thing to do. */
   headline: string;
+  headlineBn: string;
 }
 
 type Row = Record<string, unknown> & { id: string };
@@ -76,7 +83,7 @@ async function rows(model: string): Promise<Row[]> {
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const money = (v: unknown) => num((v as { amount?: unknown } | undefined)?.amount);
 const DAY = 86_400_000;
-const fmt = (n: number) => "৳" + Math.round(n).toLocaleString("en-BD");
+const fmt = (n: number) => "৳" + Math.round(n).toLocaleString("en-IN");
 
 function bucket(method: unknown): "cash" | "bank" | "other" {
   if (method === "cash") return "cash";
@@ -251,18 +258,41 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
     if (!countsTowardActualCost(c.status as never)) continue;
     out(String(c.projectId), c.date, c.paymentMethod, money(c.amount) + (adjustmentChange.get(`contractorPayment:${c.id}`) ?? 0));
   }
+  const vouchers = (await rows("voucher")).filter((v) => !v.cancelled && typeof v.purchaseId === "string");
   for (const p of scope(purchasesAll)) {
     if (p.status === "cancelled") continue;
-    const total = money(p.total);
-    if (p.paymentStatus === "paid") out(String(p.projectId), p.purchaseDate, p.paymentMethod, total);
-    else spent.owedToSuppliers += total; // unpaid or part-paid: the part already paid is not recorded, so this is the most that can be owed
+    const own = vouchers.filter((v) => v.purchaseId === p.id);
+    const atPurchase = paidAtPurchase(p as unknown as Purchase, own.length > 0);
+    out(String(p.projectId), p.purchaseDate, p.paymentMethod, atPurchase);
+    let settled = 0;
+    for (const v of own) {
+      out(String(p.projectId), v.date, v.creditAccount === "cash" ? "cash" : "bank-transfer", money(v.amount));
+      settled += money(v.amount);
+    }
+    spent.owedToSuppliers += Math.max(0, money(p.total) - atPurchase - settled);
   }
 
-  const held = {
+  let held = {
     cash: received.cash - spent.cash,
     bank: received.bank - spent.bank,
     net: received.total - spent.total,
   };
+  // With the whole company in view, show the same cash and bank figures as the accounting books.
+  let books: SimbaBriefing["books"];
+  if (!projectId && getVisibleProjectIds(user) === "all") {
+    const src = await loadBooks();
+    const chart = chartOfAccounts(src.accounts);
+    const journal = buildJournal(src, "simple");
+    const byAccount = balances(journal);
+    const sum = (test: (kind: string) => boolean) => chart.reduce((t, a) => (a.money && test(a.money) ? t + (byAccount.get(a.id) ?? 0) : t), 0) / 100;
+    const cash = sum((k) => k === "cash");
+    const bank = sum((k) => k !== "cash");
+    held = { cash, bank, net: cash + bank };
+    books = {
+      profit: statements(journal, chart, "", "").income.profit / 100,
+      missing: unrecordedBookings(src).map((m) => ({ customerId: m.customerId, name: m.name, amount: m.missing })),
+    };
+  }
 
   const overdueClients = debtors.filter((d) => d.overdue > 0).length;
   const top = debtors[0];
@@ -276,6 +306,16 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
       ? "No sales yet, so nothing is due."
       : "Everything sold is fully paid.";
 
+  const headlineBn = top
+    ? top.overdue > 0
+      ? `আগে ${top.name}-কে মনে করিয়ে দিন — ${fmt(top.overdue)} বকেয়া${top.daysLate ? `, ${top.daysLate} দিন ধরে` : ""}।`
+      : top.next
+        ? `কারও বকেয়া নেই। পরের কিস্তি: ${top.name}, ${fmt(top.next.amount)} (${top.next.dueDate})।`
+        : "কারও বকেয়া নেই।"
+    : live.length === 0
+      ? "এখনো কোনো বিক্রয় নেই, তাই কিছু পাওনা নেই।"
+      : "বিক্রি হওয়া সব টাকা পাওয়া গেছে।";
+
   return {
     asOf: now.toISOString(),
     project: projectId ? { id: projectId, name: String(projects.find((p) => p.id === projectId)?.name ?? "This project") } : undefined,
@@ -283,11 +323,13 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
     received,
     spent,
     held,
+    books,
     debtors,
     projects: projects
       .filter((p) => perProject.has(p.id))
       .map((p) => ({ id: p.id, name: String(p.name ?? "Project"), ...perProject.get(p.id)! }))
       .sort((a, b) => b.due - a.due),
     headline,
+    headlineBn,
   };
 }

@@ -5,6 +5,7 @@ import { projectExpenseRepository } from "@/features/finance/repository";
 import { contractorPaymentRepository } from "@/features/contractors/repository";
 import { purchaseRepository } from "@/features/procurement/repository";
 import type { User } from "@/types/user";
+import { paidAtPurchase } from "@/lib/purchasePaid";
 
 export interface SpendSummary {
   today: string;
@@ -45,9 +46,10 @@ export async function getSpendSummary(user: User, projectId?: string): Promise<S
     const date = p.purchaseDate ?? "";
     if (date.slice(0, 7) === month) s.materialMonth += p.total.amount;
     if (date.slice(0, 10) === today) s.materialToday += p.total.amount;
-    if (p.paymentStatus === "paid") spend(date, p.total.amount, p.paymentMethod);
-    else {
-      s.materialOwed += p.total.amount;
+    const paid = paidAtPurchase(p, false);
+    spend(date, paid, p.paymentMethod);
+    if (paid < p.total.amount) {
+      s.materialOwed += p.total.amount - paid;
       s.materialOwedCount += 1;
     }
   }

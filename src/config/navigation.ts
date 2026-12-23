@@ -21,6 +21,7 @@ import {
   LineChart,
   Settings,
   ShieldCheck,
+  ShieldAlert,
   Truck,
   ShoppingCart,
   HandCoins,
@@ -213,6 +214,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Project Finance", href: "/admin/finance/project-costs", permission: "finance.view", icon: Landmark },
       { label: "Expenses", href: "/admin/finance/expenses", permission: "finance.view", icon: PiggyBank },
       { label: "Accounts", href: "/admin/finance/accounts", permission: "finance.view", icon: CreditCard },
+      { label: "Accounting books", href: "/admin/finance/books", permission: "finance.view", icon: BookOpen },
     ],
   },
   {
@@ -267,6 +269,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: "Settings", href: "/admin/settings", permission: "settings.manage", icon: Settings },
       { label: "Staff & Users", href: "/admin/users", permission: "users.view", icon: UserCog },
       { label: "Roles / Permissions", href: "/admin/roles", permission: "roles.manage", icon: ShieldCheck },
+      { label: "Security", href: "/admin/security", permission: "roles.manage", icon: ShieldAlert },
       { label: "Audit Log", href: "/admin/audit", permission: "audit.view", icon: History },
       { label: "Backup & Restore", href: "/admin/settings/backup", permission: "settings.manage", icon: DatabaseBackup },
       { label: "Storage", href: "/admin/storage", permission: "settings.manage", icon: HardDrive },

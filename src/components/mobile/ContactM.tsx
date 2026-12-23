@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/components/shared/Honeypot";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, ChevronDown, MessageCircle, Phone } from "lucide-react";
 import Link from "next/link";
@@ -235,6 +236,7 @@ export function ContactM({ context, projects, hours, address, email }: Props) {
               {error && <p role="alert">{error}</p>}
               <button type="submit">{status === "loading" ? "Sending…" : "Send enquiry"} <ArrowUpRight aria-hidden /></button>
             </fieldset>
+            <Honeypot />
           </form>
         )}
         {(hours || address) && <div className={s.office}>

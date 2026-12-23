@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/components/shared/Honeypot";
 import { useId, useState, type FormEvent } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -226,6 +227,7 @@ export function EnquiryForm({
         <Button type="submit" size="lg" loading={status === "loading"} className="self-start">
           {status === "loading" ? "Sending" : "Send Enquiry"}
         </Button>
+        <Honeypot />
       </form>
     </>
   );

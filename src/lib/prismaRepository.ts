@@ -88,6 +88,7 @@ export type PrismaJsonModel =
   | "scheduleRevision"
   | "constructionActivityLog"
   | "cashAccount"
+  | "voucher"
   | "financialAdjustment"
   | "booking"
   | "ownershipTransfer"

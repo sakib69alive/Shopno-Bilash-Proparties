@@ -1,6 +1,6 @@
 import { AdminText } from "@/components/admin/AdminLanguage";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { PermissionDeniedState } from "@/components/feedback/PermissionDeniedState";
@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/Button";
 import { PurchasesAdminExplorer } from "@/components/admin/procurement/PurchasesAdminExplorer";
 import { purchaseRepository, purchaseReceiptRepository, vendorRepository, materialRepository } from "@/features/procurement/repository";
 import { projectRepository } from "@/features/projects/repository";
-import { canAccessProject, filterToVisibleProjects, filterVisibleProjectsList } from "@/lib/projectScope";
+import { canAccessProject, getVisibleProjectIds, filterToVisibleProjects, filterVisibleProjectsList } from "@/lib/projectScope";
 
 interface PageProps {
   searchParams: Promise<{ projectId?: string }>;
@@ -58,6 +58,8 @@ export default async function AdminPurchasesPage({ searchParams }: PageProps) {
   }
 
   const canManage = hasPermission(user.role, "procurement.manage");
+  // The books are company-wide, so the PDF is offered only to those who may open them.
+  const canPrint = hasPermission(user.role, "finance.view") && getVisibleProjectIds(user) === "all";
   const initialProjectId = requestedProjectId && canAccessProject(user, requestedProjectId) ? requestedProjectId : undefined;
 
   return (
@@ -67,12 +69,20 @@ export default async function AdminPurchasesPage({ searchParams }: PageProps) {
         description={<AdminText>{"Materials bought from a vendor and invoiced against a project — the cost side of construction."}</AdminText>}
         breadcrumbs={[{ label: "Procurement", href: "/admin/procurement" }, { label: "Purchases", localize: true }]}
         primaryAction={
-          canManage && (
-            <Link href="/admin/procurement/purchases/new" className={buttonVariants({ size: "md" })}>
-              <Plus aria-hidden className="size-4" />
-              <AdminText>{"Record Purchase"}</AdminText>
-            </Link>
-          )
+          <div className="flex flex-wrap gap-2.5">
+            {canPrint && (
+              <Link href="/admin/finance/books?view=purchases&print=1" className={buttonVariants({ size: "md", variant: "secondary" })}>
+                <Download aria-hidden className="size-4" />
+                PDF
+              </Link>
+            )}
+            {canManage && (
+              <Link href="/admin/procurement/purchases/new" className={buttonVariants({ size: "md" })}>
+                <Plus aria-hidden className="size-4" />
+                <AdminText>{"Record Purchase"}</AdminText>
+              </Link>
+            )}
+          </div>
         }
       />
       <div className="p-4 sm:p-6">

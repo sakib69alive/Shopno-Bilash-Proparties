@@ -285,6 +285,12 @@ const STOP = new Set([
 // Bangla (বাংলা) and Banglish (Roman letters) words that mean the same thing as the English words the guide is written in.
 // Tested against the whole question, so endings like কিস্তিগুলো or notice-ta still match.
 const SYNONYMS: { re: RegExp; add: string[] }[] = [
+  { re: /বেতন|ভাড়া|beton|bhara|salary|rent/, add: ["salary", "voucher"] },
+  { re: /ভাউচার|voucher/, add: ["voucher", "books"] },
+  { re: /ফেরত|ferot|ferat|refund/, add: ["refund", "returned"] },
+  { re: /জাবেদা|খতিয়ান|রেওয়ামিল|হিসাবের খাতা|আর্থিক|jabeda|khotiyan|rewamil|accounting/, add: ["jabeda", "khotiyan", "books", "accounting"] },
+  { re: /মাল|সরবরাহ|কেনা|ক্রয়|supplier|\bmal\b|kena/, add: ["material", "purchase"] },
+  { re: /পিডিএফ|প্রিন্ট|pdf|print/, add: ["pdf"] },
   { re: /কিস্তি|কিস্তী|kisti|kist\b|instal+ment|installment/, add: ["installments", "installment", "instalment", "payment"] },
   { re: /নোটিশ|নোটিস|notice|nutish|notis/, add: ["notice", "statements"] },
   { re: /রশিদ|রসিদ|receipt|roshid|rosid|statement|স্টেটমেন্ট/, add: ["receipt", "statements"] },
@@ -316,6 +322,8 @@ function tokens(q: string): string[] {
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length > 1 && !STOP.has(t));
   for (const s of SYNONYMS) if (s.re.test(lower)) words.push(...s.add);
+  // "টাকা ফেরত" is about returning money, not about receiving a payment.
+  if (/ফেরত|ferot|ferat|refund/.test(lower)) return Array.from(new Set(["refund", "returned", ...words.filter((w) => !w.startsWith("payment"))]));
   return Array.from(new Set(words));
 }
 

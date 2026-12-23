@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/components/shared/Honeypot";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
@@ -385,6 +386,7 @@ export function LandownersM({ projects }: { projects: Project[] }) {
               <FileText aria-hidden className="size-3.5" />
               No obligation — this is the start of a conversation.
             </p>
+            <Honeypot />
           </form>
         )}
       </section>

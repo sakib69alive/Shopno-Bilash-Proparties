@@ -7,7 +7,8 @@ import { listAllStoredFiles, readFromStore, writeToStore } from "@/lib/uploadSto
 // rate-limit rows on top of a live system could reintroduce a stale
 // lockout for someone who's long since been let back in, so this is
 // deliberately left out of every backup.
-const EXCLUDED_MODELS = new Set(["rateLimitAttempt"]);
+// The security history is never exported or restored over: a restore must not be able to rewrite it.
+const EXCLUDED_MODELS = new Set(["rateLimitAttempt", "securityLedger"]);
 
 /** Every generic `{id, data}` (or otherwise `findMany`-capable) Prisma model on the client, same technique `scripts/export-data.mjs` already uses — walking the client's own model list instead of hand-maintaining a name array that can drift out of sync with `schema.prisma`. Also reused by `src/lib/storageUsage.ts` for its reverse-lookup sweep. */
 export function listBackupModelNames(): string[] {
@@ -42,7 +43,10 @@ export async function buildBackupZip(mode: "full" | "data", whatChanged?: string
   let rowCount = 0;
 
   for (const name of modelNames) {
-    const rows = await (prisma as unknown as Record<string, { findMany: () => Promise<unknown[]> }>)[name].findMany();
+    const query = (prisma as unknown as Record<string, { findMany: () => Promise<unknown[]> }>)[name].findMany();
+    // The voucher table may not be migrated yet; that must not stop the whole backup.
+    const rows = name === "voucher" ? await query.catch(() => null) : await query;
+    if (!rows) continue;
     dump[name] = rows;
     rowCount += rows.length;
   }

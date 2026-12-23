@@ -1,0 +1,38 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth";
+import { recordAuditEvent } from "@/features/audit/repository";
+import { sendAlertEmail } from "./alerts";
+import { setEmergency, unblock } from "./guard";
+
+async function requireOwner() {
+  const user = await getCurrentUser();
+  if (user?.role !== "super_admin") throw new Error("Forbidden");
+  return user;
+}
+
+async function done(userId: string, action: string, entityId: string) {
+  await recordAuditEvent({ actorUserId: userId, action, entityType: "Security", entityId });
+  revalidatePath("/admin/security");
+}
+
+export async function unblockAction(formData: FormData) {
+  const user = await requireOwner();
+  const ip = String(formData.get("ip") ?? "");
+  await unblock(ip);
+  await done(user.id, "security.unblock", ip);
+}
+
+export async function pauseFormsAction(formData: FormData) {
+  const user = await requireOwner();
+  const minutes = formData.get("pause") === "1" ? 60 : 0;
+  await setEmergency(minutes);
+  await done(user.id, minutes ? "security.forms.pause" : "security.forms.resume", "public-forms");
+}
+
+export async function testEmailAction() {
+  const user = await requireOwner();
+  const sent = await sendAlertEmail("[Shopno Bilash] Test", ["এটা একটি পরীক্ষামূলক সতর্কবার্তা।", "This is a test security alert."]);
+  await done(user.id, sent ? "security.email.sent" : "security.email.failed", "test");
+}

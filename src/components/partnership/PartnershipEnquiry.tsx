@@ -1,5 +1,6 @@
 "use client";
 
+import { Honeypot } from "@/components/shared/Honeypot";
 import { createContext, useContext, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
@@ -78,6 +79,7 @@ export function PartnershipEnquiry() {
         <button className={s.primary} type="submit" disabled={status === "sending"}>
           {status === "sending" ? "Sending…" : "Send enquiry"} <ArrowUpRight size={18} aria-hidden />
         </button>
+        <Honeypot />
       </form>}
     </div>
   </section>;

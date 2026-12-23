@@ -22,6 +22,17 @@ import { VIEW_AS_COOKIE, VIEW_AS_HEADER, verifyViewAsToken } from "@/lib/auth/vi
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Hacking tools that announce themselves get nothing.
+  if (/sqlmap|nikto|nmap|masscan|zgrab|wpscan|acunetix|nessus/i.test(request.headers.get("user-agent") ?? "")) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+  // Files this site has never had: only a bot looking for a weak spot asks for them.
+  if (/^\/(wp-|xmlrpc\.php|\.env|\.git|phpmyadmin)/i.test(pathname)) {
+    const trap = new URL("/api/security/trap", request.url);
+    trap.searchParams.set("p", pathname);
+    return NextResponse.rewrite(trap);
+  }
   const isAdminRoute = pathname.startsWith("/admin");
   const isPortalRoute = pathname.startsWith("/portal");
 
@@ -66,5 +77,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/portal/:path*"],
+  matcher: ["/admin/:path*", "/portal/:path*", "/wp-admin/:path*", "/wp-content/:path*", "/wp-login.php", "/xmlrpc.php", "/.env", "/.git/:path*", "/phpmyadmin/:path*"],
 };

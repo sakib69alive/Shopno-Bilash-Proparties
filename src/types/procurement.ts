@@ -121,6 +121,8 @@ export interface Purchase extends AuditFields {
   /** A separate PO/reference number, distinct from the supplier's own invoice number. */
   referenceNumber?: string;
   paymentStatus: PaymentStatus;
+  /** Money handed over at the time of buying, when only part was paid. */
+  paidAmount?: Money;
   /** How it was paid (cash, bank, bKash…). Set by the Daily khata page; absent on older rows, which then count as "not specified" in cash/bank totals. */
   paymentMethod?: import("@/types/finance/base").TransactionPaymentMethod;
   /** Absent on rows created before this field existed = "ordered". */

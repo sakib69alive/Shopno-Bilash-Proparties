@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { leadRepository } from "@/features/crm/repository";
 import { takeAttempt, takeBurst } from "@/lib/auth/rateLimiter";
+import { emergencyUntil, isBlocked, reportBot } from "@/lib/security/guard";
+import { requestContext } from "@/lib/security/extension";
 
 export interface PublicEnquiryResult {
   ok: boolean;
@@ -37,6 +39,15 @@ export async function submitPublicEnquiry(formData: FormData): Promise<PublicEnq
   const phone = text("phone").slice(0, 40);
   const email = text("email").slice(0, 160);
   const message = text("message").slice(0, 4000);
+
+  // A bot filled the hidden field: tell it all went well and keep nothing.
+  if (text("company_website")) {
+    await reportBot("hidden form field").catch(() => {});
+    return { ok: true };
+  }
+  if ((await isBlocked((await requestContext()).ip)) || (await emergencyUntil())) {
+    return { ok: false, error: "The form is closed for a short while. Please call or WhatsApp us." };
+  }
 
   if (!name || !message || (!phone && !email)) return { ok: false, error: "Please fill in your name, a way to reach you and a message." };
   if (email && !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: "Please enter a valid email." };

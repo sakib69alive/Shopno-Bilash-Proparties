@@ -14,6 +14,9 @@ export interface PurchaseFormState {
   error?: string;
 }
 
+import { PAYMENT_METHODS } from "@/config/expenseCategories";
+import type { TransactionPaymentMethod } from "@/types/finance/base";
+
 const PAYMENT_STATUSES: PaymentStatus[] = ["unpaid", "partially-paid", "paid"];
 
 function isPaymentStatus(value: string): value is PaymentStatus {
@@ -59,6 +62,11 @@ async function parsePurchaseFields(formData: FormData) {
 
   const total = Math.round(quantity * unitPrice * 100) / 100;
 
+  const paid = Math.round(Number(formData.get("paidAmount") ?? "") * 100) / 100;
+  if (paymentStatus === "partially-paid" && !(paid > 0 && paid < total)) return { error: "Enter how much was paid: more than zero and less than the total." } as const;
+  const method = String(formData.get("paymentMethod") ?? "");
+  const paymentMethod = PAYMENT_METHODS.find((m) => m.value === method)?.value as TransactionPaymentMethod | undefined;
+
   return {
     fields: {
       projectId,
@@ -72,6 +80,8 @@ async function parsePurchaseFields(formData: FormData) {
       invoiceNumber: invoiceNumber || undefined,
       referenceNumber: referenceNumber || undefined,
       paymentStatus,
+      paidAmount: paymentStatus === "partially-paid" ? { amount: paid, currency: "BDT" as const } : undefined,
+      paymentMethod,
       constructionPhaseId: constructionPhaseId || undefined,
       notes: notes || undefined,
     },
@@ -101,6 +111,8 @@ export async function createPurchase(_prevState: PurchaseFormState, formData: Fo
     invoiceNumber: fields.invoiceNumber,
     referenceNumber: fields.referenceNumber,
     paymentStatus: fields.paymentStatus,
+    paidAmount: fields.paidAmount,
+    paymentMethod: fields.paymentMethod,
     status: "ordered",
     constructionPhaseId: fields.constructionPhaseId,
     notes: fields.notes,
@@ -156,6 +168,9 @@ export async function updatePurchase(
     invoiceNumber: fields.invoiceNumber,
     referenceNumber: fields.referenceNumber,
     paymentStatus: fields.paymentStatus,
+    // Marking the rest as paid later must not erase what was already handed over on the day.
+    paidAmount: fields.paymentStatus === "partially-paid" ? fields.paidAmount : fields.paymentStatus === "paid" ? existing.paidAmount : undefined,
+    paymentMethod: fields.paymentMethod ?? existing.paymentMethod,
     constructionPhaseId: fields.constructionPhaseId,
     notes: fields.notes,
     updatedBy: user.id,

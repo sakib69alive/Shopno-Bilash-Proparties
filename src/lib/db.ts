@@ -1,5 +1,6 @@
 import "server-only";
 import { PrismaClient } from "@prisma/client";
+import { withLedger } from "@/lib/security/extension";
 
 /**
  * Standard Next.js dev-mode singleton: without this, every hot-reload of a
@@ -10,8 +11,12 @@ import { PrismaClient } from "@prisma/client";
  */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+/** The plain client: only for the security history itself and for reading it. */
+export const basePrisma = globalForPrisma.prisma ?? new PrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.prisma = basePrisma;
 }
+
+/** Every add, change and removal made through this client is written to the tamper-evident history. */
+export const prisma = withLedger(basePrisma);

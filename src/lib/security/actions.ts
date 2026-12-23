@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { recordAuditEvent } from "@/features/audit/repository";
+import { sendDailySummary } from "@/lib/notify";
 import { sendAlertEmail } from "./alerts";
 import { setEmergency, unblock } from "./guard";
 
@@ -35,4 +36,10 @@ export async function testEmailAction() {
   const user = await requireOwner();
   const sent = await sendAlertEmail("[Shopno Bilash] Test", ["এটা একটি পরীক্ষামূলক সতর্কবার্তা।", "This is a test security alert."]);
   await done(user.id, sent ? "security.email.sent" : "security.email.failed", "test");
+}
+
+export async function sendSummaryAction() {
+  const user = await requireOwner();
+  const result = await sendDailySummary(true);
+  await done(user.id, result === "sent" ? "security.summary.sent" : "security.summary.failed", "summary");
 }

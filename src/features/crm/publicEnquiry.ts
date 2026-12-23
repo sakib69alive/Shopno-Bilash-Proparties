@@ -2,10 +2,12 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { leadRepository } from "@/features/crm/repository";
 import { takeAttempt, takeBurst } from "@/lib/auth/rateLimiter";
 import { emergencyUntil, isBlocked, reportBot } from "@/lib/security/guard";
 import { requestContext } from "@/lib/security/extension";
+import { notifyNewEnquiry } from "@/lib/notify";
 
 export interface PublicEnquiryResult {
   ok: boolean;
@@ -75,7 +77,7 @@ export async function submitPublicEnquiry(formData: FormData): Promise<PublicEnq
   }
 
   const now = new Date().toISOString();
-  await leadRepository.create({
+  const lead = await leadRepository.create({
     id: randomUUID(),
     name,
     phone: phone || "Not provided",
@@ -87,6 +89,9 @@ export async function submitPublicEnquiry(formData: FormData): Promise<PublicEnq
     updatedAt: now,
     createdBy: "website",
   });
+
+  // The visitor's answer must not wait for, or fail with, the email.
+  after(() => notifyNewEnquiry(lead).catch((error) => console.error("Enquiry email failed:", (error as Error).message)));
 
   revalidatePath("/admin/leads");
   return { ok: true };

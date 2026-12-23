@@ -816,6 +816,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         permission: "roles.manage",
         summary: "Who did what and when, sign-in history, and alerts about attacks or risky actions.",
         details: [
+          "EMAIL — Each new website enquiry is emailed at once, urgent security alerts as they happen, and a summary of enquiries, overdue installments and alerts every morning at 9.",
           "HISTORY — Every add, change and removal is written with the old and new value, the person, the device and the address. It cannot be edited or deleted from the panel, and the database refuses it too. If someone forces a change, the check at the top turns red and names the entry.",
           "ALERTS — Bots, password guessing, sign-in from a new device, role or password changes, backup download or restore, mass deletion and large money changes.",
           "WHAT THE SYSTEM DOES ITSELF — Blocks a bot or guessing address for a while, and pauses public forms for 30 minutes during a wide attack. It never deletes data or disables an account. You can unblock or reopen from this page.",

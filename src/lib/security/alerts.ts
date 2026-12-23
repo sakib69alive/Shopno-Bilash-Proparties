@@ -1,26 +1,13 @@
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
+import { sendMail } from "@/lib/mail";
 import { appendToLedger, recentRows, type LedgerBody } from "./ledger";
 
 export type Alert = NonNullable<LedgerBody["alert"]>;
 
 export const emailConfigured = () => !!(process.env.RESEND_API_KEY && process.env.SECURITY_ALERT_EMAIL);
 
-/** Sent through Resend's HTTP API; without a key the alert still shows in the admin panel. */
-export async function sendAlertEmail(subject: string, lines: string[]): Promise<boolean> {
-  if (!emailConfigured()) return false;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.SECURITY_ALERT_FROM || "onboarding@resend.dev", to: process.env.SECURITY_ALERT_EMAIL, subject, text: lines.join("\n") }),
-      signal: AbortSignal.timeout(5000),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
+export const sendAlertEmail = (subject: string, lines: string[]) => sendMail(process.env.SECURITY_ALERT_EMAIL, subject, lines);
 
 const raisedHere = new Map<string, number>();
 

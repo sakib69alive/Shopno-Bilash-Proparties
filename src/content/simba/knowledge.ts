@@ -72,7 +72,7 @@ export const PAGE_EXTRAS: PageExtra[] = [
     title: "Money page — quick buttons for money",
     about: "Every money job in one place, with the most used on top: record a payment, installments, budget splits, expenses, sales and reports.",
     steps: ["Start with Most used for daily work.", "Use the project / flat / customer sections when you know who or what it is for.", "Press the button, choose, then Go."],
-    check: ["Record a payment only after the sale and its installments exist.", "A budget split shows a preview first — read it before saving."],
+    check: ["Choose the sale when you record a payment; the money then settles the oldest installments by itself.", "A budget split can be kept as a plan and published later. Read the preview first: publishing cannot be undone."],
   },
   {
     test: /^\/admin\/clients$/,
@@ -268,7 +268,7 @@ export const PROBLEMS: ProblemHelp[] = [
   { re: /invalid|not valid|malformed|valid (email|phone|number|date|url)/i, title: "Something is typed in the wrong form", fix: ["Check phone numbers (01XXXXXXXXX), emails, dates and links.", "Numbers should have no letters or commas."] },
   { re: /couldn.?t reach|network|offline|failed to fetch|timeout|try again/i, title: "The connection failed", fix: ["Check your internet and press the button again.", "Do not press it many times — check the list first in case it was already saved."] },
   { re: /exceed|more than|greater than|insufficient|over budget|not enough/i, title: "A number is too big", fix: ["Check the amount against what is available (stock, balance, unit price, remaining due).", "Reduce it, or fix the earlier record that it is compared with."] },
-  { re: /sale|installment|payment/i, title: "A money record has a problem", fix: ["Check the sale exists and its price is set.", "Record installments before payments, and use the same customer on all of them."] },
+  { re: /sale|installment|payment/i, title: "A money record has a problem", fix: ["Check the sale exists and its price is set.", "Use the same customer on the sale, its installments and its payments."] },
   { re: /something went wrong|unexpected|error/i, title: "Something unexpected went wrong", fix: ["Refresh the page and try once more.", "If it happens again, note what you pressed, then check Audit Log to see whether anything was saved.", "Download a backup if the data matters before trying again."] },
 ];
 
@@ -280,6 +280,10 @@ export interface FaqItem {
 }
 
 export const FAQ: FaqItem[] = [
+  { q: "How do I make all the installments (kisti) of a sale at once?", a: ["Open the sale. While it has no installments, the plan form is shown.", "Write the total price, booking money, number of installments and first date, check the preview and press Create."], href: "/admin/sales", hrefLabel: "Open Sales" },
+  { q: "I took money — do I have to mark the installment Paid?", a: ["No. Record the payment and pick the sale: the oldest unpaid installments are settled by themselves.", "The payment page shows what it settled and has a button to thank the client on WhatsApp."], href: "/admin/sales/payments/new", hrefLabel: "Record a payment" },
+  { q: "How do I change the emails or the WhatsApp reminder? (email, message, wording)", a: ["Open Email & Messages, pick a message and type. The preview changes as you write.", "Save, or press Send me a test first to see it in your inbox."], href: "/admin/settings/messages", hrefLabel: "Open Email & Messages" },
+  { q: "Why did no email come this morning?", a: ["The morning email only comes when something is new. Email & Messages shows at the top what the next one will say, or why none will go."], href: "/admin/settings/messages", hrefLabel: "Open Email & Messages" },
   { q: "Is the website protected, and who changed something? (security, hack, bot)", a: ["Open Security: the top shows whether the history is intact.", "What changed shows the old and new value; Sign-ins shows who came in and from where."], href: "/admin/security", hrefLabel: "Open Security" },
   { q: "Where do I write salary, office rent or a bank deposit?", a: ["Open Accounting books and press New voucher.", "Choose the kind of transaction, the amount and the accounts, then Save."], href: "/admin/finance/books/new", hrefLabel: "New voucher" },
   { q: "How do I record money returned to a client (refund)?", a: ["Open New voucher and choose Money returned (refund).", "Choose whose money is returned and where it was paid from, and write the name."], href: "/admin/finance/books/new", hrefLabel: "New voucher" },

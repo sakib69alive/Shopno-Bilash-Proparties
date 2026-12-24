@@ -1,4 +1,5 @@
 import type { AuditFields, ID, Money } from "../common";
+import type { SplitDraft } from "@/features/costAllocations/splitPlan";
 
 export type FineType = "flat" | "percentage";
 export type CostAllocationStatus = "draft" | "generated" | "cancelled";
@@ -39,6 +40,8 @@ export interface CostAllocation extends AuditFields {
   /** Optional link to the real ProjectExpense this allocation is billing back — not required. */
   linkedExpenseId?: ID;
   status: CostAllocationStatus;
+  /** The planner as last saved while still a draft. Nothing here is billed until it is published. */
+  splitPlan?: SplitDraft;
   /**
    * Snapshot of total sqft actually billed, set once contributions are
    * generated — excludes unsold/unowned units at that moment. Kept so the

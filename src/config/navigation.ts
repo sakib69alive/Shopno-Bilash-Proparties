@@ -47,6 +47,7 @@ import {
   Eye,
   QrCode,
   Gauge,
+  Mail,
 } from "lucide-react";
 import type { Permission } from "./permissions";
 
@@ -267,6 +268,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     label: "Settings & staff",
     items: [
       { label: "Settings", href: "/admin/settings", permission: "settings.manage", icon: Settings },
+      { label: "Email & Messages", href: "/admin/settings/messages", permission: "roles.manage", icon: Mail },
       { label: "Staff & Users", href: "/admin/users", permission: "users.view", icon: UserCog },
       { label: "Roles / Permissions", href: "/admin/roles", permission: "roles.manage", icon: ShieldCheck },
       { label: "Security", href: "/admin/security", permission: "roles.manage", icon: ShieldAlert },

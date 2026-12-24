@@ -11,6 +11,8 @@ import { buttonVariants } from "@/components/ui/Button";
 import { DeletePaymentButton } from "@/components/admin/finance/DeletePaymentButton";
 import { formatBDT, formatDate } from "@/lib/format";
 import { customerPaymentRepository } from "@/features/finance/repository";
+import { PaymentCoverage } from "@/components/admin/sales/PaymentCoverage";
+import { installmentRepository, saleRepository } from "@/features/sales/repository";
 import { customerRepository } from "@/features/customers/repository";
 import { projectRepository } from "@/features/projects/repository";
 import { canAccessProjectOptional } from "@/lib/projectScope";
@@ -78,6 +80,13 @@ export default async function AdminPaymentDetailPage({ params }: PageProps) {
   }
 
   const canManage = hasPermission(user.role, "finance.manage");
+  const coverage = customer
+    ? await Promise.all([saleRepository.list(), customerPaymentRepository.list(), installmentRepository.list()]).then(([sales, payments, installments]) => ({
+        sales: sales.filter((s) => s.customerId === customer.id),
+        payments: payments.filter((p) => p.customerId === customer.id),
+        installments,
+      }))
+    : null;
 
   return (
     <>
@@ -102,6 +111,8 @@ export default async function AdminPaymentDetailPage({ params }: PageProps) {
       />
 
       <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-2">
+        {customer && coverage && <PaymentCoverage payment={payment} customer={customer} {...coverage} />}
+
         <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4">
           <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Customer"}</AdminText></h2>
           {customer ? (

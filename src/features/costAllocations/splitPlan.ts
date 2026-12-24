@@ -21,6 +21,16 @@ export interface SplitOverride {
   value: number;
 }
 
+/** A split worked out ahead of time and kept unsent: exactly what was chosen on the planner. */
+export interface SplitDraft {
+  selected: string[];
+  basis: SplitBasis;
+  overrides: Record<string, SplitOverride>;
+  onTop: boolean;
+  /** Parking space id → the figure typed for it. */
+  parking: Record<string, string>;
+}
+
 export interface SplitUnit {
   id: string;
   sqft: number;

@@ -290,7 +290,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         details: [
           "Base price, floor premium, parking price, additional charges and discount are all recorded separately — the final sale price is calculated from them, never typed in directly.",
           "Recording a sale marks the unit \"Sold\" and creates the ownership record — this is the moment a Customer effectively becomes an Owner of that unit.",
-          "A sale's own page shows: PAYMENTS RECEIVED (sale price, received, remaining, % paid and every payment with date, purpose, method, reference and receipt no.), INSTALLMENTS (each with its status as of today), and two controls — Change the price and On the owner's portal.",
+          "A sale's own page shows: PAYMENTS RECEIVED (sale price, received, remaining, % paid and every payment with date, purpose, method, reference and receipt no.), INSTALLMENTS (each with its status as of today, counting the money received; while there are none, a one-step plan form), and two controls — Change the price and On the owner's portal.",
           "CHANGE THE PRICE: if the agreed price goes up or down after the sale (a discount, extra parking…), add a change with an amount and a reason. The original agreed price is never altered; each change is kept as a dated line (and can be removed), and the customer's remaining balance follows the new price. The owner sees the changes listed on their portal.",
           "ON THE OWNER'S PORTAL: the Hide from owner / Show to owner button switches that flat's price, payments and balance on or off for the owner, instantly and as often as you like. While hidden, the owner sees only a note to contact the office and no figures are sent to their page. It is ON by default.",
         ],
@@ -304,6 +304,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
           "Record the amount, method (cash/bank/mobile banking/card), and link it to a customer and project for accurate reporting.",
           "Choose WHICH FLAT the payment is for (the field appears once a customer is chosen). That is what lets the sale page and the owner's portal show Paid / Remaining per flat. The easiest way: open the sale and press Record payment — customer and flat are filled in for you.",
           "After you save a payment you land on its page, where Create receipt opens Statements & Notices with that payment's receipt ready: the amount received now, the total paid so far, the estimated remaining and the list of payments up to that receipt.",
+          "AFTER SAVING A PAYMENT — you do not have to mark installments yourself. The money fills the oldest unpaid ones first, and the payment page shows WHAT THIS MONEY SETTLED, what is left for the flat, and a Send thank-you on WhatsApp button (it opens WhatsApp with the message written; you press send). A client who has app access also gets a Payment received notice there, unless the flat is hidden from the owner.",
         ],
       },
       {
@@ -313,7 +314,8 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         summary: "Payment plan schedules — due dates and amounts a customer is expected to pay over time.",
         details: [
           "Status (pending/due-soon/paid/overdue) helps you see at a glance who needs a follow-up call.",
-          "Each installment belongs to a flat sale — choose it in \\\"Which flat sale is this installment for?\\\" (or press Add installment on the sale's own page). The owner then sees every installment on their portal with its live status: Paid, Overdue (past its due date), Due soon (within 7 days) or Upcoming. The status follows the calendar by itself; you only mark an installment Paid when it is paid.",
+          "Each installment belongs to a flat sale — choose it in \\\"Which flat sale is this installment for?\\\" (or press Add installment on the sale's own page). The owner then sees every installment on their portal with its live status: Paid, Overdue (past its due date), Due soon (within 7 days) or Upcoming. The status follows the calendar and the money received by itself — record the payment and you do not need to mark the installment.",
+          "WHOLE PLAN AT ONCE — open the sale. While it has no installments you see Make the whole plan at once: check the total price, write the booking money (or 0), the number of installments, the first date and how often, look at the preview and press Create. The last installment takes any leftover taka so the total is exact. A wrong plan can be taken away with Remove whole plan (not offered once an installment was marked paid by hand).",
         ],
       },
     ],
@@ -330,7 +332,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         details: [
           "WHEN TO USE IT — Whenever one cost has to be shared between the owners of a project (customers, shareholders and landowners who hold flats). It is NOT for money a customer pays for buying their flat — that is \"Payments received\" under Sales. Think of it this way: Payments received = the price of the flat. Budgets & cost splits = extra shared construction costs billed to owners.",
 
-          "THE WHOLE JOB IN 5 STEPS — (1) Sidebar → \"New budget split\" and answer 4 questions. (2) On the next screen choose which flats pay and how much each pays — you see the result live. (3) Press \"Save & send to clients\": every owner gets their amount and last date in their app. (4) As money arrives, press \"Record Payment\" on that owner's card. (5) When 100% is collected, press \"Mark Completed\"; press \"Archive\" to hide an old budget from the active list.",
+          "THE WHOLE JOB IN 5 STEPS — (1) Sidebar → \"New budget split\" and answer 4 questions. (2) On the next screen choose which flats pay and how much each pays — you see the result live. (3) Press \"Publish — send to owners\" (or \"Save plan — don't send yet\" to finish later): every owner gets their amount and last date in their app. (4) As money arrives, press \"Record Payment\" on that owner's card. (5) When 100% is collected, press \"Mark Completed\"; press \"Archive\" to hide an old budget from the active list.",
 
           "BEFORE YOU START — The flats must already have owners. Go to the project → Distribute tab and hand the flats to owners (customers who bought are already there). A flat with no owner is skipped: the company is treated as paying for its own unsold flats. If a flat's size is wrong, you can fix it on the screen in step 2 (see the pencil below).",
 
@@ -338,7 +340,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
 
           "STEP 1: \"MORE OPTIONS\" (you can ignore these) — Category (defaults to the name). Date of this budget (defaults to today). Late fine: either a flat taka amount or a percent of what is still unpaid, charged only after the last date (0 = no fine). \"How is it divided?\": \"Pick flats — you choose who pays and how\" (recommended, described below), \"Everyone by area, automatically\", \"Predefined unit ratio\", \"Tiered groups\". \"Also bill parking\": adds a parking amount box on the next screen.",
 
-          "STEP 2: THE DRAFT PAGE — At the top a blue line repeats what you are collecting, for what, in which project and by when, and says nothing is sent until you press Save. Below it is the planner. Left side = your choices. Right side = the live result.",
+          "STEP 2: THE DRAFT PAGE — At the top a blue line repeats what you are collecting, for what, in which project and by when, and says nothing is sent until you press Publish. Below it is the planner. At its top you can change the total to collect and the last date. Left side = your choices. Right side = the live result.",
 
           "STEP 2 · \"1 — Which flats pay?\" — Every owned flat is a card showing the flat number, owner's name, size (sqft) and what it will pay. Dark green = pays. White = left out. Tap a card to include/leave it out. Buttons above: \"All flats\", \"None\", and \"Every A flat\", \"Every B flat\"… (picks that position on every floor). Tap a floor's heading (\"FLOOR 3 · tap to select all\") to switch the whole floor on or off. Use this to bill only some floors or flats — for example only the flats that are above a certain floor.",
 
@@ -346,25 +348,35 @@ export const ADMIN_GUIDE: GuideGroup[] = [
 
           "STEP 2 · THE PENCIL ON EACH FLAT — Press the small pencil to open that flat's box right under its floor. (a) \"Size (sqft)\": type the real size. It changes the sums immediately and is SAVED ON THE FLAT as soon as you click out of the box, so every future budget uses the corrected size too (\"Back to …\" restores the old size). (b) \"How much should this flat pay?\": \"More by %\" (e.g. 10 = pays 10% more than its normal share), \"More by ৳\" (pays that many taka more), \"Exactly ৳\" (pays exactly this amount), \"Exactly % of total\" (pays that percent of the whole budget). Type a minus number for LESS. Press \"Set\". The other flats automatically cover the difference so the total stays correct. \"Back to automatic\" removes your change. Changed flats show a yellow pencil and a yellow chip appears under \"3\".",
 
+          "STEP 2 · TYPE ANY FLAT'S AMOUNT — In \"Each flat pays\" on the right, every amount is a box. Type a figure and that flat pays exactly that; empty the box to go back to automatic. The other flats share what is left of the total.",
+
+          "STEP 2 · \"SMALLEST FLAT PAYS\" (optional) — Under \"Should everyone pay the same?\" type what the smallest chosen flat should pay and press \"Fill the rest by size\". Every bigger flat pays more in proportion to its sqft, and the total changes to the sum. You can still retype any single flat afterwards.",
+
+          "PLAN NOW, SEND LATER — \"Save plan — don't send yet\" keeps the total, last date, chosen flats, typed amounts and parking. Nobody is billed or told. Open the same budget again whenever you like, change it, and publish when the time comes. Make one budget per construction stage (Piling, Foundation, and so on).",
+
+          "OLD UNPAID MONEY — Under \"Each owner pays\", an owner who still owes money from an earlier budget of the same project shows \"Earlier unpaid\" and the total to pay. The old bill stays where it is (record its payments there); it is only shown together with the new one, never added into the new bill.",
+
           "STEP 2 · PARKING (optional) — Shown when parking spaces exist. Type one amount in \"Same amount for every parking space\" or fill each space. Parking is billed ON TOP of the flat share, only to the owner who holds that space, and is added to that owner's single bill. Leave empty to bill no parking.",
 
           "STEP 2 · THE LIVE RESULT (right side) — \"What happens now\": one sentence, e.g. ৳40,00,000 is divided between 40 flats; on average each flat pays about ৳1,00,000. \"Each flat pays\": every flat with its amount and a bar (green = automatic, yellow = you changed it); click a row to open its pencil box. \"Each owner pays\": the total per owner (an owner with two flats pays for both) with the flats and sqft behind it. Green message \"Correct — adds up to the total\" = ready. A red message means something must be fixed, for example \"fixed amounts add up to more than the total\" or \"nobody is left to cover the difference\" — change a flat to \"Back to automatic\".",
 
           "STEP 2 · ROUNDING — Every amount is a whole taka. If dividing leaves 1–2 taka over, they are added to the largest flat that you did not set by hand, so the total is always exactly what you typed.",
 
-          "STEP 3 · \"SAVE & SEND TO CLIENTS\" — This is the only button that makes it real, and it can be done ONCE per budget. It: (1) creates one bill per owner (an owner with several flats gets one combined bill, with the flat-by-flat split kept inside); owners who would pay ৳0 get no bill; (2) sends each owner who has an app account a notification — \"New payment due … you need to pay ৳X by <date> (N days from now)\" — and the amount also appears in their Payments page; (3) shows a green banner: how many were sent and how many owners \"have no app access yet\". For those, open Customers and copy that person's link (the link icon) and send it on WhatsApp. If any flat size was changed, the new size is saved. Check the live result carefully first: there is no \"undo\"; mistakes after saving are corrected with Adjustments (below).",
+          "STEP 3 · \"PUBLISH — SEND TO OWNERS\" — This is the only button that makes it real, and it can be done ONCE per budget. It: (1) creates one bill per owner (an owner with several flats gets one combined bill, with the flat-by-flat split kept inside); owners who would pay ৳0 get no bill; (2) sends each owner who has an app account a notification — \"New payment due … you need to pay ৳X by <date> (N days from now)\" — and the amount also appears in their Payments page. Any earlier unpaid money is written in the same notice; (3) shows a green banner: how many were sent and how many owners \"have no app access yet\". For those, open Customers and copy that person's link (the link icon) and send it on WhatsApp. If any flat size was changed, the new size is saved. Check the live result carefully first: there is no \"undo\"; mistakes after publishing are corrected with Adjustments (below).",
+
+          "WHATSAPP, ONE OWNER AT A TIME — After publishing, the budget page lists \"Send each owner their own message\". Each message has only that owner's flats, amounts, parking, earlier unpaid money and the total to pay. Press WhatsApp beside a name, then press send in WhatsApp. There is no group list, so owners do not see each other's amounts.",
 
           "THE OTHER WAYS TO DIVIDE — \"Everyone by area, automatically\": each owner pays in proportion to the total sqft of their flats; you see a preview table and press \"Confirm & Generate\". \"Predefined unit ratio\": each flat's own allocation ratio decides the share (flats without one fall back to area). \"Tiered groups\": every flat starts from an equal share; you make named groups (tiers) and push a group up or down by a percent or taka amount; the other flats absorb the difference; if every flat is inside an adjusted tier and the changes do not add back to the total you get an error. These three have no flat-picking screen. For most jobs use \"Pick flats\".",
 
-          "AFTER YOU SAVE — Collection Dashboard: Target (what you typed), Allocated (what owners were billed, after any adjustments), Collected (money actually received), Outstanding (Allocated minus Collected — includes not-yet-due), Collection % (Collected ÷ Allocated), and counts of Fully Paid, Partial and Unpaid owners. All of these are recalculated from the real payments every time you open the page — never typed in.",
+          "AFTER YOU PUBLISH — Collection Dashboard: Target (what you typed), Allocated (what owners were billed, after any adjustments), Collected (money actually received), Outstanding (Allocated minus Collected — includes not-yet-due), Collection % (Collected ÷ Allocated), and counts of Fully Paid, Partial and Unpaid owners. All of these are recalculated from the real payments every time you open the page — never typed in.",
 
-          "INSTALLMENT PLAN (optional, after saving) — If owners may pay in parts, press the plan form: add rows, each with a Label (e.g. First half), a Mode (percent or fixed amount) and a Due date. If you use percentages they must add up to exactly 100. The plan is applied to every owner (their share is cut into the same parts). Only ONE plan per budget; it cannot be deleted once any payment has been recorded against it. When a plan exists, Record Payment asks which installment the money is for.",
+          "INSTALLMENT PLAN (optional, after publishing) — If owners may pay in parts, press the plan form: add rows, each with a Label (e.g. First half), a Mode (percent or fixed amount) and a Due date. If you use percentages they must add up to exactly 100. The plan is applied to every owner (their share is cut into the same parts). Only ONE plan per budget; it cannot be deleted once any payment has been recorded against it. When a plan exists, Record Payment asks which installment the money is for.",
 
           "OWNER CARDS: WHAT EVERY BUTTON DOES — Search box: find an owner or flat. Status filter: All / Paid / Partially Paid / Pending / Overdue (use it for \"who has not paid\"). Each card shows: Units, Sqft and share %, Payable, Paid, Outstanding, Fine (only if overdue), Total Due, Due Date, the unit breakdown, and any adjustments. \"Record Payment\": fields are Installment (only if a plan exists), Amount (cannot be more than what is outstanding), Date, Method (Cash, Bank Transfer, Cheque, Mobile Banking, Card), Reference (e.g. cheque number), Receipt Number. Saving it lowers Outstanding and the owner sees it in their app. \"Add Adjustment\": Type — Discount, Waiver, Additional Charge, Correction or Refund; Amount (type a positive number; discount, waiver and refund automatically REDUCE what the owner owes, the others add); Reason (required). The original bill is never changed — the adjustment is added next to it, so there is always a record.",
 
           "STATUS WORDS — Pending: nothing paid, not yet late. Partially Paid: some paid, not yet late. Paid: nothing outstanding. Overdue: something is outstanding and the last date has passed. FINE: only when Overdue. Fine = the flat taka amount you set, or the percent of what is still outstanding. \"Total Due\" = Outstanding + Fine. The fine is shown on the card but is not added into the dashboard's Outstanding or Collected figures. All of this is worked out live from today's date — nothing needs updating.",
 
-          "THE BADGE AT THE TOP — Draft (not saved yet), Upcoming (budget date in the future), Active (nothing collected yet), Partially funded, Fully funded (100% collected), Completed, Archived, Cancelled. \"Mark Completed\" appears only at 100% — closing the books is your decision, it never happens by itself. \"Archive\" hides the budget from the active list at any time.",
+          "THE BADGE AT THE TOP — Draft (not published yet), Upcoming (budget date in the future), Active (nothing collected yet), Partially funded, Fully funded (100% collected), Completed, Archived, Cancelled. \"Mark Completed\" appears only at 100% — closing the books is your decision, it never happens by itself. \"Archive\" hides the budget from the active list at any time.",
 
           "OVERDUE NOTICES — Sidebar → Reports → Owner contributions → \"Send Overdue Notices\" (shown only if something is overdue and you may manage notifications). It sends each owner with an overdue bill a notification with the amount, the original date and the fine. Pressing it again never double-sends: a bill that already got an overdue notice is skipped.",
 
@@ -736,6 +748,7 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         details: [
           "Each number is the speed 3 out of 4 real visits got (Google's standard): Fast / Needs work / Slow.",
           "\"Server answers\" is the hosting speed; \"Main content shows\" is what visitors feel most. Check \"Slowest pages\" to see where to improve.",
+          "WHAT TO DO — Under the numbers, the page says how to fix each slow one and which page it was measured on. With fewer than 30 visits, wait before spending money.",
           "Weaker phones and slow internet automatically get lite mode (no glass blur or slow photo zoom) so the site stays smooth. Add ?lite=1 or ?lite=0 to any address to force it on a test phone.",
           "Your own visits while signed in to the admin panel are not counted.",
         ],
@@ -811,12 +824,25 @@ export const ADMIN_GUIDE: GuideGroup[] = [
         details: ["Permissions are enforced on the server for every action, not just by hiding buttons — a role without a permission genuinely cannot perform that action, even by URL."],
       },
       {
+        label: "Email & Messages",
+        href: "/admin/settings/messages",
+        permission: "roles.manage",
+        summary: "The emails the website sends you, and the WhatsApp reminders written for clients: when they go and what they say.",
+        details: [
+          "MORNING NEWS — Comes only when something is new: a client newly late, one more late installment, 7, 15 or 30 days passed (then every 30), a new enquiry, an enquiry waiting over 2 days, or a security alert. Old debts are one line at the bottom.",
+          "WEEKLY SUMMARY — Everyone who owes money, once a week on the day you choose. If sending fails, it is tried again every hour until 1 pm.",
+          "CHANGE THE WORDING — Pick a message, type, and watch the live preview. The buttons such as {নাম} put in the client's own name or amount. Then press Save.",
+          "WHATSAPP — Four messages: coming due, gentle, reminder and firm. The system picks one by how many days late the client is. Nothing goes until you press send in WhatsApp.",
+          "STAY QUIET — Stop news about one client for 7, 15 or 30 days, for example when they have promised a date.",
+        ],
+      },
+      {
         label: "Security",
         href: "/admin/security",
         permission: "roles.manage",
         summary: "Who did what and when, sign-in history, and alerts about attacks or risky actions.",
         details: [
-          "EMAIL — Each new website enquiry is emailed at once, urgent security alerts as they happen, and a summary of enquiries, overdue installments and alerts every morning at 9.",
+          "EMAIL — Urgent security alerts are emailed as they happen and cannot be turned off. Every other email is set under Email & Messages.",
           "HISTORY — Every add, change and removal is written with the old and new value, the person, the device and the address. It cannot be edited or deleted from the panel, and the database refuses it too. If someone forces a change, the check at the top turns red and names the entry.",
           "ALERTS — Bots, password guessing, sign-in from a new device, role or password changes, backup download or restore, mass deletion and large money changes.",
           "WHAT THE SYSTEM DOES ITSELF — Blocks a bot or guessing address for a while, and pauses public forms for 30 minutes during a wide attack. It never deletes data or disables an account. You can unblock or reopen from this page.",

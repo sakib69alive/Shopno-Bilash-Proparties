@@ -42,6 +42,12 @@ import { projectRepository } from "@/features/projects/repository";
 import { unitRepository } from "@/features/units/repository";
 import { parkingRepository } from "@/features/parking/repository";
 import { floorRepository } from "@/features/floors/repository";
+import { OwnerMessages } from "@/components/admin/finance/OwnerMessages";
+import { dueTotal, earlierDues, ownerMessage } from "@/features/costAllocations/ownerStatement";
+import { bdWhatsAppNumber, whatsappHref } from "@/lib/contactLinks";
+import { customerRepository } from "@/features/customers/repository";
+import { shareholderRepository } from "@/features/shareholders/repository";
+import { landownerRepository } from "@/features/landowners/repository";
 import { SplitPlanner } from "@/components/admin/finance/SplitPlanner";
 import { landownerAllocationRepository } from "@/features/landowners/repository";
 import { resolveDocumentOwner } from "@/features/documents/resolveOwner";
@@ -85,11 +91,13 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
     );
   }
 
+  const previousDue: Record<string, number> = {};
   let project,
     contributionRows: ContributionRow[],
     draftPreview: AllocationPreview | { error: string } | null = null,
-    editableUnits: { id: string; unitNumber: string; ownerLabel: string; ownerHref?: string; sizeSqft: number; floorLabel: string; floorNumber: number }[] = [],
-    editableParking: { id: string; parkingNumber: string; ownerLabel: string }[] = [],
+    editableUnits: { id: string; unitNumber: string; ownerKey: string; ownerLabel: string; ownerHref?: string; sizeSqft: number; floorLabel: string; floorNumber: number }[] = [],
+    editableParking: { id: string; parkingNumber: string; ownerKey: string; ownerLabel: string }[] = [],
+    messages: { id: string; name: string; text: string; href?: string }[] = [],
     tiers: UnitTier[] = [],
     installments: GoalInstallment[] | undefined,
     goalStats,
@@ -161,6 +169,41 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
       }),
     );
 
+    const allAllocations = await costAllocationRepository.list();
+    if (allocation.status === "draft") {
+      for (const c of allContributions) {
+        const key = `${c.ownerType}:${c.ownerId}`;
+        previousDue[key] ??= dueTotal(earlierDues(c, allocation.projectId, id, allAllocations, allContributions, allAdjustments));
+      }
+    }
+
+    // After publishing: one ready message per owner, with their own flats only.
+    if (allocation.status === "generated") {
+      const repos = { customer: customerRepository, shareholder: shareholderRepository, landowner: landownerRepository };
+      const projectName = project?.name ?? "";
+      messages = await Promise.all(
+        contributions.map(async (c) => {
+          const row = contributionRows.find((r) => r.contributionId === c.id)!;
+          const flats = allUnitAllocations
+            .filter((ua) => ua.contributionId === c.id)
+            .map((ua) => ({ unitNumber: unitsById.get(ua.unitId)?.unitNumber ?? "—", sizeSqft: ua.sizeSqft, amount: ua.payableAmount.amount }));
+          const text = ownerMessage({
+            name: row.ownerName,
+            title: allocation.title,
+            project: projectName,
+            dueDate: c.dueDate,
+            flats,
+            parking: Math.max(0, c.payableAmount.amount - flats.reduce((s, f) => s + f.amount, 0)),
+            now: row.outstanding,
+            fine: row.fineAmount,
+            dues: earlierDues(c, allocation.projectId, id, allAllocations, allContributions, allAdjustments, c.createdAt),
+          });
+          const phone = bdWhatsAppNumber((await repos[c.ownerType].findById(c.ownerId))?.phone);
+          return { id: c.id, name: row.ownerName, text, href: phone ? whatsappHref(phone, text) : undefined };
+        }),
+      );
+    }
+
     // Budget raised "on top": who was given more or less than the normal share.
     if (allocation.originalAmount) {
       extraRows = contributions
@@ -183,23 +226,27 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
           projectUnits.map(async (unit) => {
             let ownerLabel = "Unowned (excluded)";
             let ownerHref: string | undefined;
+            let ownerKey = "";
             if (unit.customerId) {
+              ownerKey = `customer:${unit.customerId}`;
               const resolved = await resolveDocumentOwner("customer", unit.customerId);
               ownerLabel = resolved.label;
               ownerHref = resolved.href;
             } else if (unit.shareholderId) {
+              ownerKey = `shareholder:${unit.shareholderId}`;
               const resolved = await resolveDocumentOwner("shareholder", unit.shareholderId);
               ownerLabel = resolved.label;
               ownerHref = resolved.href;
             } else if (unit.landownerAllocationId) {
               const landownerAllocation = await landownerAllocationRepository.findById(unit.landownerAllocationId);
               if (landownerAllocation) {
+                ownerKey = `landowner:${landownerAllocation.landownerId}`;
                 const resolved = await resolveDocumentOwner("landowner", landownerAllocation.landownerId);
                 ownerLabel = resolved.label;
                 ownerHref = resolved.href;
               }
             }
-            return { id: unit.id, unitNumber: unit.unitNumber, ownerLabel, ownerHref, sizeSqft: unit.sizeSqft, floorLabel: floorsById.get(unit.floorId)?.label ?? "Flats", floorNumber: floorsById.get(unit.floorId)?.floorNumber ?? 0, owned: ownerLabel !== "Unowned (excluded)" };
+            return { id: unit.id, unitNumber: unit.unitNumber, ownerKey, ownerLabel, ownerHref, sizeSqft: unit.sizeSqft, floorLabel: floorsById.get(unit.floorId)?.label ?? "Flats", floorNumber: floorsById.get(unit.floorId)?.floorNumber ?? 0, owned: ownerLabel !== "Unowned (excluded)" };
           }),
         );
         editableUnits = resolvedUnits.filter((u) => u.owned);
@@ -210,6 +257,7 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
             projectParking.map(async (p) => ({
               id: p.id,
               parkingNumber: p.parkingNumber,
+              ownerKey: `${p.ownerType}:${p.ownerId}`,
               ownerLabel: (await resolveDocumentOwner(p.ownerType!, p.ownerId!)).label,
             })),
           );
@@ -274,7 +322,7 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
               {project ? <> in {project.name}</> : null}, to be paid by{" "}
               <span className="font-semibold">{formatDate(new Date(allocation.dueDate))}</span>.
             </p>
-            <p className="text-body-sm text-fg-muted mt-1"><AdminText>{"Choose who pays below. Nothing is sent to anyone until you press Save."}</AdminText></p>
+            <p className="text-body-sm text-fg-muted mt-1"><AdminText>{"Choose who pays below. Nothing is sent to anyone until you press Publish."}</AdminText></p>
           </div>
         )}
         <section className={"border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4" + (allocation.status === "draft" ? " hidden" : "")}>
@@ -329,6 +377,9 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
                   units={editableUnits}
                   parkingSpaces={editableParking}
                   defaultBasis={method === "fixed-unit" ? "equal" : "sqft"}
+                  dueDate={allocation.dueDate.slice(0, 10)}
+                  savedPlan={allocation.splitPlan}
+                  previousDue={previousDue}
                 />
               )
             ) : draftPreview && "error" in draftPreview ? (
@@ -424,6 +475,12 @@ export default async function CostAllocationDetailPage({ params, searchParams }:
                   </p>
                 </div>
               )}
+            </div>
+          )}
+
+          {canManage && messages.length > 0 && (
+            <div className="p-4 sm:p-6 pt-0">
+              <OwnerMessages messages={messages} />
             </div>
           )}
 

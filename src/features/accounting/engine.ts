@@ -205,6 +205,8 @@ export function unrecordedBookings(src: BookSources) {
   const groups = new Map<string, { customerId: string; projectId: string; booked: number; sales: Set<string> }>();
   for (const b of src.bookings ?? []) {
     if (b.status === "cancelled" || b.status === "expired") continue;
+    // A deleted client's leftover booking: nobody to collect from, and no page to link to.
+    if (!src.customerNames.has(b.customerId)) continue;
     const key = `${b.customerId}|${b.projectId}`;
     const g = groups.get(key) ?? { customerId: b.customerId, projectId: b.projectId, booked: 0, sales: new Set<string>() };
     g.booked += b.bookingAmount.amount;
@@ -216,6 +218,6 @@ export function unrecordedBookings(src: BookSources) {
       .filter((p) => p.customerId === g.customerId && (!p.projectId || p.projectId === g.projectId || (p.saleId && g.sales.has(p.saleId))))
       .reduce((s, p) => s + p.amount.amount, 0);
     const missing = Math.round((g.booked - received) * 100) / 100;
-    return missing > 0 ? [{ customerId: g.customerId, name: src.customerNames.get(g.customerId) ?? "?", missing }] : [];
+    return missing > 0 ? [{ customerId: g.customerId, name: src.customerNames.get(g.customerId)!, missing }] : [];
   });
 }

@@ -6,6 +6,8 @@ import { countsTowardActualCost } from "@/lib/transactionStatus";
 import { bdWhatsAppNumber } from "@/lib/contactLinks";
 import { filterToVisibleProjects, getVisibleProjectIds } from "@/lib/projectScope";
 import { paidAtPurchase } from "@/lib/purchasePaid";
+import { chatMessage } from "@/lib/email/templates";
+import { readEmailSettings } from "@/lib/email/store";
 import { loadBooks } from "@/features/accounting/data";
 import { balances, buildJournal, chartOfAccounts, statements, unrecordedBookings } from "@/features/accounting/engine";
 import type { Purchase } from "@/types/procurement";
@@ -29,6 +31,8 @@ export interface BriefingDebtor {
   remaining: number;
   /** Days since the oldest unpaid installment fell due (0 when nothing is overdue). */
   daysLate: number;
+  /** The installments that are overdue right now. */
+  lateIds: string[];
   /** The next installment not yet fully paid: its due date and what is still owed on it. */
   next?: { dueDate: string; amount: number };
   unitLabels: string[];
@@ -100,7 +104,7 @@ function add(split: BriefingSplit, method: unknown, amount: number) {
   split.total += amount;
 }
 
-export async function getSimbaBriefing(user: User, projectId?: string, now: Date = new Date()): Promise<SimbaBriefing> {
+export async function getSimbaBriefing(user: User, projectId?: string, now: Date = new Date(), mostDebtors = 8): Promise<SimbaBriefing> {
   const [salesAll, installmentsAll, paymentsAll, customers, units, projects, expensesAll, contractorAll, purchasesAll, adjustmentsAll, accounts] = await Promise.all([
     rows("sale"),
     rows("installment"),
@@ -159,6 +163,7 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
     const shares = allocateInstallments(own, summary.paid, now);
 
     let overdue = 0;
+    const lateIds: string[] = [];
     let oldest: string | undefined;
     let next: { dueDate: string; amount: number } | undefined;
     for (const i of own.sort((a, b) => a.dueDate.localeCompare(b.dueDate))) {
@@ -166,6 +171,7 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
       if (!share || share.remaining <= 0) continue;
       if (share.status === "overdue") {
         overdue += share.remaining;
+        lateIds.push(i.id);
         if (!oldest || i.dueDate < oldest) oldest = i.dueDate;
       } else {
         if (share.status === "due-soon") dueSoon += share.remaining;
@@ -188,11 +194,13 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
         overdue: 0,
         remaining: 0,
         daysLate: 0,
+        lateIds: [],
         unitLabels: [],
         href: `/admin/clients`,
         message: "",
       } as BriefingDebtor & { _oldest?: string });
     entry.overdue += overdue;
+    entry.lateIds.push(...lateIds);
     entry.remaining += summary.remaining;
     if (label) entry.unitLabels.push(label);
     if (oldest && (!entry._oldest || oldest < entry._oldest)) entry._oldest = oldest;
@@ -200,17 +208,11 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
     perClient.set(sale.customerId, entry);
   }
 
+  const words = (await readEmailSettings()).words;
   const debtors = [...perClient.values()]
     .map((d) => {
       const daysLate = d._oldest ? Math.max(0, Math.floor((now.getTime() - new Date(d._oldest + "T23:59:59").getTime()) / DAY)) : 0;
-      const first = d.name.split(/\s+/)[0] || d.name;
-      const flat = d.unitLabels.length ? ` for ${d.unitLabels.length === 1 ? "flat" : "flats"} ${d.unitLabels.join(", ")}` : "";
-      const message =
-        d.overdue > 0
-          ? `Dear ${first}, a gentle reminder from Shopno Bilash Properties: ${fmt(d.overdue)} is overdue${flat}${daysLate ? ` (${daysLate} days)` : ""}. Please arrange the payment at your earliest convenience. Thank you.`
-          : d.next
-            ? `Dear ${first}, a friendly reminder from Shopno Bilash Properties: your next payment of ${fmt(d.next.amount)}${flat} is due on ${d.next.dueDate}. Thank you.`
-            : `Dear ${first}, a reminder from Shopno Bilash Properties: ${fmt(d.remaining)} is still outstanding${flat}. Thank you.`;
+      const message = chatMessage({ ...d, daysLate }, words);
       const number = bdWhatsAppNumber(d.phone);
       return {
         customerId: d.customerId,
@@ -219,6 +221,7 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
         overdue: d.overdue,
         remaining: d.remaining,
         daysLate,
+        lateIds: d.lateIds,
         next: d.next,
         unitLabels: d.unitLabels,
         href: d.href,
@@ -228,7 +231,7 @@ export async function getSimbaBriefing(user: User, projectId?: string, now: Date
     })
     // Overdue first (biggest and oldest on top), then whoever is due soonest.
     .sort((a, b) => b.overdue - a.overdue || b.daysLate - a.daysLate || (a.next?.dueDate ?? "9999").localeCompare(b.next?.dueDate ?? "9999"))
-    .slice(0, 8);
+    .slice(0, mostDebtors);
 
   // ---------- money in ----------
   const monthKey = today.slice(0, 7);

@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { liveInstallmentStatus } from "@/lib/installmentStatus";
+import { installmentShares } from "@/lib/installmentCoverage";
+import type { CustomerPayment } from "@/types/finance/customer";
+import type { Installment, Sale } from "@/types/sales";
 
 /**
  * What needs a person's eyes right now, for Simba's "Today" tab and the red warning badge on its avatar.
@@ -37,7 +39,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const DAY = 86_400_000;
 
 export async function getSimbaAttention(): Promise<SimbaAttention> {
-  const [installments, sales, units, customers, users, reminders, leads, audit, projects, credentials] = await Promise.all([
+  const [installments, sales, units, customers, users, reminders, leads, audit, projects, credentials, payments] = await Promise.all([
     rows("installment"),
     rows("sale"),
     rows("unit"),
@@ -48,6 +50,7 @@ export async function getSimbaAttention(): Promise<SimbaAttention> {
     rows("auditLog"),
     rows("project"),
     prisma.ownerCredential.findMany({ select: { userId: true } }).catch(() => [] as { userId: string }[]),
+    rows("customerPayment"),
   ]);
 
   const today: SimbaItem[] = [];
@@ -56,9 +59,12 @@ export async function getSimbaAttention(): Promise<SimbaAttention> {
   const todayKey = now.toISOString().slice(0, 10);
 
   // ---- Today ----
-  const live = installments
-    .filter((i) => typeof i.dueDate === "string")
-    .map((i) => liveInstallmentStatus({ status: String(i.status), paidDate: i.paidDate as string | undefined, dueDate: String(i.dueDate) }, now));
+  const live = [...installmentShares(
+    sales as unknown as Sale[],
+    installments.filter((i) => typeof i.dueDate === "string") as unknown as Installment[],
+    payments as unknown as CustomerPayment[],
+    now,
+  ).values()].map((share) => share.status);
   const overdue = live.filter((s) => s === "overdue").length;
   const soon = live.filter((s) => s === "due-soon").length;
   if (overdue > 0) today.push({ id: "overdue", text: `${plural(overdue, "installment is", "installments are")} overdue — follow up or send a notice.`, href: "/admin/sales/installments", severity: "high" });

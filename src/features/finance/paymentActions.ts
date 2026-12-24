@@ -10,6 +10,9 @@ import { customerPaymentRepository } from "@/features/finance/repository";
 import { customerRepository } from "@/features/customers/repository";
 import { projectRepository } from "@/features/projects/repository";
 import { saleRepository } from "@/features/sales/repository";
+import { notificationRepository } from "@/features/notifications/repository";
+import { formatBDT, formatDate } from "@/lib/format";
+import { paymentsForSale, summarizeSale } from "@/lib/salePayments";
 import type { PaymentMethod } from "@/types/finance/customer";
 
 export interface PaymentFormState {
@@ -74,6 +77,34 @@ async function parsePaymentFields(formData: FormData) {
   } as const;
 }
 
+/**
+ * "We received your money" in the client's app. Nothing is sent for a flat whose figures are hidden from the owner,
+ * and a problem here never undoes or blocks the payment itself.
+ */
+async function tellClient(paymentId: string, customerId: string, amount: number, date: string): Promise<void> {
+  try {
+    const customer = await customerRepository.findById(customerId);
+    if (!customer?.userId) return;
+    const [allSales, payments] = await Promise.all([saleRepository.list(), customerPaymentRepository.list()]);
+    const sales = allSales.filter((s) => s.customerId === customerId);
+    const sale = sales.find((s) => paymentsForSale(s, sales, payments).some((p) => p.id === paymentId));
+    if (sale?.hideFromOwner) return;
+    const balance = sale ? ` Remaining for your flat: ${formatBDT(summarizeSale(sale, sales, payments).remaining)}.` : "";
+    await notificationRepository.create({
+      id: randomUUID(),
+      recipientUserId: customer.userId,
+      event: "payment.received",
+      channel: "in-app",
+      title: "Payment received",
+      body: `We received ${formatBDT(amount)} on ${formatDate(new Date(date))}.${balance} Thank you.`,
+      relatedEntityId: paymentId,
+      createdAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Payment notice not sent:", error);
+  }
+}
+
 export async function createPayment(_prevState: PaymentFormState, formData: FormData): Promise<PaymentFormState> {
   const user = await requireFinancePermission();
 
@@ -102,7 +133,10 @@ export async function createPayment(_prevState: PaymentFormState, formData: Form
 
   await recordAuditEvent({ actorUserId: user.id, action: "payment.create", entityType: "CustomerPayment", entityId: id });
 
+  await tellClient(id, fields.customerId, fields.amount, fields.date);
+
   revalidatePath("/admin/sales/payments");
+  revalidatePath("/portal", "layout");
   // Straight to the new payment, where "Create receipt" is one click away.
   redirect(`/admin/sales/payments/${id}`);
 }

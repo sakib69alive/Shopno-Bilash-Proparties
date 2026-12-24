@@ -13,7 +13,7 @@ export function DeleteCustomerButton({ id, name }: { id: string; name: string })
   const router = useRouter();
 
   function handleDelete() {
-    if (!window.confirm(`Delete "${name}"? This can't be undone.`)) return;
+    if (!window.confirm(`Delete "${name}"? Their open bookings will be cancelled and those flats freed. This can't be undone.`)) return;
     startTransition(async () => {
       await deleteCustomer(id);
       router.push("/admin/customers");

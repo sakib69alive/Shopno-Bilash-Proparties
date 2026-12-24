@@ -3,10 +3,11 @@ import { CheckCircle2, AlertTriangle, XCircle, MinusCircle } from "lucide-react"
 import { AdminText } from "@/components/admin/AdminLanguage";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { PermissionDeniedState } from "@/components/feedback/PermissionDeniedState";
+import { SpeedFixes } from "@/components/admin/visitors/SpeedFixes";
 import { Panel } from "@/components/admin/visitors/VisitorCharts";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
-import { formatMetric, getSpeedReport, rate, SPEED_METRICS, type SpeedGroup, type SpeedRating } from "@/features/visitors/speed";
+import { formatMetric, getSpeedReport, rate, SPEED_METRICS, type SpeedGroup, type SpeedMetricKey, type SpeedRating } from "@/features/visitors/speed";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +142,12 @@ export default async function AdminSpeedPage({ searchParams }: { searchParams: P
             </p>
           )}
         </section>
+
+        <SpeedFixes
+          ratings={Object.fromEntries(SPEED_METRICS.map((m) => [m.key, rate(m.key, headline.values[m.key])])) as Record<SpeedMetricKey, SpeedRating>}
+          spots={report.spots}
+          visits={report.total}
+        />
 
         <Panel title="Slowest pages" note="Pages with at least 3 measured visits, slowest first.">
           <GroupTable groups={report.slowestPages} first="Page" />

@@ -49,7 +49,7 @@ export function CustomersAdminExplorer({ customers, projectsByCustomer = {}, can
   const [isPending, startTransition] = useTransition();
 
   function handleDelete(customer: Customer) {
-    if (!window.confirm(`Delete "${customer.name}"? This can't be undone.`)) return;
+    if (!window.confirm(`Delete "${customer.name}"? Their open bookings will be cancelled and those flats freed. This can't be undone.`)) return;
     startTransition(() => {
       deleteCustomer(customer.id);
     });

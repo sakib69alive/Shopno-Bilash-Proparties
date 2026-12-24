@@ -1,5 +1,5 @@
 import { boundsOf, pointsAttr, rad, round1, textBox, textSize, wallLength, wallPolygon, wallPolygons } from "./geometry";
-import { INK, type CustomSymbol, type Doc, type Item, type Pt, type TextEl, type Wall } from "./types";
+import { INK, type CustomSymbol, type Doc, type El, type Item, type Pt, type TextEl, type Wall } from "./types";
 import { symbolById } from "./symbols";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -9,6 +9,16 @@ function symbolFor(item: Item, custom: CustomSymbol[]): { w: number; h: number; 
   if (built) return built;
   return custom.find((c) => c.id === item.symbol);
 }
+
+/** How high up a thing is drawn: the floor itself (tiles, grass, courts, parking marks), then carpets and mats on it, then everything that stands on those. */
+function layer(el: El): number {
+  if (el.type !== "item") return 2;
+  if (/^(tile-|court-)|^(lawn|park-bay|park-accessible|park-row)$/.test(el.symbol)) return 0;
+  return /^rug-|^(prayer|door|yoga)-mat$/.test(el.symbol) ? 1 : 2;
+}
+
+/** Back-to-front drawing order. A carpet added after the bed still goes under it; otherwise the order things were added is kept. */
+export const paintOrder = (els: El[]): El[] => [...els].sort((a, b) => layer(a) - layer(b));
 
 /** Transform that puts a symbol's native box (0,0,sw,sh) at the item's centre, size, rotation and flip. */
 /** The stretches of a wall (distance from its first end, in cm) taken up by doors and windows sitting in it. */
@@ -95,7 +105,7 @@ export interface ExportOptions {
  * origin at the top-left of the drawing's bounds), every element its own <g> with an id so it stays editable.
  */
 export function exportSvg(doc: Doc, opts: ExportOptions = {}): string {
-  const els = doc.els.filter((e) => !(opts.omitText && e.type === "text"));
+  const els = paintOrder(doc.els.filter((e) => !(opts.omitText && e.type === "text")));
   const b = boundsOf(els);
   const pad = opts.padding ?? 30;
   const x0 = b ? Math.floor(b.x0 - pad) : 0;

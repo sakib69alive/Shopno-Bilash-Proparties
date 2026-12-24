@@ -902,8 +902,9 @@
 html[data-lite] *,
 html[data-lite] *::before,
 html[data-lite] *::after {
-  /* "blur(0)" rather than "none": the CSS minifier drops a bare "none !important" pair here. */
-  backdrop-filter: blur(0) !important;
+  /* "unset" (= none). Not "blur(0)": any blur on every element traps fixed bars, drawers and full-screen views inside their parent.
+     Not "none": the CSS minifier drops a bare "none !important" pair here. */
+  backdrop-filter: unset !important;
 }
 html[data-lite] img,
 html[data-lite] picture {

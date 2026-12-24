@@ -223,7 +223,7 @@ export function Header({ settings }: { settings: CompanySettings | null }) {
                 <Link
                   href="/login"
                   className={cn(
-                    "hidden items-center gap-1.5 rounded-md px-2 text-body-sm font-medium transition-colors sm:flex",
+                    "hidden items-center gap-1.5 rounded-md px-2 text-body-sm font-medium transition-colors sm:flex lg:hidden",
                     tone === "inverted" ? "text-white/90 hover:bg-white/10" : "text-fg-muted hover:bg-surface hover:text-fg",
                   )}
                 >

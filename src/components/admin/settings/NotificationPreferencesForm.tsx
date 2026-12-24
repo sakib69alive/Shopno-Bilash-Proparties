@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { T } from "@/components/admin/accounting/T";
 import { AdminText } from "@/components/admin/AdminLanguage";
 import { PersistForm } from "@/components/ui/PersistForm";
 import { useActionState, useState } from "react";
@@ -43,7 +45,7 @@ function SubmitButton() {
   );
 }
 
-/** In-app only, functionally — email/SMS/WhatsApp toggles are presentational (no send infrastructure exists yet, see `NotificationProvider`), so they're marked "Coming soon" rather than pretending to work. */
+/** In-app notifications only. Emails have their own page, linked from here. */
 export function NotificationPreferencesForm({ preference }: NotificationPreferencesFormProps) {
   const [state, formAction] = useActionState<PreferenceFormState, FormData>(updateNotificationPreferences, {});
   const [mode, setMode] = useState(preference?.mode ?? "all");
@@ -70,13 +72,9 @@ export function NotificationPreferencesForm({ preference }: NotificationPreferen
       <div className="border-border flex flex-col gap-3 rounded-md border p-3">
         <Checkbox name="inAppEnabled" label="In-app notifications" defaultChecked={preference?.inAppEnabled ?? true} />
         <Checkbox name="reminderNotificationsEnabled" label="Reminder notifications" defaultChecked={preference?.reminderNotificationsEnabled ?? true} />
-        <Checkbox
-          name="emailEnabled"
-          label="Email notifications (coming soon)"
-          disabled
-          defaultChecked={preference?.emailEnabled ?? false}
-          description="No email delivery is configured yet — this will activate once it is."
-        />
+        <Link href="/admin/settings/messages" className="text-body-sm text-accent font-semibold underline underline-offset-4">
+          <T en="Emails and WhatsApp wording are set under Email & Messages" bn="Email আর WhatsApp-এর লেখা ঠিক করুন Email ও Message পাতায়" />
+        </Link>
       </div>
 
       <div>

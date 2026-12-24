@@ -8,13 +8,16 @@ import { AlertTriangle, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { formatBDT } from "@/lib/format";
-import { generateContributions, updateUnitSizes } from "@/features/costAllocations/actions";
-import { computeSplitOnTop, computeSplitPlan, type SplitBasis, type SplitOverride } from "@/features/costAllocations/splitPlan";
+import { T } from "@/components/admin/accounting/T";
+import { generateContributions, saveSplitPlan, updateUnitSizes } from "@/features/costAllocations/actions";
+import { computeSplitOnTop, computeSplitPlan, type SplitBasis, type SplitDraft, type SplitOverride } from "@/features/costAllocations/splitPlan";
 
 export interface PlannerUnit {
   id: string;
   unitNumber: string;
   ownerLabel: string;
+  /** "customer:<id>" and so on: what tells two owners with the same name apart. */
+  ownerKey: string;
   sizeSqft: number;
   floorLabel: string;
   floorNumber: number;
@@ -24,6 +27,7 @@ export interface PlannerParking {
   id: string;
   parkingNumber: string;
   ownerLabel: string;
+  ownerKey: string;
 }
 
 export interface SplitPlannerProps {
@@ -32,6 +36,10 @@ export interface SplitPlannerProps {
   units: PlannerUnit[];
   parkingSpaces: PlannerParking[];
   defaultBasis: SplitBasis;
+  dueDate: string;
+  savedPlan?: SplitDraft;
+  /** Unpaid money from this project's earlier splits, by owner key. */
+  previousDue: Record<string, number>;
 }
 
 const OWNER_TONES = ["bg-success", "bg-warning", "bg-info", "bg-error", "bg-accent"];
@@ -57,19 +65,25 @@ function positionOf(unitNumber: string): string | null {
  * anything is saved. The figures come from `computeSplitPlan`, so they always
  * add up to the total exactly.
  */
-export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpaces, defaultBasis }: SplitPlannerProps) {
-  const { t: adminCopy } = useUiLanguage();
+export function SplitPlanner({ costAllocationId, totalAmount: firstTotal, units, parkingSpaces, defaultBasis, dueDate: firstDueDate, savedPlan, previousDue }: SplitPlannerProps) {
+  const { t: adminCopy, locale } = useUiLanguage();
+  const bn = locale === "bn";
+  const [totalText, setTotalText] = useState(String(firstTotal));
+  const totalAmount = Math.round(Number(totalText) || 0);
+  const [dueDate, setDueDate] = useState(firstDueDate);
+  const [saved, setSaved] = useState(false);
+  const [smallest, setSmallest] = useState("");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(units.map((u) => u.id)));
-  const [basis, setBasis] = useState<SplitBasis>(defaultBasis);
-  const [overrides, setOverrides] = useState<Record<string, SplitOverride>>({});
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(savedPlan?.selected ?? units.map((u) => u.id)));
+  const [basis, setBasis] = useState<SplitBasis>(savedPlan?.basis ?? defaultBasis);
+  const [overrides, setOverrides] = useState<Record<string, SplitOverride>>(savedPlan?.overrides ?? {});
   const [focusId, setFocusId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState<SplitOverride["mode"]>("extraPercent");
   const [editValue, setEditValue] = useState("");
   // "Keep everyone else's amount": a custom amount is added ON TOP of the budget instead of being taken from the other flats.
-  const [onTop, setOnTop] = useState(false);
-  const [parkingAmounts, setParkingAmounts] = useState<Record<string, string>>({});
+  const [onTop, setOnTop] = useState(savedPlan?.onTop ?? false);
+  const [parkingAmounts, setParkingAmounts] = useState<Record<string, string>>(savedPlan?.parking ?? {});
   const [error, setError] = useState<string | undefined>();
   // Sizes typed in here (a flat that is really bigger or smaller than on file). They drive the sums on screen, and are saved to the flat when you press Save.
   const [sizes, setSizes] = useState<Record<string, number>>({});
@@ -121,19 +135,27 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
   const focus = focusId ? units.find((u) => u.id === focusId) : undefined;
   const invalidOverride = !!focus && !!editValue.trim() && !isValidOverride(editMode, editValue);
 
-  const ownerOrder = useMemo(() => [...new Set(sorted.map((u) => u.ownerLabel))], [sorted]);
+  const ownerOrder = useMemo(() => [...new Set(sorted.map((u) => u.ownerKey))], [sorted]);
   const ownerTotals = useMemo(() => {
-    const map = new Map<string, { amount: number; count: number; sqft: number }>();
+    const map = new Map<string, { label: string; amount: number; count: number; sqft: number; parking: number }>();
+    const rowFor = (key: string, label: string) => map.get(key) ?? map.set(key, { label, amount: 0, count: 0, sqft: 0, parking: 0 }).get(key)!;
     for (const u of chosen) {
-      const row = map.get(u.ownerLabel) ?? { amount: 0, count: 0, sqft: 0 };
-      row.amount += shown[u.id] ?? 0;
+      if (!(shown[u.id] > 0)) continue;
+      const row = rowFor(u.ownerKey, u.ownerLabel);
+      row.amount += shown[u.id];
       row.count += 1;
       row.sqft += sq(u);
-      map.set(u.ownerLabel, row);
+    }
+    for (const p of parkingSpaces) {
+      const value = Number(parkingAmounts[p.id]) || 0;
+      if (value <= 0) continue;
+      const row = rowFor(p.ownerKey, p.ownerLabel);
+      row.parking += value;
+      row.amount += value;
     }
     return [...map.entries()].sort((a, b) => b[1].amount - a[1].amount);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosen, shown, sizes]);
+  }, [chosen, shown, sizes, parkingAmounts]);
   const maxOwner = Math.max(1, ...ownerTotals.map(([, r]) => r.amount));
 
   function select(ids: string[], on: boolean) {
@@ -189,20 +211,72 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
     if (focusId === id) setEditValue("");
   }
 
+  const draft = (): SplitDraft => ({ selected: [...selected], basis, overrides, onTop, parking: parkingAmounts });
+
+  /** Changed sizes go on the flats first, then the plan itself. */
+  async function savePlan(): Promise<boolean> {
+    const changedSizes = Object.fromEntries(Object.entries(sizes).filter(([id, v]) => v !== units.find((u) => u.id === id)?.sizeSqft));
+    if (Object.keys(changedSizes).length > 0) {
+      const done = await updateUnitSizes(costAllocationId, changedSizes);
+      if (done.error) {
+        setError(done.error);
+        return false;
+      }
+    }
+    const result = await saveSplitPlan(costAllocationId, draft(), totalAmount, dueDate);
+    if (result.error) setError(result.error);
+    return !result.error;
+  }
+
+  function handleSave() {
+    setError(undefined);
+    startTransition(async () => {
+      if (!(await savePlan())) return;
+      setSaved(true);
+      router.refresh();
+    });
+  }
+
+  /** Smallest chosen flat pays the figure typed, every other flat more in proportion to its size; the total becomes their sum. */
+  function fillFromSmallest() {
+    const floor = Math.round(Number(smallest));
+    if (!(floor > 0) || chosen.length === 0) return;
+    if (chosen.some((u) => !(sq(u) > 0))) {
+      setError(bn ? "যেসব flat-এর size লেখা নেই, আগে সেগুলোর size দিন।" : "Give every chosen flat a size first.");
+      return;
+    }
+    const min = Math.min(...chosen.map(sq));
+    const next: Record<string, SplitOverride> = {};
+    let sum = 0;
+    for (const u of chosen) {
+      const value = Math.round((floor * sq(u)) / min);
+      next[u.id] = { mode: "amount", value };
+      sum += value;
+    }
+    setError(undefined);
+    setOverrides(next);
+    setOnTop(false);
+    setTotalText(String(sum));
+  }
+
+  function typeAmount(id: string, text: string) {
+    if (!text.trim()) return clearOverride(id);
+    if (!isValidOverride("amount", text)) return;
+    setOverrides((prev) => ({ ...prev, [id]: { mode: "amount", value: Math.round(Number(text)) } }));
+  }
+
   function handleConfirm() {
+    const collect = (topMode ? onTopPlan.newTotal : totalAmount) + parkingTotal;
+    const question = bn
+      ? `${ownerTotals.length} জন মালিকের কাছে মোট ${formatBDT(collect)} পাঠানো হবে। পাঠানোর পর আর বদলানো যাবে না। পাঠাবেন?`
+      : `Send ${formatBDT(collect)} to ${ownerTotals.length} owners? It cannot be changed afterwards.`;
+    if (!window.confirm(question)) return;
     setError(undefined);
     startTransition(async () => {
       const customUnitAmounts: Record<string, number> = {};
       for (const u of chosen) customUnitAmounts[u.id] = shown[u.id] ?? 0;
       const customParkingAmounts = Object.fromEntries(Object.entries(parkingAmounts).map(([k, v]) => [k, Number(v) || 0]));
-      const changedSizes = Object.fromEntries(Object.entries(sizes).filter(([id, v]) => v !== units.find((u) => u.id === id)?.sizeSqft));
-      if (Object.keys(changedSizes).length > 0) {
-        const saved = await updateUnitSizes(costAllocationId, changedSizes);
-        if (saved.error) {
-          setError(saved.error);
-          return;
-        }
-      }
+      if (!(await savePlan())) return;
       const result = await generateContributions(costAllocationId, customUnitAmounts, customParkingAmounts, topMode ? { baseUnitAmounts: onTopPlan.base } : undefined);
       if (result.error) {
         setError(result.error);
@@ -301,6 +375,17 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
           </div>
         )}
 
+        <div className="border-border bg-surface grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
+          <label className="text-label flex flex-col gap-1">
+            <T en="Total to share (BDT)" bn="মোট কত টাকা তুলবেন" />
+            <input type="number" min={1} value={totalText} onChange={(e) => setTotalText(e.target.value)} className="text-body border-border-strong bg-surface-raised focus:border-accent h-11 rounded-lg border px-3 outline-none" />
+          </label>
+          <label className="text-label flex flex-col gap-1">
+            <T en="Last date to pay" bn="টাকা দেওয়ার শেষ তারিখ" />
+            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="text-body border-border-strong bg-surface-raised focus:border-accent h-11 rounded-lg border px-3 outline-none" />
+          </label>
+        </div>
+
         <div className="border-border bg-surface flex flex-col gap-3 rounded-xl border p-4">
           <h3 className="text-label text-fg-subtle uppercase"><AdminText>{"1 · Which flats pay? (tap to choose)"}</AdminText></h3>
           <div className="flex flex-wrap gap-2">
@@ -380,6 +465,12 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
             <Chip active={basis === "equal"} onClick={() => setBasis("equal")}><AdminText>{"Yes — same for every flat"}</AdminText></Chip>
             <Chip active={basis === "sqft"} onClick={() => setBasis("sqft")}><AdminText>{"No — bigger flat pays more"}</AdminText></Chip>
           </div>
+          <div className="text-body-sm flex flex-wrap items-center gap-2">
+            <T en="Or: the smallest flat pays" bn="অথবা: সবচেয়ে ছোট flat দেবে" />
+            <input type="number" min={1} value={smallest} onChange={(e) => setSmallest(e.target.value)} placeholder="৳" aria-label={bn ? "সবচেয়ে ছোট flat-এর অঙ্ক" : "Amount for the smallest flat"} className="border-border-strong bg-surface-raised focus:border-accent h-9 w-32 rounded-md border px-2 text-right outline-none" />
+            <Chip onClick={fillFromSmallest}><T en="Fill the rest by size" bn="বাকিগুলো size অনুযায়ী বসান" /></Chip>
+          </div>
+          {chosen.some((u) => !(sq(u) > 0)) && <p className="text-body-sm text-warning"><T en="Some chosen flats have no size, so they get nothing by area. Tap the pencil to add it." bn="কিছু flat-এর size লেখা নেই, তাই size অনুযায়ী ভাগে তারা কিছু পাবে না। পেন্সিল চেপে size দিন।" /></p>}
           {perSqftNote && (
             <p className="text-body-sm text-warning">Heads up: with the same amount per flat, a small flat pays much more per sqft than a big one. Switch to &ldquo;By area&rdquo; or set a custom amount on the small/big flats.</p>
           )}
@@ -478,7 +569,7 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
                 </>}
           </p>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <Stat label={topMode ? "New total to collect" : "Total to collect"} value={formatBDT(topMode ? onTopPlan.newTotal : totalAmount)} />
+            <Stat label={topMode ? "New total to collect" : "Total to collect"} value={formatBDT((topMode ? onTopPlan.newTotal : totalAmount) + parkingTotal)} />
             <Stat label="Flats paying" value={String(chosen.length)} />
           </div>
           {topMode ? (
@@ -507,17 +598,23 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
                 const custom = !!overrides[u.id];
                 return (
                   <li key={u.id}>
-                    <button
-                      type="button"
-                      onClick={() => openEditor(u)}
+                    <div
                       title={sq(u) > 0 ? `${formatBDT(Math.round(amount / sq(u)))} per sqft${custom ? " · custom" : ""}` : undefined}
-                      className="bg-surface hover:border-accent w-full rounded-lg border border-transparent px-3 py-2 text-left transition-colors"
+                      className="bg-surface w-full rounded-lg px-3 py-2"
                     >
-                      <span className="flex items-baseline justify-between gap-2">
+                      <span className="flex items-center justify-between gap-2">
                         <span className="text-body-sm min-w-0 truncate">
                           <span className="font-semibold">{u.unitNumber}</span> <span className="text-fg-subtle">· {u.ownerLabel}</span>
                         </span>
-                        <span className="text-body-sm shrink-0 font-semibold tabular-nums">{formatBDT(amount)}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          value={overrides[u.id]?.mode === "amount" ? overrides[u.id].value : ""}
+                          placeholder={String(amount)}
+                          onChange={(e) => typeAmount(u.id, e.target.value)}
+                          aria-label={`${u.unitNumber} ${bn ? "-এর অঙ্ক" : "amount"}`}
+                          className={cn("text-body-sm bg-surface-raised focus:border-accent h-8 w-28 shrink-0 rounded-md border px-2 text-right font-semibold tabular-nums outline-none placeholder:text-fg", custom ? "border-warning" : "border-border-strong")}
+                        />
                       </span>
                       <span className="bg-border mt-1.5 block h-1.5 overflow-hidden rounded-full">
                         <span
@@ -525,7 +622,7 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
                           style={{ width: `${Math.max(2, (amount / maxAmount) * 100)}%` }}
                         />
                       </span>
-                    </button>
+                    </div>
                   </li>
                 );
               })}
@@ -542,7 +639,7 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
               {ownerTotals.map(([owner, row]) => (
                 <li key={owner} className="bg-surface rounded-lg px-3 py-2">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-body-sm min-w-0 truncate font-semibold">{owner}</span>
+                    <span className="text-body-sm min-w-0 truncate font-semibold">{row.label}</span>
                     <span className="text-body-sm shrink-0 font-semibold tabular-nums">{formatBDT(row.amount)}</span>
                   </span>
                   <span className="bg-border mt-1.5 block h-1.5 overflow-hidden rounded-full">
@@ -553,17 +650,27 @@ export function SplitPlanner({ costAllocationId, totalAmount, units, parkingSpac
                   </span>
                   <span className="text-caption text-fg-subtle">
                     {row.count}<AdminText>{" flat"}</AdminText>{row.count === 1 ? "" : "s"} · {row.sqft.toLocaleString("en-US")}<AdminText>{" sqft"}</AdminText>
+                    {row.parking > 0 && <> · parking {formatBDT(row.parking)}</>}
                   </span>
+                  {previousDue[owner] > 0 && (
+                    <span className="text-caption text-warning block">
+                      <T en="Earlier unpaid" bn="আগের বাকি" /> {formatBDT(previousDue[owner])} · <T en="total to pay" bn="সব মিলিয়ে" /> <b>{formatBDT(row.amount + previousDue[owner])}</b>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <Button type="button" onClick={handleConfirm} loading={isPending} disabled={chosen.length === 0 || invalidOverride || (!topMode && !!plan.error)} className="w-full">
-          <AdminText>{"Save & send to clients"}</AdminText>
+        <Button type="button" variant="outline" onClick={handleSave} loading={isPending} disabled={totalAmount <= 0 || !dueDate} className="w-full">
+          <T en="Save plan — don't send yet" bn="Plan রেখে দিন — এখন পাঠাবেন না" />
         </Button>
-        <p className="text-caption text-fg-subtle text-center"><AdminText>{"Each owner gets the amount and last date in their app."}</AdminText></p>
+        {saved && <p role="status" className="text-caption text-success text-center"><T en="Saved. Nobody has been told; come back and publish when you like." bn="রাখা হয়েছে। কাউকে জানানো হয়নি; যখন ইচ্ছা এসে পাঠাবেন।" /></p>}
+        <Button type="button" onClick={handleConfirm} loading={isPending} disabled={chosen.length === 0 || totalAmount <= 0 || !dueDate || invalidOverride || (!topMode && !!plan.error)} className="w-full">
+          <T en="Publish — send to owners" bn="Publish — মালিকদের পাঠান" />
+        </Button>
+        <p className="text-caption text-fg-subtle text-center"><T en="Each owner gets their amount, last date and any earlier dues in their app." bn="প্রত্যেক মালিক নিজের অঙ্ক, শেষ তারিখ আর আগের বাকি app-এ পাবেন।" /></p>
       </aside>
     </div>
   );

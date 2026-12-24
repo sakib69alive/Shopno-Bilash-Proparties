@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { customerRepository } from "@/features/customers/repository";
+import { bookingRepository } from "@/features/sales/repository";
+import { unitRepository } from "@/features/units/repository";
 import type { CustomerStatus } from "@/types/customer";
 
 export interface CustomerFormState {
@@ -132,9 +134,21 @@ export async function deleteCustomer(id: string): Promise<void> {
   const existing = await customerRepository.findById(id);
   if (!existing) return;
 
+  // Their open bookings go with them; otherwise the flat stays held for a client who no longer exists.
+  const open = (await bookingRepository.list()).filter((b) => b.customerId === id && ["reserved", "booked", "confirmed"].includes(b.status));
+  for (const booking of open) {
+    const now = new Date().toISOString();
+    await bookingRepository.update(booking.id, { status: "cancelled", cancelledAt: now, cancelledReason: "Client was deleted", updatedBy: user.id, updatedAt: now });
+    const unit = await unitRepository.findById(booking.unitId);
+    if (unit && (unit.status === "reserved" || unit.status === "booked")) await unitRepository.update(booking.unitId, { status: "available" });
+    await recordAuditEvent({ actorUserId: user.id, action: "booking.cancel", entityType: "Booking", entityId: booking.id });
+  }
+
   await customerRepository.remove(id);
 
   await recordAuditEvent({ actorUserId: user.id, action: "customer.delete", entityType: "Customer", entityId: id });
 
   revalidatePath("/admin/customers");
+  revalidatePath("/admin/sales/bookings");
+  revalidatePath("/admin/properties");
 }

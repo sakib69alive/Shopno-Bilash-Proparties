@@ -26,6 +26,8 @@ export interface EmailContent {
   intro?: string;
   urgent?: boolean;
   blocks: EmailBlock[];
+  /** Last words, after the figures and before the buttons. */
+  closing?: string;
   buttons?: EmailLink[];
 }
 
@@ -66,7 +68,7 @@ function block(b: EmailBlock): string {
   return table(b.items.map(item).join(""));
 }
 
-function html(c: EmailContent): string {
+function html(c: EmailContent, now: Date): string {
   const buttons = (c.buttons ?? [])
     .map((b, i) => link(b, `display:inline-block;margin:0 8px 10px 0;padding:13px 24px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1.5px solid ${INK};${i === 0 ? `background:${INK};color:#ffffff` : `background:#ffffff;color:${INK}`}`))
     .join("");
@@ -83,17 +85,18 @@ ${table(
 <div style="padding:30px 28px 26px">
 <p style="margin:0">${label}</p>
 <h1 style="margin:16px 0 0;font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-0.3px;color:${INK}">${esc(c.title)}</h1>
-${c.intro ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.7;color:${MUTED}">${esc(c.intro)}</p>` : ""}
+${c.intro ? `<p style="margin:10px 0 0;font-size:15px;line-height:1.7;white-space:pre-line;color:${MUTED}">${esc(c.intro)}</p>` : ""}
 ${c.blocks.map(block).join("\n")}
+${c.closing ? `<p style="margin:28px 0 0;font-size:15px;line-height:1.7;white-space:pre-line">${esc(c.closing)}</p>` : ""}
 ${buttons ? `<div style="margin-top:30px">${buttons}</div>` : ""}
 </div>
-<div style="padding:18px 28px;border-top:1px solid ${LINE};font-size:12px;line-height:1.8;color:${MUTED}"><strong style="color:${INK}">Shopno Bilash Properties</strong><br>${esc(dhakaTime())} (Dhaka) · Website থেকে স্বয়ংক্রিয়ভাবে পাঠানো</div>
+<div style="padding:18px 28px;border-top:1px solid ${LINE};font-size:12px;line-height:1.8;color:${MUTED}"><strong style="color:${INK}">Shopno Bilash Properties</strong><br>${esc(dhakaTime(now))} (Dhaka) · Website থেকে স্বয়ংক্রিয়ভাবে পাঠানো</div>
 </div></td></tr>`,
 )}
 </body></html>`;
 }
 
-function text(c: EmailContent): string {
+function text(c: EmailContent, now: Date): string {
   const lines = [c.title, ...(c.intro ? [c.intro] : [])];
   for (const b of c.blocks) {
     if ("heading" in b) lines.push("", `■ ${b.heading}`);
@@ -103,8 +106,9 @@ function text(c: EmailContent): string {
     else if ("stats" in b) lines.push("", ...b.stats.map(([l, v]) => `${l}: ${v}`));
     else lines.push(...b.items.map((i) => `- ${[i.title, i.detail, i.value, i.link?.href].filter(Boolean).join(" | ")}`));
   }
-  lines.push("", ...(c.buttons ?? []).map((b) => `${b.label}: ${b.href}`), "", `Shopno Bilash Properties · ${dhakaTime()} (Dhaka)`);
+  if (c.closing) lines.push("", c.closing);
+  lines.push("", ...(c.buttons ?? []).map((b) => `${b.label}: ${b.href}`), "", `Shopno Bilash Properties · ${dhakaTime(now)} (Dhaka)`);
   return lines.join("\n");
 }
 
-export const renderEmail = (content: EmailContent) => ({ html: html(content), text: text(content) });
+export const renderEmail = (content: EmailContent, now = new Date()) => ({ html: html(content, now), text: text(content, now) });

@@ -11,7 +11,9 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/Button";
 import { DeleteInstallmentButton } from "@/components/admin/sales/DeleteInstallmentButton";
 import { formatBDT, formatDate } from "@/lib/format";
-import { installmentRepository } from "@/features/sales/repository";
+import { customerPaymentRepository } from "@/features/finance/repository";
+import { installmentShares, storedStatus } from "@/lib/installmentCoverage";
+import { installmentRepository, saleRepository } from "@/features/sales/repository";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -55,6 +57,8 @@ export default async function AdminInstallmentDetailPage({ params }: PageProps) 
   }
 
   if (!installment) notFound();
+  const [allRows, sales, payments] = await Promise.all([installmentRepository.list(), saleRepository.list(), customerPaymentRepository.list()]);
+  const share = installmentShares(sales, allRows, payments).get(installment.id)!;
 
   const canUpdate = hasPermission(user.role, "sales.update");
   const canDelete = hasPermission(user.role, "sales.delete");
@@ -69,7 +73,7 @@ export default async function AdminInstallmentDetailPage({ params }: PageProps) 
         ]}
         secondaryActions={
           <div className="flex items-center gap-2">
-            <StatusBadge status={installment.status} />
+            <StatusBadge status={storedStatus(share)} />
             {canUpdate && (
               <Link href={`/admin/sales/installments/${installment.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <Pencil aria-hidden className="size-3.5" />
@@ -95,7 +99,8 @@ export default async function AdminInstallmentDetailPage({ params }: PageProps) 
         <section className="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-4">
           <h2 className="text-label text-fg-subtle uppercase"><AdminText>{"Payment"}</AdminText></h2>
           <div className="grid grid-cols-2 gap-4">
-            <Fact label="Paid Date" value={installment.paidDate ? formatDate(new Date(installment.paidDate)) : "Not paid yet"} />
+            <Fact label="Paid Date" value={installment.paidDate ? formatDate(new Date(installment.paidDate)) : share.status === "paid" ? "Covered by payments" : "Not paid yet"} />
+            {share.paidAmount > 0 && share.remaining > 0 && <Fact label="Paid so far" value={`${formatBDT(share.paidAmount)} · ${formatBDT(share.remaining)} left`} />}
           </div>
         </section>
 

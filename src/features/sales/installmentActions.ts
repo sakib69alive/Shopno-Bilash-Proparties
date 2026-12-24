@@ -7,6 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { installmentRepository, saleRepository } from "@/features/sales/repository";
+import { buildPlan } from "@/lib/installmentPlan";
+import { canAccessProject } from "@/lib/projectScope";
+import { installmentsOfSale } from "@/lib/salePayments";
 import type { InstallmentStatus } from "@/types/sales";
 
 export interface InstallmentFormState {
@@ -84,6 +87,62 @@ export async function createInstallment(
   if (fields.saleId) revalidatePath(`/admin/sales/${fields.saleId}`);
   revalidatePath("/portal", "layout");
   redirect(fields.saleId ? `/admin/sales/${fields.saleId}` : "/admin/sales/installments");
+}
+
+/** A sale's whole schedule in one go. Refused when it already has installments, so nothing is ever doubled. */
+export async function createInstallmentPlan(saleId: string, _prevState: InstallmentFormState, formData: FormData): Promise<InstallmentFormState> {
+  const user = await requireSalesPermission("sales.create");
+  const sale = await saleRepository.findById(saleId);
+  if (!sale || !canAccessProject(user, sale.projectId)) return { error: "That sale no longer exists." };
+  if (installmentsOfSale(await installmentRepository.list(), saleId).length) return { error: "This sale already has installments." };
+
+  const number = (name: string) => Number(formData.get(name) || 0);
+  const plan = buildPlan({
+    total: number("total"),
+    downPayment: number("downPayment"),
+    downDate: String(formData.get("downDate") ?? ""),
+    count: number("count"),
+    firstDate: String(formData.get("firstDate") ?? ""),
+    everyMonths: number("everyMonths"),
+  });
+  if ("error" in plan) return { error: plan.error };
+
+  const now = new Date().toISOString();
+  for (const row of plan.rows) {
+    await installmentRepository.create({
+      id: randomUUID(),
+      saleId,
+      contractId: saleId,
+      installmentNumber: row.number,
+      dueDate: row.dueDate,
+      amount: { amount: row.amount, currency: "BDT" },
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+      createdBy: user.id,
+    });
+  }
+  await recordAuditEvent({ actorUserId: user.id, action: "installment.plan.create", entityType: "Sale", entityId: saleId, newValue: { installments: plan.rows.length } });
+
+  revalidatePath("/admin/sales/installments");
+  revalidatePath(`/admin/sales/${saleId}`);
+  revalidatePath("/portal", "layout");
+  return {};
+}
+
+/** Takes a whole schedule away again. Not offered once any installment was marked paid by hand. */
+export async function removeInstallmentPlan(saleId: string): Promise<void> {
+  const user = await requireSalesPermission("sales.delete");
+  const sale = await saleRepository.findById(saleId);
+  if (!sale || !canAccessProject(user, sale.projectId)) return;
+  const rows = installmentsOfSale(await installmentRepository.list(), saleId);
+  if (rows.some((i) => i.status === "paid" || i.paidDate)) return;
+  for (const row of rows) await installmentRepository.remove(row.id);
+  await recordAuditEvent({ actorUserId: user.id, action: "installment.plan.delete", entityType: "Sale", entityId: saleId, newValue: { installments: rows.length } });
+
+  revalidatePath("/admin/sales/installments");
+  revalidatePath(`/admin/sales/${saleId}`);
+  revalidatePath("/portal", "layout");
 }
 
 export async function updateInstallment(

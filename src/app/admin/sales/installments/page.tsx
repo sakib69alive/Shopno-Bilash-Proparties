@@ -8,7 +8,9 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { buttonVariants } from "@/components/ui/Button";
 import { InstallmentsAdminExplorer } from "@/components/admin/sales/InstallmentsAdminExplorer";
-import { installmentRepository } from "@/features/sales/repository";
+import { customerPaymentRepository } from "@/features/finance/repository";
+import { installmentShares, storedStatus } from "@/lib/installmentCoverage";
+import { installmentRepository, saleRepository } from "@/features/sales/repository";
 
 /**
  * Admin Step 21 — Installments Foundation. Reads `installmentRepository`
@@ -29,7 +31,9 @@ export default async function AdminInstallmentsPage() {
 
   let installments;
   try {
-    installments = await installmentRepository.list();
+    const [rows, sales, payments] = await Promise.all([installmentRepository.list(), saleRepository.list(), customerPaymentRepository.list()]);
+    const shares = installmentShares(sales, rows, payments);
+    installments = rows.map((i) => ({ ...i, status: storedStatus(shares.get(i.id)!) }));
   } catch {
     return (
       <div className="p-4 sm:p-6">

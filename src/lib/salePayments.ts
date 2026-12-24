@@ -53,3 +53,7 @@ export function summarizeSale(sale: Sale, customerSales: Sale[], payments: Custo
     payments: own,
   };
 }
+
+/** The installments filed under a sale (older rows carry the sale only as their contract reference). */
+export const installmentsOfSale = <T extends { saleId?: string; contractId: string }>(rows: T[], saleId: string) =>
+  rows.filter((i) => i.saleId === saleId || (!i.saleId && i.contractId === saleId));

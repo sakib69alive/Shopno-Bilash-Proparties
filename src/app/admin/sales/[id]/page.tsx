@@ -22,6 +22,7 @@ import { customerPaymentRepository } from "@/features/finance/repository";
 import { installmentRepository } from "@/features/sales/repository";
 import { INSTALLMENT_STATUS_LABEL, allocateInstallments } from "@/lib/installmentStatus";
 import { summarizeSale } from "@/lib/salePayments";
+import { InstallmentPlanForm, RemovePlanButton } from "@/components/admin/sales/InstallmentPlanForm";
 import { OWNER_PAYMENT_METHOD_LABEL } from "@/lib/ownerFriendlyLabels";
 
 interface PageProps {
@@ -264,7 +265,9 @@ export default async function AdminSaleDetailPage({ params }: PageProps) {
                 </Link>
               )}
             </div>
-            {saleInstallments.length === 0 ? (
+            {saleInstallments.length === 0 && hasPermission(user.role, "sales.create") ? (
+              <InstallmentPlanForm saleId={sale.id} price={paymentSummary.price} saleDate={sale.saleDate} />
+            ) : saleInstallments.length === 0 ? (
               <p className="text-body-sm text-fg-subtle border-border rounded-lg border border-dashed p-4"><AdminText>{"No installment is scheduled for this sale yet. Once added, the owner sees each one with its live status."}</AdminText></p>
             ) : (
               <div className="border-border overflow-x-auto scrollbar-none rounded-lg border">
@@ -301,6 +304,12 @@ export default async function AdminSaleDetailPage({ params }: PageProps) {
               </div>
             )}
           </section>
+        )}
+
+        {canDelete && saleInstallments.length > 1 && !saleInstallments.some((i) => i.status === "paid" || i.paidDate) && (
+          <div className="lg:col-span-2 -mt-3">
+            <RemovePlanButton saleId={sale.id} count={saleInstallments.length} />
+          </div>
         )}
 
         {paymentSummary && hasPermission(user.role, "sales.update") && (

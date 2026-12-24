@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { recordAuditEvent } from "@/features/audit/repository";
 import {
+  contributionAdjustmentRepository,
   costAllocationRepository,
   ownerContributionRepository,
   contributionPaymentRepository,
@@ -27,6 +28,8 @@ import { parkingRepository } from "@/features/parking/repository";
 import { resolveDocumentOwner } from "@/features/documents/resolveOwner";
 import { canAccessProject } from "@/lib/projectScope";
 import { reconcileRounding } from "@/features/costAllocations/rounding";
+import { dueTotal, earlierDues } from "@/features/costAllocations/ownerStatement";
+import type { SplitDraft } from "@/features/costAllocations/splitPlan";
 import {
   resolveAllocationMethod,
   computeSqftShares,
@@ -335,6 +338,33 @@ export async function previewContributions(
 }
 
 /**
+ * Keeps a split for later: the amount, last date and everything chosen on the planner. Nobody is billed or told anything,
+ * and it can be changed and saved again as often as needed until it is published.
+ */
+export async function saveSplitPlan(costAllocationId: string, plan: SplitDraft, totalAmount: number, dueDate: string): Promise<{ error?: string }> {
+  const user = await requireFinancePermission();
+
+  const allocation = await costAllocationRepository.findById(costAllocationId);
+  if (!allocation || !canAccessProject(user, allocation.projectId)) return { error: "This allocation no longer exists." };
+  if (allocation.status !== "draft") return { error: "Contributions have already been generated for this allocation." };
+  if (!Number.isInteger(totalAmount) || totalAmount <= 0) return { error: "Enter the total in whole taka." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) return { error: "Enter a last date for payment." };
+
+  await costAllocationRepository.update(allocation.id, {
+    splitPlan: plan,
+    totalAmount: { amount: totalAmount, currency: "BDT" },
+    dueDate,
+    updatedBy: user.id,
+    updatedAt: new Date().toISOString(),
+  });
+  await recordAuditEvent({ actorUserId: user.id, action: "costAllocation.plan.save", entityType: "CostAllocation", entityId: allocation.id, newValue: { totalAmount, dueDate } });
+
+  revalidatePath(`/admin/finance/cost-allocations/${allocation.id}`);
+  revalidatePath("/admin/finance/cost-allocations");
+  return {};
+}
+
+/**
  * The core engine — splits `CostAllocation.totalAmount` across every owned
  * unit's owner in the project via the allocation's chosen method. Generates
  * once; an allocation that's already `"generated"` refuses to run again, so
@@ -363,8 +393,11 @@ export async function generateContributions(
     return { error: "No owned units found in this project — nothing to allocate." };
   }
 
-  // Normally the amounts must add up to the budget. With "on top" the budget becomes whatever they add up to.
-  const budget = onTop ? Math.round(rawShares.reduce((sum, r) => sum + r.rawAmount, 0)) : allocation.totalAmount.amount;
+  // Normally the flats' amounts must add up to the budget; parking is billed on top of it. With "on top" the budget becomes whatever everything adds up to.
+  const parkingOf = (share: RawOwnerShare) => Math.round((share.parkingAmounts ?? []).reduce((sum, p) => sum + p.rawAmount, 0));
+  const budget = onTop
+    ? Math.round(rawShares.reduce((sum, r) => sum + r.rawAmount, 0))
+    : allocation.totalAmount.amount + rawShares.reduce((sum, r) => sum + parkingOf(r), 0);
   const reconciled = reconcileRounding(
     rawShares.map((s) => ({ key: s.key, amount: s.rawAmount })),
     budget,
@@ -410,7 +443,7 @@ export async function generateContributions(
     if (share.unitAmounts.length > 0) {
       const unitReconciled = reconcileRounding(
         share.unitAmounts.map((ua) => ({ key: ua.unit.id, amount: ua.rawAmount })),
-        payableAmount,
+        payableAmount - parkingOf(share),
       );
       for (const ua of share.unitAmounts) {
         const unitPayable = unitReconciled.get(ua.unit.id) ?? 0;
@@ -435,7 +468,7 @@ export async function generateContributions(
 
   await costAllocationRepository.update(
     allocation.id,
-    onTop && budget !== allocation.totalAmount.amount
+    budget !== allocation.totalAmount.amount
       ? { status: "generated", totalAllocatedSqft, originalAmount: allocation.totalAmount, totalAmount: { amount: budget, currency: "BDT" } }
       : { status: "generated", totalAllocatedSqft },
   );
@@ -451,7 +484,13 @@ export async function generateContributions(
   let notified = 0;
   let withoutApp = 0;
   const dueText = formatDate(new Date(allocation.dueDate));
+  const [allAllocations, allContributions, allAdjustments] = await Promise.all([
+    costAllocationRepository.list(),
+    ownerContributionRepository.list(),
+    contributionAdjustmentRepository.list(),
+  ]);
   for (const item of issued) {
+    const owed = dueTotal(earlierDues(item, allocation.projectId, allocation.id, allAllocations, allContributions, allAdjustments));
     const repo = item.ownerType === "customer" ? customerRepository : item.ownerType === "shareholder" ? shareholderRepository : landownerRepository;
     const userId = (await repo.findById(item.ownerId))?.userId;
     if (!userId || item.amount <= 0) {
@@ -465,7 +504,7 @@ export async function generateContributions(
       event: "payment.due",
       channel: "in-app",
       title: `New payment due — ${allocation.title}`,
-      body: `You need to pay ${formatBDT(item.amount)} for "${allocation.title}" by ${dueText}.`,
+      body: `You need to pay ${formatBDT(item.amount)} for "${allocation.title}" by ${dueText}.${owed > 0 ? ` Earlier unpaid: ${formatBDT(owed)}. Total to pay: ${formatBDT(item.amount + owed)}.` : ""}`,
       relatedEntityId: item.contributionId,
       category: "finance",
       priority: "high",

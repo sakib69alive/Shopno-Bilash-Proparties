@@ -3,94 +3,73 @@ import { getSimbaBriefing } from "@/features/simba/briefing";
 import { leadRepository } from "@/features/crm/repository";
 import { userRepository } from "@/features/users/repository";
 import { takeBurst } from "@/lib/auth/rateLimiter";
-import { bdWhatsAppNumber } from "@/lib/contactLinks";
 import { basePrisma } from "@/lib/db";
-import { siteUrl as site, type EmailBlock } from "@/lib/emailTemplate";
+import { dhakaDay, dhakaHour, LAST_TRY_HOUR, planDigest, writeDigest, writeEnquiry, type DigestFacts } from "@/lib/email/digest";
+import { readDigestState, readEmailSettings, writeDigestState } from "@/lib/email/store";
+import { siteUrl } from "@/lib/emailTemplate";
 import { sendMail } from "@/lib/mail";
 import { recentRows } from "@/lib/security/ledger";
 import type { Lead } from "@/types/crm";
 
-/** Business news for the owner by email: each new enquiry at once, and a short summary every morning. */
+/** Business news for the owner by email: each new enquiry at once, and a morning email only when something is new. */
 
 const DAY = 86_400_000;
-const owner = () => process.env.NOTIFY_EMAIL || process.env.SECURITY_ALERT_EMAIL;
-export const notifyConfigured = () => !!(process.env.RESEND_API_KEY && owner());
+export const ownerEmail = () => process.env.NOTIFY_EMAIL || process.env.SECURITY_ALERT_EMAIL;
+export const notifyConfigured = () => !!(process.env.RESEND_API_KEY && ownerEmail());
 
-const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-IN")}`;
-const whatsapp = (phone?: string) => {
-  const number = bdWhatsAppNumber(phone);
-  return number ? `https://wa.me/${number}` : undefined;
-};
+export const enquiryMessage = (lead: Lead) => (lead.notes ?? "").replace(/^Message: /, "");
 
 export async function notifyNewEnquiry(lead: Lead): Promise<void> {
   if (!notifyConfigured()) return;
+  const settings = await readEmailSettings();
+  if (!settings.on.enquiry) return;
   // Leaves room in the free daily email allowance for security alerts, even if the forms are being abused.
   if (!(await takeBurst("mail:enquiry", 60, DAY))) return;
-  const chat = whatsapp(lead.phone);
-  const dial = lead.phone.replace(/[^\d+]/g, "");
-  await sendMail(
-    owner(),
-    `[Shopno Bilash] নতুন enquiry: ${lead.name}`,
-    {
-      kicker: "নতুন enquiry",
-      title: `${lead.name} যোগাযোগ করেছেন`,
-      intro: "Website থেকে নতুন enquiry এসেছে। দ্রুত যোগাযোগ করলে ভালো সাড়া পাওয়া যায়।",
-      blocks: [
-        { rows: [["নাম", lead.name], ["ফোন", lead.phone], ...(lead.email ? [["Email", lead.email] as [string, string]] : []), ["ধরন", lead.source.replace(/^Website – /, "")]] },
-        { heading: "তাঁর বার্তা" },
-        { quote: (lead.notes ?? "").replace(/^Message: /, "") },
-      ],
-      buttons: [
-        ...(dial.length >= 6 ? [{ label: "ফোন করুন", href: `tel:${dial}` }] : []),
-        ...(chat ? [{ label: "WhatsApp", href: chat }] : []),
-        { label: "Admin-এ দেখুন", href: `${site()}/admin/leads` },
-      ],
-    },
-    lead.email,
-  );
+  const { subject, content } = writeEnquiry({ name: lead.name, phone: lead.phone, email: lead.email, source: lead.source, message: enquiryMessage(lead) }, settings, siteUrl());
+  await sendMail(ownerEmail(), subject, content, { replyTo: lead.email });
 }
 
-/** "nothing" means there was no news, so no email went out (a forced send goes out anyway). */
-export async function sendDailySummary(force = false): Promise<"sent" | "nothing" | "failed" | "off"> {
-  if (!notifyConfigured()) return "off";
-  const since = new Date(Date.now() - DAY).toISOString();
+/** Everything the morning email may talk about, as things stand at `now`. */
+export async function digestFacts(now: Date): Promise<DigestFacts | null> {
   const [users, leads, history] = await Promise.all([userRepository.list(), leadRepository.list(), recentRows(basePrisma, 1000).catch(() => [])]);
   const admin = users.find((u) => u.role === "super_admin" && u.status === "active");
-  if (!admin) return "failed";
-  const money = await getSimbaBriefing(admin);
-  const fresh = leads.filter((l) => l.createdAt > since && l.createdBy === "website");
-  const alerts = history.filter((r) => r.kind === "alert" && r.at > since);
-  const late = money.debtors.filter((d) => d.overdue > 0);
-  if (!force && !fresh.length && !late.length && !alerts.length) return "nothing";
+  if (!admin) return null;
+  const money = await getSimbaBriefing(admin, undefined, now, Infinity);
+  const weekAgo = new Date(now.getTime() - 8 * DAY).toISOString();
+  return {
+    now: now.toISOString(),
+    late: money.debtors
+      .filter((d) => d.overdue > 0)
+      .map(({ customerId, name, phone, overdue, remaining, daysLate, unitLabels, next, lateIds }) => ({ customerId, name, phone, overdue, remaining, daysLate, unitLabels, next, lateIds })),
+    overdue: money.due.overdue,
+    dueSoon: money.due.dueSoon,
+    leads: leads
+      .filter((l) => l.status === "new" || l.createdAt > weekAgo)
+      .map((l) => ({ id: l.id, name: l.name, phone: l.phone, source: l.source, createdAt: l.createdAt, waiting: l.status === "new", fromWebsite: l.createdBy === "website" })),
+    alerts: history.filter((r) => r.kind === "alert" && r.alert && r.at > weekAgo).map((r) => ({ at: r.at, level: r.alert!.level, title: r.alert!.title[1], reason: r.alert!.reason[1] })),
+  };
+}
 
-  const blocks: EmailBlock[] = [
-    { stats: [["বকেয়া কিস্তি", taka(money.due.overdue)], ["সামনে দিতে হবে", taka(money.due.dueSoon)], ["নতুন enquiry", String(fresh.length)]] },
-    { heading: `যাদের মনে করিয়ে দেবেন (${money.due.overdueClients} জন)` },
-    late.length
-      ? {
-          items: late.slice(0, 8).map((d) => {
-            const chat = whatsapp(d.phone);
-            return {
-              title: d.name,
-              detail: [d.phone, d.daysLate ? `${d.daysLate} দিন দেরি` : ""].filter(Boolean).join(" · "),
-              value: taka(d.overdue),
-              link: chat ? { label: "WhatsApp-এ reminder", href: `${chat}?text=${encodeURIComponent(d.message)}` } : undefined,
-            };
-          }),
-        }
-      : { note: "কারও বকেয়া নেই।" },
-    { heading: `নতুন enquiry (${fresh.length}টি)` },
-    fresh.length ? { items: fresh.slice(0, 10).map((l) => ({ title: l.name, detail: `${l.phone} · ${l.source.replace(/^Website – /, "")}` })) } : { note: "গত ২৪ ঘণ্টায় নতুন enquiry আসেনি।" },
-    { heading: `নিরাপত্তা সতর্কবার্তা (${alerts.length}টি)` },
-    alerts.length ? { items: alerts.slice(0, 8).map((r) => ({ title: r.alert!.title[1], detail: r.alert!.reason[1] })) } : { note: "কোনো সমস্যা ধরা পড়েনি।" },
-  ];
+export type DigestResult = "sent" | "nothing" | "failed" | "off" | "early" | "done";
 
-  const sent = await sendMail(owner(), `[Shopno Bilash] সকালের সারাংশ: ${fresh.length} enquiry, বকেয়া ${taka(money.due.overdue)}`, {
-    kicker: "সকালের সারাংশ",
-    title: "আজকের অবস্থা এক নজরে",
-    intro: "গত ২৪ ঘণ্টার enquiry ও সতর্কবার্তা, আর এখন পর্যন্ত বকেয়া।",
-    blocks,
-    buttons: [{ label: "Dashboard খুলুন", href: `${site()}/admin` }, { label: "আজকের হিসাব", href: `${site()}/admin/today` }],
-  });
-  return sent ? "sent" : "failed";
+/**
+ * Asked every hour of the morning. Nothing is marked as told until the email has really gone, so a failure is tried
+ * again an hour later, and if the whole morning fails the news is in the next day's email.
+ */
+export async function runMorningEmail(now: Date = new Date()): Promise<DigestResult> {
+  if (!notifyConfigured()) return "off";
+  const [settings, state] = await Promise.all([readEmailSettings(), readDigestState()]);
+  const day = dhakaDay(now);
+  if (state.lastDay === day) return "done";
+  if (dhakaHour(now) < settings.hour || dhakaHour(now) > LAST_TRY_HOUR) return "early";
+  if (!settings.on.daily && !settings.on.weekly) return "off";
+  const facts = await digestFacts(now);
+  if (!facts) return "failed";
+  const plan = planDigest(facts, state, settings);
+  if (plan.kind) {
+    const { subject, content } = writeDigest(plan.kind, plan, facts, settings, siteUrl());
+    if (!(await sendMail(ownerEmail(), subject, content, { onceKey: `morning-${day}` }))) return "failed";
+  }
+  await writeDigestState(plan.kind || settings.on.daily ? plan.after : { ...state, lastDay: day });
+  return plan.kind ? "sent" : "nothing";
 }

@@ -42,7 +42,14 @@ export interface SpeedGroup {
   values: Record<SpeedMetricKey, number | null>;
 }
 
+/** One page's worst measured value, for pointing at where a problem is. */
+export interface SpeedSpot {
+  path: string;
+  value: number;
+}
+
 export interface SpeedReport {
+  spots: Record<SpeedMetricKey, SpeedSpot[]>;
   days: number;
   total: number;
   overall: SpeedGroup;
@@ -70,6 +77,17 @@ function groupBy(rows: Row[], pick: (r: Row) => string): SpeedGroup[] {
   return [...map.entries()].map(([k, list]) => group(k, list));
 }
 
+/** Pages with a sample slower than the "good" line, worst first. Unlike "slowest pages" this needs only one visit. */
+function slowSpots(rows: Row[]): Record<SpeedMetricKey, SpeedSpot[]> {
+  const spots = {} as Record<SpeedMetricKey, SpeedSpot[]>;
+  for (const m of SPEED_METRICS) {
+    const worst = new Map<string, number>();
+    for (const r of rows) if (r.metric === m.key && r.value > m.good) worst.set(r.path, Math.max(r.value, worst.get(r.path) ?? 0));
+    spots[m.key] = [...worst.entries()].map(([path, value]) => ({ path, value })).sort((a, b) => b.value - a.value).slice(0, 3);
+  }
+  return spots;
+}
+
 export async function getSpeedReport(days: number): Promise<SpeedReport> {
   const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   let rows: Row[] = [];
@@ -85,7 +103,9 @@ export async function getSpeedReport(days: number): Promise<SpeedReport> {
   }
 
   const lcp = rows.filter((r) => r.metric === "LCP");
+  const phones = rows.filter((r) => r.device === "Phone");
   return {
+    spots: slowSpots(phones.length ? phones : rows),
     days,
     total: lcp.length,
     overall: group("All visits", rows),

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Background } from "@/lib/floorDesigner/background";
 import { boundsOf, dist, moveEl, nearestEndpoint, nearestWall, pointsAttr, projectOnWall, rotateAbout, snapAngle, snapTo, textBox, textSize, wallFixture, wallPolygon, wallPolygons } from "@/lib/floorDesigner/geometry";
-import { itemTransform } from "@/lib/floorDesigner/exportSvg";
+import { itemTransform, paintOrder } from "@/lib/floorDesigner/exportSvg";
 import { symbolById } from "@/lib/floorDesigner/symbols";
 import { scaleEls, selectionCenter, stretchEls, type StretchRect } from "@/lib/floorDesigner/actions";
 import { INK, uid, type Doc, type El, type Item, type Pt, type TextEl, type Wall } from "@/lib/floorDesigner/types";
@@ -592,7 +592,7 @@ export function DesignerCanvas({ designer, selection, setSelection, tool, setToo
           />
         )}
 
-        {doc.els.map(renderEl)}
+        {paintOrder(doc.els).map(renderEl)}
 
         {/* selection outlines */}
         {doc.els.filter((el) => selected.has(el.id)).map((el) => {

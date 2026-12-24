@@ -6,7 +6,7 @@ import { PermissionDeniedState } from "@/components/feedback/PermissionDeniedSta
 import { userRepository } from "@/features/users/repository";
 import { getCurrentUser } from "@/lib/auth";
 import { basePrisma } from "@/lib/db";
-import { pauseFormsAction, sendSummaryAction, testEmailAction, unblockAction } from "@/lib/security/actions";
+import { pauseFormsAction, testEmailAction, unblockAction } from "@/lib/security/actions";
 import { emailConfigured } from "@/lib/security/alerts";
 import { blockedList, emergencyUntil } from "@/lib/security/guard";
 import { recentRows, verifyLedger, type LedgerRow } from "@/lib/security/ledger";
@@ -130,11 +130,11 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
           </div>
           <div className={card}>
             <p className="font-semibold"><T en="Email alerts" bn="Email সতর্কবার্তা" /></p>
-            <p className="text-fg-muted mt-1 text-sm">{emailConfigured() ? <T en="On: each new enquiry, urgent security alerts, and a summary at 9 every morning." bn="চালু: প্রতিটা নতুন enquiry, জরুরি সতর্কবার্তা, আর প্রতিদিন সকাল ৯টায় সারাংশ।" /> : <T en="Off: set RESEND_API_KEY and SECURITY_ALERT_EMAIL on the server. Alerts still appear here." bn="বন্ধ: server-এ RESEND_API_KEY আর SECURITY_ALERT_EMAIL বসাতে হবে। সতর্কবার্তা এখানে দেখা যাবে।" />}</p>
+            <p className="text-fg-muted mt-1 text-sm">{emailConfigured() ? <T en="On: urgent security alerts come at once. Other emails are set under Email & Messages." bn="চালু: জরুরি সতর্কবার্তা সাথে সাথে আসে। বাকি email ঠিক করুন Email ও Message পাতায়।" /> : <T en="Off: set RESEND_API_KEY and SECURITY_ALERT_EMAIL on the server. Alerts still appear here." bn="বন্ধ: server-এ RESEND_API_KEY আর SECURITY_ALERT_EMAIL বসাতে হবে। সতর্কবার্তা এখানে দেখা যাবে।" />}</p>
             {emailConfigured() && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <form action={testEmailAction}><button className={button}><T en="Send a test" bn="পরীক্ষামূলক email পাঠান" /></button></form>
-                <form action={sendSummaryAction}><button className={button}><T en="Send today's summary" bn="আজকের সারাংশ পাঠান" /></button></form>
+                <Link href="/admin/settings/messages" className={button}><T en="Email & Messages" bn="Email ও Message" /></Link>
               </div>
             )}
           </div>

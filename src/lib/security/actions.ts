@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { recordAuditEvent } from "@/features/audit/repository";
 import { siteUrl } from "@/lib/emailTemplate";
-import { sendDailySummary } from "@/lib/notify";
 import { sendAlertEmail } from "./alerts";
 import { setEmergency, unblock } from "./guard";
 
@@ -39,14 +38,8 @@ export async function testEmailAction() {
     kicker: "পরীক্ষামূলক email",
     title: "Email ঠিকমতো পৌঁছাচ্ছে",
     intro: "This is a test from your website.",
-    blocks: [{ note: "এখন থেকে নতুন enquiry, সকালের সারাংশ আর জরুরি সতর্কবার্তা এই ঠিকানায় আসবে।" }],
+    blocks: [{ note: "এখন থেকে নতুন enquiry, সকালের খবর আর জরুরি সতর্কবার্তা এই ঠিকানায় আসবে।" }],
     buttons: [{ label: "Admin খুলুন", href: `${siteUrl()}/admin` }],
   });
   await done(user.id, sent ? "security.email.sent" : "security.email.failed", "test");
-}
-
-export async function sendSummaryAction() {
-  const user = await requireOwner();
-  const result = await sendDailySummary(true);
-  await done(user.id, result === "sent" ? "security.summary.sent" : "security.summary.failed", "summary");
 }

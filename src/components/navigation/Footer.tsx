@@ -182,8 +182,9 @@ export function Footer({ settings }: { settings: CompanySettings | null }) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/login" className="text-caption text-fg-subtle hover:text-fg transition-colors">
+              {/* Desktop visitors get no sign-in link; staff type /login there. */}
+              <li className="lg:hidden">
+                <Link href="/login"className="text-caption text-fg-subtle hover:text-fg transition-colors">
                   Staff & Owner Login
                 </Link>
               </li>
